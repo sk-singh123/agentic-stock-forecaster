@@ -15,3 +15,6 @@ line-length = 120
 # Pinning here keeps lint results reproducible across environments and
 # ruff versions, rather than "however ruff feels about defaults today."
 select = ["E4", "E7", "E9", "F"]
+[tool.coverage.run]
+# Measure the application, not the tests that exercise it.
+omit = ["tests/*"]
