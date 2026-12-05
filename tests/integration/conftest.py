@@ -19,7 +19,7 @@ def live_db():
     try:
         session.execute(text("SELECT 1"))
     except Exception:
-        pytest.skip("Postgres not reachable — start it with `make up` to run this test")
+        pytest.skip("Postgres not reachable — start it with `make up-full` to run this test")
     yield session
     session.close()
 
@@ -32,7 +32,7 @@ def live_qdrant():
     try:
         store.client.get_collections()
     except Exception:
-        pytest.skip("Qdrant not reachable — start it with `make up` to run this test")
+        pytest.skip("Qdrant not reachable — start it with `make up-full` to run this test")
     return store
 
 

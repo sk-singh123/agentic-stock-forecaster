@@ -3,7 +3,7 @@ CLI entry point for the RAG explainer. Run the earlier pipeline phases
 first (prices, financials, metrics, indicators, screening, forecasts,
 risk) so there's something to explain. Requires a running Ollama server
 with an embedding model pulled (`ollama pull nomic-embed-text`) and Qdrant
-running (`make up` from Phase 3).
+running (`make up-full`).
 
 Usage:
     python scripts/run_explainer.py AAPL --question "Is this a financially healthy company?"

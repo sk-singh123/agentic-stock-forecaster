@@ -11,7 +11,7 @@ This project uses two tiers of tests.
   made in unit tests — either the pure transformation logic is tested with
   fabricated API-shaped data, or a fake/dependency-injected stand-in
   proves the orchestration logic without touching the network.
-- Fast (the full suite runs in seconds) and safe to run on every save.
+- About a minute for the whole suite on a 2-vCPU machine (see RESULTS.md for the current count and time).
 
 Run with:
 ```bash
@@ -30,7 +30,7 @@ pytest
 
 Run with:
 ```bash
-make up            # start Postgres, Qdrant, Ollama
+make up-full       # start Postgres, Qdrant, Ollama and the app
 pytest -m integration -v
 ```
 
