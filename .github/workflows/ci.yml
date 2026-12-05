@@ -21,6 +21,19 @@ jobs:
       - run: pip install ruff==0.8.4
       - run: ruff check .
 
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install detect-secrets==1.5.0
+      - name: Fail on any secret not already reviewed in .secrets.baseline
+        run: |
+          detect-secrets scan --baseline .secrets.baseline
+          python -c "import json,sys; r=json.load(open('.secrets.baseline'))['results']; unreviewed=[f'{p}:{s[\"line_number\"]}' for p,ss in r.items() for s in ss if s.get('is_secret') is not False]; print('\n'.join(unreviewed)); sys.exit(1 if unreviewed else 0)"
+
   test:
     runs-on: ubuntu-latest
     steps:
