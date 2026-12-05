@@ -13,6 +13,7 @@ from alpha_vantage.timeseries import TimeSeries
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from config.settings import settings
+from data_collection.provider_cache import cached
 from data_collection.sources.base import BaseCollector
 
 
@@ -33,7 +34,8 @@ class AlphaVantageCollector(BaseCollector):
         return data
 
     def fetch(self, symbol: str, start: date, end: date) -> list[dict[str, Any]]:
-        raw = self._download(symbol)
+        # One full-history call per symbol per day; the 25-calls/day free tier makes this matter.
+        raw = cached("alpha_vantage", f"daily_adjusted:{symbol}", lambda: self._download(symbol))
         return self._transform(raw, symbol, start, end)
 
     @staticmethod

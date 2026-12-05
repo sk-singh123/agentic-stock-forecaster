@@ -70,7 +70,9 @@ def fetch_fundamentals(symbol, sector, source="Yahoo Finance"):
         retrieved_at = snapshot.manifest().get("created_at")
     else:
         import yfinance as yf
-        info = yf.Ticker(symbol).get_info()
+
+        from data_collection.provider_cache import cached
+        info = dict(cached("yahoo", f"info:{symbol}", lambda: yf.Ticker(symbol).get_info()))
         retrieved_at = None
     info["symbol"] = symbol
     rows = metric_rows(info, sector, retrieved_at)

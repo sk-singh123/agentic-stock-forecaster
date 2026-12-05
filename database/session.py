@@ -29,7 +29,7 @@ def _make_engine(url: str):
         if db_file and db_file != ":memory:":
             Path(db_file).parent.mkdir(parents=True, exist_ok=True)
         # Streamlit and the API serve requests from worker threads.
-        return create_engine(url, future=True, connect_args={"check_same_thread": False})
+        return create_engine(url, future=True, connect_args={"check_same_thread": False, "timeout": 30})
     return create_engine(url, pool_pre_ping=True, future=True, connect_args={"connect_timeout": 5})
 
 

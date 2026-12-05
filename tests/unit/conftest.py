@@ -25,3 +25,9 @@ def db_session():
     session = Session()
     yield session
     session.close()
+
+@pytest.fixture(autouse=True)
+def isolated_provider_cache(tmp_path, monkeypatch):
+    """Each test gets an empty provider cache, so a cached response never leaks between tests."""
+    from config.settings import settings
+    monkeypatch.setattr(settings, "provider_cache_path", str(tmp_path / "provider_cache.sqlite"))

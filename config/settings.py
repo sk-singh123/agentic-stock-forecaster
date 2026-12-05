@@ -91,6 +91,16 @@ class Settings(BaseSettings):
     # ollama = nomic-embed-text via Ollama; hash = offline hashed word features (lexical, not semantic)
     embedding_provider: Literal["ollama", "hash"] = "ollama"
 
+    # Provider response cache (Yahoo, Finnhub, Alpha Vantage), see data_collection/provider_cache.py
+    provider_cache_enabled: bool = True
+    provider_cache_path: str = "data/cache/providers.sqlite"
+
+    # REST API (api/app.py). API_KEYS is a comma-separated list; empty means no key needed.
+    api_keys: str = ""
+    api_rate_limit_per_minute: int = 60
+    api_max_concurrent_runs: int = 1
+    api_cache_ttl_s: int = 6 * 3600
+
     # --- NHITS accelerator (forecasting/models/neural_model.py) ---
     # "auto" lets PyTorch Lightning pick the GPU when one's available. On
     # a shared 8GB card that also runs an Ollama chat model, this can

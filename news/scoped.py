@@ -51,27 +51,36 @@ def fetch_finnhub(symbol, company, start, end, target):
     from config.settings import settings
     if not settings.finnhub_api_key:
         raise ValueError("FINNHUB_API_KEY is missing; news unavailable")
-    session = requests.Session()
-    retry = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503], respect_retry_after_header=False)
-    session.mount("https://", HTTPAdapter(max_retries=retry))
-    try:
-        response = session.get("https://finnhub.io/api/v1/company-news", params={"symbol": symbol, "from": str(start), "to": str(end)},
-                               headers={"X-Finnhub-Token": settings.finnhub_api_key}, timeout=15)
-        if response.status_code != 200:
-            raise RuntimeError(f"News provider status {response.status_code}; coverage or rate limit may apply")
-        raw = response.json()
-        if not isinstance(raw, list):
-            raise ValueError("Unexpected news provider response")
-        return curate(raw, symbol, company, start, end, target)
-    finally:
-        session.close()
+    from data_collection.provider_cache import RateLimited, cached
+
+    def download():
+        session = requests.Session()
+        retry = Retry(total=2, backoff_factor=1, status_forcelist=[500, 502, 503], respect_retry_after_header=False)
+        session.mount("https://", HTTPAdapter(max_retries=retry))
+        try:
+            response = session.get("https://finnhub.io/api/v1/company-news", params={"symbol": symbol, "from": str(start), "to": str(end)},
+                                   headers={"X-Finnhub-Token": settings.finnhub_api_key}, timeout=15)
+            if response.status_code == 429:
+                raise RateLimited("Finnhub returned HTTP 429")
+            if response.status_code != 200:
+                raise RuntimeError(f"News provider status {response.status_code}; coverage or rate limit may apply")
+            raw = response.json()
+            if not isinstance(raw, list):
+                raise ValueError("Unexpected news provider response")
+            return raw
+        finally:
+            session.close()
+
+    return curate(cached("finnhub", f"company-news:{symbol}:{start}:{end}", download), symbol, company, start, end, target)
 
 
 def fetch_yahoo(symbol, company, start, end, target):
     """Key-free recent news; Yahoo's ticker feed is not a historical news archive."""
     import yfinance as yf
+    from data_collection.provider_cache import cached
+    count = min(100, max(30, target*3))
     try:
-        articles = yf.Ticker(symbol).get_news(count=min(100, max(30, target*3)))
+        articles = cached("yahoo", f"news:{symbol}:{count}", lambda: yf.Ticker(symbol).get_news(count=count), ttl=15 * 60)
     except Exception:
         articles = []
     raw = []

@@ -12,6 +12,7 @@ import pandas as pd
 import yfinance as yf
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from data_collection.provider_cache import cached
 from data_collection.sources.base import BaseCollector
 
 
@@ -30,8 +31,8 @@ class YFinanceCollector(BaseCollector):
         )
 
     def fetch(self, symbol: str, start: date, end: date) -> list[dict[str, Any]]:
-        hist = self._download(symbol, start, end)
-        return self._transform(hist, symbol)
+        return cached("yahoo", f"history:{symbol}:{start}:{end}",
+                      lambda: self._transform(self._download(symbol, start, end), symbol))
 
     @staticmethod
     def _transform(hist: pd.DataFrame, symbol: str) -> list[dict[str, Any]]:
