@@ -1,0 +1,39 @@
+name: Sync to Hugging Face Space
+
+# Copies main to the Space after CI passes. Needs a repository secret HF_TOKEN
+# (a Hugging Face token with write access to the Space) and a variable HF_SPACE,
+# e.g. sk-singh123/agentic-stock-forecaster. Without them the job is skipped.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: ${{ vars.HF_SPACE != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub==2.6.0
+      - name: Upload the app files to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              folder_path=".", repo_id=os.environ["HF_SPACE"], repo_type="space",
+              commit_message=f"Sync {os.environ['GITHUB_SHA'][:7]} from GitHub",
+              ignore_patterns=[".git/*", ".github/*", "tests/*", "notebooks/*", "evals/results/*.db",
+                               "research/results/*.parquet", "loadtests/*", "*.pyc"],
+              delete_patterns=["*.py", "*.md", "*.txt", "*.toml", "*.json", "*.parquet"],
+          )
+          EOF
