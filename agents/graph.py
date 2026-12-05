@@ -9,6 +9,9 @@ Two genuine conditional branches:
      "finalize" directly (skip explanation, keep everything else) vs.
      available -> run the explainer.
 
+The portfolio node (after the critic) builds a capped draft allocation that
+only becomes "recommended" after human approval through the API.
+
 The critic node sits between risk and rag_check, unconditionally — it has
 no LLM/Qdrant dependency (see critic/engine.py), so it always runs and
 always produces a confidence assessment, even on the "skip_rag" path where
@@ -29,13 +32,18 @@ from agents.nodes.explainer_node import make_explainer_node, make_rag_check_node
 from agents.nodes.finalize_node import finalize_node, no_candidates_node
 from agents.nodes.forecasting_node import make_forecasting_node
 from agents.nodes.graph_node import make_graph_node
+from agents.nodes.portfolio_node import make_portfolio_node
 from agents.nodes.risk_node import make_risk_node
 from agents.nodes.screening_node import make_screening_node, route_after_screening
 from agents.state import PipelineState
 
 
-def build_pipeline_graph(db):
+def build_pipeline_graph(db, wrap=None):
+    """`wrap(name, fn)` lets agents/runtime.py add tracing, retries and timeouts to every node."""
     g = StateGraph(PipelineState)
+    if wrap is not None:
+        add_node = g.add_node
+        g.add_node = lambda name, fn: add_node(name, wrap(name, fn))  # type: ignore[method-assign]
 
     g.add_node("data", make_data_node(db))
     g.add_node("screening", make_screening_node(db))
@@ -45,6 +53,7 @@ def build_pipeline_graph(db):
     g.add_node("forecasting", make_forecasting_node(db))
     g.add_node("risk", make_risk_node(db))
     g.add_node("critic", make_critic_node(db))
+    g.add_node("portfolio", make_portfolio_node(db))
     g.add_node("rag_check", make_rag_check_node(db))
     g.add_node("explainer", make_explainer_node(db))
     g.add_node("finalize", finalize_node)
@@ -59,7 +68,8 @@ def build_pipeline_graph(db):
     g.add_edge("graph_build", "forecasting")
     g.add_edge("forecasting", "risk")
     g.add_edge("risk", "critic")
-    g.add_edge("critic", "rag_check")
+    g.add_edge("critic", "portfolio")
+    g.add_edge("portfolio", "rag_check")
     g.add_conditional_edges("rag_check", route_after_rag_check, {"run_rag": "explainer", "skip_rag": "finalize"})
     g.add_edge("explainer", "finalize")
     g.add_edge("finalize", END)

@@ -34,6 +34,8 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 # A traced agent run sets this to a list; every call made inside the run is appended to it.
 call_collector: ContextVar[list | None] = ContextVar("llm_call_collector", default=None)
+# A run's remaining LLM calls, e.g. {"limit": 12, "used": 0}. None means no budget.
+call_budget: ContextVar[dict | None] = ContextVar("llm_call_budget", default=None)
 
 
 class LLMUnavailable(RuntimeError):
@@ -71,6 +73,11 @@ def chat(messages: list[dict], *, purpose: str, json_mode: bool = False, tempera
     provider = active_provider()
     if provider == "none":
         raise LLMUnavailable("LLM steps are turned off (LLM_PROVIDER=none).")
+    budget = call_budget.get()
+    if budget is not None:
+        if budget["used"] >= budget["limit"]:
+            raise LLMUnavailable(f"This run's budget of {budget['limit']} LLM calls is used up.")
+        budget["used"] += 1
     timeout = timeout_s or settings.llm_timeout_s
     attempts = max(1, settings.llm_max_attempts)
     last_error = "unknown error"

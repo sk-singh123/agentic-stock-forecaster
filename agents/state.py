@@ -20,6 +20,8 @@ class PipelineState(TypedDict, total=False):
     correlation_threshold: float
     question: str
     skip_rag: bool
+    max_weight: float                    # per-stock cap for the draft portfolio (default 0.30)
+    risk_preference: str                 # Conservative | Balanced | Growth
 
     # --- populated as the graph runs ---
     shortlist: list[str]                 # symbols that passed screening
@@ -31,6 +33,7 @@ class PipelineState(TypedDict, total=False):
     critiques: dict                      # {symbol: {objections, confidence_level, ...}} — see critic/engine.py
     explanations: dict                   # {symbol: str}
     rag_available: bool
+    portfolio: dict                      # draft weights; 'recommended' only after human approval
     skipped_steps: dict                  # {step: plain-language reason}, e.g. LLM off or provider down
 
     # --- diagnostics ---

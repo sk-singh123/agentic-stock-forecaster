@@ -25,6 +25,7 @@ def make_forecasting_node(db):
         horizon = state.get("horizon", 14)
         shortlist = state["shortlist"]
         errors = list(state.get("errors", []))
+        skipped = dict(state.get("skipped_steps", {}))
 
         if settings.forecasting_symbol_parallelism <= 1:
             # Unchanged from before symbol-parallelism existed — exact same
@@ -34,9 +35,7 @@ def make_forecasting_node(db):
             for symbol in shortlist:
                 suite = engine.run_default_suite(symbol, horizon)
                 forecasts[symbol] = suite
-                for model_name, r in suite.items():
-                    if "error" in r:
-                        errors.append(f"forecasting_node/{symbol}/{model_name}: {r['error']}")
+                _collect_errors(symbol, suite, errors, skipped)
         else:
             forecasts = {}
 
@@ -58,12 +57,21 @@ def make_forecasting_node(db):
                         errors.append(f"forecasting_node/{symbol}: {exc}")
                         continue
                     forecasts[symbol] = suite
-                    for model_name, r in suite.items():
-                        if "error" in r:
-                            errors.append(f"forecasting_node/{symbol}/{model_name}: {r['error']}")
+                    _collect_errors(symbol, suite, errors, skipped)
 
         log = list(state.get("log", []))
         log.append(f"forecasting_node: ran model suite for {len(shortlist)} symbols")
-        return {"forecasts": forecasts, "errors": errors, "log": log}
+        return {"forecasts": forecasts, "errors": errors, "skipped_steps": skipped, "log": log}
 
     return forecasting_node
+
+
+def _collect_errors(symbol, suite, errors, skipped):
+    for model_name, r in suite.items():
+        if "error" not in r:
+            continue
+        if model_name == "nhits" and "No module named" in str(r["error"]):
+            # NHITS is optional; a missing install is a skipped model, not a failure.
+            skipped["nhits"] = "NHITS not installed (optional: pip install -r requirements.txt)"
+            continue
+        errors.append(f"forecasting_node/{symbol}/{model_name}: {r['error']}")
