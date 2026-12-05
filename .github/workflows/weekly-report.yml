@@ -1,0 +1,33 @@
+name: Weekly research report
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Saturdays 04:43 UTC (10:13 IST), after both markets have closed for the week.
+    - cron: "43 4 * * 6"
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+      - name: Build the sample customer's report from live Yahoo data
+        run: python scripts/weekly_report.py customers/sample-advisory/customer.toml
+        env:
+          DEMO_MODE: "false"
+          DATABASE_URL: sqlite:///data/runs/report.db
+          QDRANT_MODE: local
+          EMBEDDING_PROVIDER: hash
+          LLM_PROVIDER: ${{ secrets.GROQ_API_KEY != '' && 'groq' || 'none' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: weekly-report
+          path: reports/

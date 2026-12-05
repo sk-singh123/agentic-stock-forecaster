@@ -1,0 +1,35 @@
+# A fictional wealth-advisory firm used to show per-customer setup. Nothing here is a real client.
+# Copy this folder, edit the values, and run:  python scripts/weekly_report.py customers/<folder>/customer.toml
+
+name = "Sample Advisory (fictional)"
+contact_role = "Research analyst"
+reviewer_role = "Investment committee"
+
+[report]
+horizon_sessions = 10
+history_years = 3
+output_dir = "reports/sample-advisory"
+llm_call_budget = 8
+
+[risk]
+max_weight = 0.25
+risk_preference = "Conservative"
+# Stocks above this annualised volatility are flagged in the report; the agent still analyses them.
+flag_volatility_above = 0.40
+
+[holdings]
+# The firm's model-portfolio export, in the column names their broker uses.
+file = "holdings.csv"
+symbol_column = "Scrip"
+quantity_column = "Qty"
+price_column = "LTP"
+
+[[markets]]
+country = "India"
+benchmark = "^NSEI"
+universe = ["HDFCBANK.NS", "ICICIBANK.NS", "TCS.NS", "INFY.NS", "HINDUNILVR.NS", "ITC.NS", "RELIANCE.NS", "SUNPHARMA.NS"]
+
+[[markets]]
+country = "US"
+benchmark = "SPY"
+universe = ["MSFT", "AAPL", "JNJ", "PG", "JPM", "XOM"]

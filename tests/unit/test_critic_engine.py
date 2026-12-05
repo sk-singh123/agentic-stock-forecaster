@@ -249,3 +249,9 @@ def test_thresholds_are_overridable():
 
     assert not any(o["criterion"] == "high_volatility" for o in default_result["objections"])
     assert any(o["criterion"] == "high_volatility" for o in strict_result["objections"])
+
+def test_rupee_prices_are_not_written_as_dollars():
+    from critic.engine import currency_symbol
+    assert currency_symbol("TCS.NS") == "₹"
+    assert currency_symbol("RELIANCE.BO") == "₹"
+    assert currency_symbol("AAPL") == "$"

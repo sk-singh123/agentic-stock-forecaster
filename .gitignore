@@ -56,3 +56,4 @@ locust_*.html
 Thumbs.db
 .vscode/
 .idea/
+reports/

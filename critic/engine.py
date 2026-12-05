@@ -65,6 +65,11 @@ from database.queries import (
     screening_result_to_dict,
 )
 
+def currency_symbol(symbol: str) -> str:
+    # NSE/BSE tickers are priced in rupees; everything else this project covers is in dollars.
+    return "₹" if symbol.upper().endswith((".NS", ".BO")) else "$"
+
+
 DEFAULT_THRESHOLDS = {
     "forecast_dispersion_pct": 0.03,   # models' predicted-price range exceeds 3% of current price
     "high_volatility": 0.40,           # annualized volatility above 40%
@@ -101,7 +106,7 @@ class CriticEngine:
         forecasts = get_latest_forecasts(self.db, symbol)
         current_price = self._current_price(symbol)
         if forecasts and current_price is not None:
-            objections.extend(self._check_forecast_dispersion(forecasts, current_price))
+            objections.extend(self._check_forecast_dispersion(forecasts, current_price, symbol))
             objections.extend(self._check_signal_vs_noise(symbol, forecasts, current_price))
 
         risk = get_latest_risk_metrics(self.db, symbol)
@@ -135,7 +140,8 @@ class CriticEngine:
         prices = get_price_series(self.db, symbol)
         return None if prices.empty else float(prices.iloc[-1])
 
-    def _check_forecast_dispersion(self, forecasts: dict, current_price: float) -> list[dict]:
+    def _check_forecast_dispersion(self, forecasts: dict, current_price: float, symbol: str = "") -> list[dict]:
+        cur = currency_symbol(symbol)
         predicted_values = [f["predicted_value"] for f in forecasts.values()]
         if len(predicted_values) < 2:
             return []
@@ -147,8 +153,8 @@ class CriticEngine:
         return [{
             "criterion": "forecast_dispersion",
             "severity": SEVERITY["forecast_dispersion"],
-            "evidence": f"model predictions range from ${min(predicted_values):.2f} to ${max(predicted_values):.2f} "
-                        f"({spread_pct:.1%} of current price ${current_price:.2f}, threshold {threshold:.1%})",
+            "evidence": f"model predictions range from {cur}{min(predicted_values):.2f} to {cur}{max(predicted_values):.2f} "
+                        f"({spread_pct:.1%} of current price {cur}{current_price:.2f}, threshold {threshold:.1%})",
             "explanation": "The forecasting models disagree with each other by more than the threshold — "
                            "wide disagreement among independently-fit models is real evidence of low "
                            "predictability, not something to average away.",
@@ -163,13 +169,14 @@ class CriticEngine:
             return []
         predicted_move = abs(forecasts[best_model]["predicted_value"] - current_price)
         best_mae = maes[best_model]
+        cur = currency_symbol(symbol)
         if predicted_move >= best_mae:
             return []
         return [{
             "criterion": "signal_vs_noise",
             "severity": SEVERITY["signal_vs_noise"],
             "evidence": f"'{best_model}' (lowest backtested MAE among available models) predicts a "
-                        f"${predicted_move:.2f} move, but its own backtested MAE is ${best_mae:.2f} — "
+                        f"{cur}{predicted_move:.2f} move, but its own backtested MAE is {cur}{best_mae:.2f} — "
                         f"the predicted move is SMALLER than this model's typical historical error",
             "explanation": "A predicted move smaller than the model's own measured error bar is "
                            "statistically indistinguishable from the model simply being wrong by its "
