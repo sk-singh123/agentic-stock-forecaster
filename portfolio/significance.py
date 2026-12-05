@@ -269,12 +269,9 @@ def deflated_sharpe_ratio(
     returns making the naive Sharpe estimator's apparent precision an
     overstatement of the truth.
 
-    This is DIRECTLY relevant to tonight's own portfolio work: 4 strategies
-    were tested across 2 time windows earlier this session — that's
-    multiple comparisons, and picking whichever looked best without this
-    correction is exactly the kind of "data snooping" this project's own
-    audit flagged as a real risk (see phases.md's Section 9 note on
-    statistical significance testing).
+    This matters here because the portfolio backtest compares 4 strategies
+    over 2 windows. That is multiple comparisons, and picking whichever
+    looked best without this correction is data snooping.
 
     Returns `deflated_sharpe_ratio`: a probability in [0, 1] — NOT a
     p-value in the usual "reject the null" sense, but the probability the

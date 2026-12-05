@@ -1,5 +1,7 @@
 # Secrets
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -10,6 +12,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
 coverage.xml
 htmlcov/
@@ -17,25 +20,39 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data & model artifacts
+# Run outputs and local databases
+data/runs/
 data/raw/
 data/processed/
-data/runs/
+data/cache/
+data/*.db
+*.sqlite
+*.sqlite3
+qdrant_local/
+logs/
+*.log
+
+# Model artifacts and experiment tracking
 *.pt
 *.pth
 *.ckpt
+*.onnx
+lightning_logs/
+mlruns/
+mlartifacts/
+artifacts/models/
 
 # Docker volumes
 docker/pgdata/
 docker/qdrant_storage/
 docker/ollama_data/
 
-# Logs
-*.log
-logs/
-lightning_logs/
+# Load-test output
+locust_*.csv
+locust_*.html
 
-# OS / Editor
+# OS / editor
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/

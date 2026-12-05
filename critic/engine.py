@@ -7,8 +7,7 @@ WHY THIS IS RULE-BASED, NOT ANOTHER LLM CALL — the deliberate design
 choice this module exists to make correctly: an LLM asked to "be
 skeptical" or "find the bear case" will always produce SOMETHING, whether
 or not the underlying data actually supports it — that's decoration, not
-critique, and it's exactly the "fake intelligence" this project's own
-principles reject (see phases.md's audit). Every objection this engine
+critique (see docs/DESIGN_HISTORY.md). Every objection this engine
 raises is instead a deterministic check against a specific number already
 computed and stored elsewhere in this project (a forecast's backtested
 MAE, a stored risk metric, a screening completeness percentage, a stored

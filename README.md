@@ -51,4 +51,4 @@ python -m pip check
 
 See [methodology and architecture](docs/UNIFIED_WORKFLOW.md) for ranking formulas, positive allocation constraints, chronological evaluation, calendar coverage, interval limitations, risk assumptions, caching and persistence. See [verification results](docs/VERIFICATION.md) for tests actually run and provider/service limitations.
 
-Historical returns are not guaranteed future returns. Forecast accuracy is not strategy profitability. Today's curated selections have survivorship and selection bias. Financial snapshots are current provider summaries, not audited point-in-time historical filings. The [legacy documentation](docs/LEGACY_README.md) covers retained CLI modules and earlier architecture; it does not describe the new dashboard navigation.
+Historical returns are not guaranteed future returns. Forecast accuracy is not strategy profitability. Today's curated selections have survivorship and selection bias. Financial snapshots are current provider summaries, not audited point-in-time historical filings. Design decisions and past bugs are in [docs/DESIGN_HISTORY.md](docs/DESIGN_HISTORY.md).
