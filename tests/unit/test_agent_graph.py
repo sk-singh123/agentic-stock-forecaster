@@ -87,3 +87,41 @@ def test_no_candidates_path_goes_straight_to_end():
     graph_repr = compiled.get_graph()
     targets = {edge.target for edge in graph_repr.edges if edge.source == "no_candidates"}
     assert targets == {"__end__"}
+
+# --- LLM provider switched off or failing ---
+
+
+def test_rag_check_records_why_it_skipped_when_llm_is_off(monkeypatch):
+    from agents.nodes.explainer_node import make_rag_check_node
+    from config.settings import settings
+
+    monkeypatch.setattr(settings, "llm_provider", "none")
+    update = make_rag_check_node(db=None)({"log": []})
+    assert update["rag_available"] is False
+    assert update["skipped_steps"] == {"explainer": "LLM steps are turned off (LLM_PROVIDER=none)"}
+    assert route_after_rag_check(update) == "skip_rag"
+
+
+def test_explainer_stops_and_marks_skipped_when_provider_dies_mid_run(monkeypatch):
+    from agents.nodes import explainer_node
+    from llm import LLMUnavailable
+
+    asked = []
+
+    class DyingExplainer:
+        def __init__(self, db):
+            pass
+
+        def index_symbol(self, symbol):
+            return 1
+
+        def explain(self, symbol, question, top_k):
+            asked.append(symbol)
+            raise LLMUnavailable("groq did not answer after 2 attempts (HTTP 503)")
+
+    monkeypatch.setattr("rag.explainer.StockExplainer", DyingExplainer)
+    update = explainer_node.make_explainer_node(db=None)({"shortlist": ["AAPL", "MSFT", "TCS.NS"], "log": []})
+    assert asked == ["AAPL"]
+    assert update["explanations"] == {}
+    assert "HTTP 503" in update["skipped_steps"]["explainer"]
+    assert update["errors"] == []

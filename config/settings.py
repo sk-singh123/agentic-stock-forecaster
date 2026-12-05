@@ -11,6 +11,7 @@ bottom of this file instead of calling os.getenv() directly. Benefits:
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
+from typing import Literal
 
 
 class Settings(BaseSettings):
@@ -61,6 +62,21 @@ class Settings(BaseSettings):
     # reload latency on the next question. "5m" is Ollama's own default;
     # set to "0" to unload immediately after each response.
     ollama_keep_alive: str = "5m"
+
+    # Which LLM every LLM step uses: ollama (local), groq or gemini (hosted free tiers), or none.
+    # With none, the run still completes and LLM steps are reported as skipped.
+    llm_provider: Literal["ollama", "groq", "gemini", "none"] = "ollama"
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.1-8b-instant"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    llm_timeout_s: float = 30.0
+    llm_max_attempts: int = 2
+    llm_retry_wait_s: float = 2.0
+    # USD per million tokens, for the per-call cost log. Leave at 0 on free tiers.
+    llm_price_in_per_1m: float = 0.0
+    llm_price_out_per_1m: float = 0.0
+    llm_call_log: str = "data/runs/llm_calls.jsonl"
 
     # --- NHITS accelerator (forecasting/models/neural_model.py) ---
     # "auto" lets PyTorch Lightning pick the GPU when one's available. On

@@ -217,7 +217,8 @@ def test_ollama_unavailable_and_comparison(prices):
     ctx = make_context(prices)
     computed = compare(ctx,"selection","allocation",ctx.symbols)
     assert computed["range"] == pytest.approx(max(ctx.allocations.values())-min(ctx.allocations.values()))
-    with patch("rag.context_assistant.requests.post",side_effect=requests.ConnectionError):
+    with patch("llm.client.requests.post",side_effect=requests.ConnectionError), \
+            patch("config.settings.settings.llm_retry_wait_s", 0):
         result = ask(ctx,"Compare allocations",["selection"],ctx.symbols)
     assert result["status"]=="unavailable"
     assert ctx.get("selection") is not None
@@ -311,3 +312,23 @@ def test_postgres_price_provider_preserves_ohlcv(db_session, monkeypatch):
     assert not errors
     assert frames["AAPL"].adj_close.iloc[0]==10.5
     assert frames["AAPL"].open.iloc[0]==10
+
+
+def test_news_sentiment_marked_skipped_when_llm_is_off(monkeypatch):
+    from config.settings import settings
+    monkeypatch.setattr(settings, "llm_provider", "none")
+    result = {"AAPL": {"articles": [{"headline": "Apple beats estimates", "summary": "", "sentiment": "Not scored"}]},
+              "TCS.NS": {"articles": [{"headline": "TCS wins deal", "summary": "", "sentiment": "Not scored"}]}}
+    scored = score_articles(result)
+    for symbol in ("AAPL", "TCS.NS"):
+        assert scored[symbol]["sentiment_status"].startswith("Sentiment skipped: LLM steps are turned off")
+        assert scored[symbol]["articles"][0]["sentiment"] == "Not scored"
+
+
+def test_ask_reports_the_reason_when_llm_is_off(prices, monkeypatch):
+    from config.settings import settings
+    monkeypatch.setattr(settings, "llm_provider", "none")
+    ctx = make_context(prices)
+    result = ask(ctx, "Compare allocations", ["selection"], ctx.symbols)
+    assert result["status"] == "unavailable"
+    assert "LLM_PROVIDER=none" in result["answer"]

@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 
 from data_collection.sources.news_source import FinnhubNewsCollector
 from database.models.news_article import NewsArticle
-from news.sentiment import OllamaNewsSentimentClient
+from llm import LLMUnavailable
+from news.sentiment import NewsSentimentClient
 
 logger = logging.getLogger(__name__)
 
@@ -26,11 +27,11 @@ class NewsEngine:
     def __init__(
         self,
         db: Session,
-        sentiment_client: OllamaNewsSentimentClient | None = None,
+        sentiment_client: NewsSentimentClient | None = None,
         news_collector: FinnhubNewsCollector | None = None,
     ):
         self.db = db
-        self.sentiment_client = sentiment_client or OllamaNewsSentimentClient()
+        self.sentiment_client = sentiment_client or NewsSentimentClient()
         self._news_collector = news_collector  # lazily constructed in collect() if not injected
 
     def collect(self, symbol: str, start: date, end: date) -> int:
@@ -83,6 +84,10 @@ class NewsEngine:
         for article in pending:
             try:
                 result = self.sentiment_client.score(article.headline, article.summary)
+            except LLMUnavailable as e:
+                # Provider off or down: every remaining article would fail the same way.
+                logger.info("%s: sentiment scoring skipped: %s", symbol, e)
+                break
             except Exception as e:  # noqa: BLE001 — one article's failure must not abort the batch
                 logger.warning("%s: scoring failed for article %r: %s", symbol, article.headline[:60], e)
                 self.db.commit()  # persist everything scored so far before moving on

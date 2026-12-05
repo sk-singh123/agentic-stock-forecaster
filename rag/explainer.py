@@ -4,7 +4,6 @@ StockExplainer: orchestrates the full RAG pipeline for one symbol.
 
 from sqlalchemy.orm import Session
 
-from config.settings import settings
 from database.models.explanation_log import ExplanationLog
 from database.queries import (
     get_aggregate_sentiment,
@@ -16,6 +15,7 @@ from database.queries import (
     get_latest_screening_result,
     screening_result_to_dict,
 )
+from llm import chat
 from rag.documents import build_fact_documents
 from rag.embeddings import OllamaEmbeddingClient
 from rag.vector_store import QdrantStore
@@ -40,7 +40,7 @@ class StockExplainer:
         self.db = db
         self.store = vector_store or QdrantStore()
         self.embedder = embedding_client or OllamaEmbeddingClient()
-        self.llm_model = llm_model or settings.ollama_model
+        self.llm_model = llm_model
 
     def gather_symbol_data(self, symbol: str) -> dict:
         metrics = get_latest_metrics(self.db, symbol)
@@ -90,24 +90,13 @@ class StockExplainer:
         return response_text
 
     def _call_llm(self, prompt: str) -> str:
-        import ollama
-        client = ollama.Client(host=settings.ollama_host)
-        response = client.chat(
-            model=self.llm_model,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": prompt},
-            ],
-            # num_ctx caps KV-cache VRAM for this request; keep_alive controls
-            # how long the model stays resident in VRAM afterward — see
-            # config/settings.py for why these matter on a memory-constrained GPU.
-            options={"num_ctx": settings.ollama_num_ctx},
-            keep_alive=settings.ollama_keep_alive,
-        )
-        return response.message.content
+        response = chat([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+                        purpose="rag_explainer")
+        self.llm_model = f"{response.provider}/{response.model}"
+        return response.text
 
     def _log(self, symbol: str, question: str, response: str) -> None:
         self.db.add(
-            ExplanationLog(symbol=symbol, question=question, response=response, model_name=self.llm_model)
+            ExplanationLog(symbol=symbol, question=question, response=response, model_name=self.llm_model or "unknown")
         )
         self.db.commit()

@@ -31,6 +31,7 @@ class PipelineState(TypedDict, total=False):
     critiques: dict                      # {symbol: {objections, confidence_level, ...}} — see critic/engine.py
     explanations: dict                   # {symbol: str}
     rag_available: bool
+    skipped_steps: dict                  # {step: plain-language reason}, e.g. LLM off or provider down
 
     # --- diagnostics ---
     log: list[str]
