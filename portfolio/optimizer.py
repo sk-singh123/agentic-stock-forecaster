@@ -1,0 +1,179 @@
+"""
+Portfolio construction: turns per-symbol expected returns + a covariance
+matrix into position weights. Pure functions — no DB, no network — same
+convention as risk/metrics.py and financial_metrics/formulas.py.
+
+Every strategy here is long-only (weights in [min_weight, max_weight],
+summing to 1) and solved with scipy.optimize.minimize (SLSQP), the
+standard approach for small-N mean-variance problems. This project does
+not implement margin/leverage or short-selling — extending to long-short
+would mean revisiting the bounds and the interpretation of "weight" (a
+short position's risk contribution has a different sign), not just
+loosening a constraint, so it's deliberately out of scope here rather
+than half-supported.
+
+All four strategies return a pd.Series of weights indexed by symbol,
+summing to 1.0 (up to floating point tolerance), so callers can always
+treat the return value the same way regardless of which method ran.
+"""
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+
+DEFAULT_MAX_WEIGHT = 1.0
+DEFAULT_MIN_WEIGHT = 0.0
+
+
+def _validate_weight_bounds(n: int, max_weight: float, min_weight: float) -> None:
+    if n < 1 or not np.isfinite([max_weight, min_weight]).all():
+        raise ValueError("Require at least one asset and finite weight bounds")
+    if min_weight < 0:
+        raise ValueError(f"min_weight must be >= 0 (long-only); got {min_weight}")
+    if max_weight > 1:
+        raise ValueError(f"max_weight must be <= 1; got {max_weight}")
+    if min_weight > max_weight:
+        raise ValueError(f"min_weight ({min_weight}) cannot exceed max_weight ({max_weight})")
+    if n * max_weight < 1 - 1e-9:
+        raise ValueError(
+            f"Infeasible: {n} assets at max_weight={max_weight} can sum to at most "
+            f"{n * max_weight:.3f}, which is less than 1.0. Raise max_weight or add symbols."
+        )
+    if n * min_weight > 1 + 1e-9:
+        raise ValueError(
+            f"Infeasible: {n} assets at min_weight={min_weight} already sum to "
+            f"{n * min_weight:.3f}, which exceeds 1.0. Lower min_weight or add symbols."
+        )
+
+
+def equal_weight(symbols: list[str]) -> pd.Series:
+    """1/N for every symbol. The standard naive baseline — every other
+    strategy here should be judged against whether it actually beats this,
+    not assumed to be better by construction."""
+    if not symbols:
+        return pd.Series(dtype=float)
+    n = len(symbols)
+    return pd.Series(1.0 / n, index=symbols)
+
+
+def min_variance(
+    cov_matrix: pd.DataFrame, max_weight: float = DEFAULT_MAX_WEIGHT, min_weight: float = DEFAULT_MIN_WEIGHT
+) -> pd.Series:
+    """The long-only portfolio with the lowest possible variance, ignoring
+    expected return entirely. Genuinely useful as a defensive allocation —
+    doesn't require trusting any return forecast, only the covariance
+    structure (which is estimated from realized history, not predicted)."""
+    symbols = list(cov_matrix.columns)
+    n = len(symbols)
+    _validate_weight_bounds(n, max_weight, min_weight)
+    if n == 1:
+        return pd.Series([1.0], index=symbols)
+
+    cov = cov_matrix.to_numpy()
+
+    def objective(w):
+        return w @ cov @ w
+
+    result = _solve(objective, n, max_weight, min_weight)
+    return pd.Series(result, index=symbols)
+
+
+def max_sharpe(
+    expected_returns: pd.Series,
+    cov_matrix: pd.DataFrame,
+    risk_free_rate: float = 0.0,
+    max_weight: float = DEFAULT_MAX_WEIGHT,
+    min_weight: float = DEFAULT_MIN_WEIGHT,
+) -> pd.Series:
+    """Maximizes (portfolio return - risk_free_rate) / portfolio volatility.
+    This is the strategy most directly dependent on the QUALITY of
+    expected_returns — feed it noisy or wrong forecasts and it will
+    confidently produce a bad portfolio. Unlike min_variance, this
+    strategy's output is only as trustworthy as its return inputs."""
+    symbols = list(expected_returns.index)
+    if list(cov_matrix.columns) != symbols or list(cov_matrix.index) != symbols:
+        raise ValueError("expected_returns and cov_matrix must share the same symbol order")
+    n = len(symbols)
+    _validate_weight_bounds(n, max_weight, min_weight)
+    if n == 1:
+        return pd.Series([1.0], index=symbols)
+
+    mu = expected_returns.to_numpy()
+    cov = cov_matrix.to_numpy()
+
+    def neg_sharpe(w):
+        port_return = w @ mu
+        port_vol = np.sqrt(w @ cov @ w)
+        if port_vol < 1e-12:
+            # A (near-)zero-variance portfolio: Sharpe is undefined via division,
+            # but there's nothing to actually optimize either — treat as neutral
+            # rather than blowing up with a divide-by-zero.
+            return 0.0
+        return -(port_return - risk_free_rate) / port_vol
+
+    result = _solve(neg_sharpe, n, max_weight, min_weight)
+    return pd.Series(result, index=symbols)
+
+
+def risk_parity(
+    cov_matrix: pd.DataFrame, max_weight: float = DEFAULT_MAX_WEIGHT, min_weight: float = DEFAULT_MIN_WEIGHT
+) -> pd.Series:
+    """Each asset contributes equally to total portfolio risk (not equal
+    dollar weight — a volatile asset gets a SMALLER weight so its risk
+    contribution matches a calmer asset's larger weight). Solved by
+    minimizing the spread between assets' risk contributions, which is
+    the standard formulation since risk parity has no closed-form
+    solution for N>2 assets in general."""
+    symbols = list(cov_matrix.columns)
+    n = len(symbols)
+    _validate_weight_bounds(n, max_weight, min_weight)
+    if n == 1:
+        return pd.Series([1.0], index=symbols)
+
+    cov = cov_matrix.to_numpy()
+
+    def objective(w):
+        port_var = w @ cov @ w
+        if port_var < 1e-18:
+            return 0.0
+        marginal_contrib = cov @ w
+        risk_contrib = w * marginal_contrib  # each asset's contribution to variance
+        target = port_var / n  # equal share, in variance units
+        return float(np.sum((risk_contrib - target) ** 2))
+
+    result = _solve(objective, n, max_weight, min_weight, x0=np.full(n, 1.0 / n))
+    return pd.Series(result, index=symbols)
+
+
+def _solve(objective, n: int, max_weight: float, min_weight: float, x0: np.ndarray | None = None) -> np.ndarray:
+    """Shared SLSQP setup: weights sum to 1, each within [min_weight, max_weight]."""
+    if x0 is None:
+        x0 = np.full(n, 1.0 / n)
+    bounds = [(min_weight, max_weight)] * n
+    constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}]
+
+    result = minimize(objective, x0, method="SLSQP", bounds=bounds, constraints=constraints, options={"maxiter": 500, "ftol": 1e-10})
+    if not result.success:
+        raise RuntimeError(f"Portfolio optimization failed to converge: {result.message}")
+
+    weights = result.x
+    # SLSQP can leave tiny (1e-9-scale) constraint violations from floating
+    # point — clip to bounds and renormalize rather than returning weights
+    # that don't quite sum to 1 or quite respect the bounds.
+    weights = np.clip(weights, min_weight, max_weight)
+    residual = 1.0 - weights.sum()
+    for i in range(n):
+        change = np.clip(residual, min_weight - weights[i], max_weight - weights[i])
+        weights[i] += change
+        residual -= change
+    if not np.isfinite(weights).all() or abs(weights.sum() - 1) > 1e-8 or np.any(weights < min_weight-1e-9) or np.any(weights > max_weight+1e-9):
+        raise RuntimeError("Portfolio solver returned invalid constraints")
+    return weights
+
+
+STRATEGIES = {
+    "equal_weight": equal_weight,
+    "min_variance": min_variance,
+    "max_sharpe": max_sharpe,
+    "risk_parity": risk_parity,
+}

@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Pinned explicitly rather than relying on ruff's own defaults: this
+# project's CI (.github/workflows/ci.yml) and every lint pass throughout
+# development was verified against pyflakes + basic pycodestyle errors
+# (E4 syntax-adjacent style, E7 statement style, E9 runtime errors, F
+# pyflakes) — the traditional "safe baseline" selection. Newer ruff
+# releases have expanded what ships in their OWN default selection over
+# time (adding bugbear, flake8-datetimez, perflint, bandit, comprehension,
+# and ruff-specific rules), which would otherwise make `ruff check .`
+# silently stricter or looser depending purely on which ruff version
+# happens to be installed — not something a CI config should depend on.
+# Pinning here keeps lint results reproducible across environments and
+# ruff versions, rather than "however ruff feels about defaults today."
+select = ["E4", "E7", "E9", "F"]

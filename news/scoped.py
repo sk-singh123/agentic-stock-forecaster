@@ -1,0 +1,165 @@
+"""Per-stock counts, date filters and deterministic deduplication."""
+from datetime import datetime, timezone
+from urllib.parse import urlsplit, urlunsplit
+import re
+from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree
+from urllib.parse import urlparse
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+
+def curate(raw, symbol, company, start, end, target):
+    if not 1 <= target <= 100 or start > end:
+        raise ValueError("Invalid news target or date range")
+    seen_urls, seen_titles, articles = set(), set(), []
+    company_words = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", company) if w.lower() not in {"incorporated", "limited", "corporation", "company", "bank", "group", "holdings", "financial", "services"}]
+    for item in sorted(raw, key=lambda x: x.get("datetime", 0), reverse=True):
+        if not item.get("datetime") or not item.get("headline"):
+            continue
+        published = datetime.fromtimestamp(item["datetime"], timezone.utc)
+        if not start <= published.date() <= end:
+            continue
+        url = urlsplit(item.get("url", ""))
+        if url.scheme not in {"http", "https"} or not url.netloc:
+            continue
+        canonical = urlunsplit((url.scheme, url.netloc.lower(), url.path.rstrip("/"), "", ""))
+        title = re.sub(r"\W+", " ", item["headline"].lower()).strip()
+        related = {s.strip().upper() for s in str(item.get("related", "")).split(",")}
+        content = (item["headline"]+" "+item.get("summary", "")).lower()
+        exact = symbol.upper() in related
+        company_match = any(re.search(r"\b"+re.escape(word)+r"\b", content) for word in company_words)
+        if not exact and not company_match:
+            continue
+        if canonical in seen_urls or title in seen_titles:
+            continue
+        seen_urls.add(canonical)
+        seen_titles.add(title)
+        articles.append({"symbol": symbol, "headline": item["headline"], "publisher": item.get("source") or "Unknown",
+                         "published_at": published.isoformat(), "url": canonical,
+                         "summary": item.get("summary") or "Provider supplied no summary",
+                         "relevance": "Provider ticker association" if exact else "Company-name match; may be ambiguous",
+                         "sentiment": "Not scored", "sentiment_uncertainty": "No validated sentiment probability available"})
+        if len(articles) == target:
+            break
+    return {"requested": target, "actual": len(articles), "articles": articles,
+            "coverage": "Finnhub company-news coverage is limited; target is not a guarantee. This endpoint has no pagination."}
+
+
+def fetch_finnhub(symbol, company, start, end, target):
+    from config.settings import settings
+    if not settings.finnhub_api_key:
+        raise ValueError("FINNHUB_API_KEY is missing; news unavailable")
+    session = requests.Session()
+    retry = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503], respect_retry_after_header=False)
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    try:
+        response = session.get("https://finnhub.io/api/v1/company-news", params={"symbol": symbol, "from": str(start), "to": str(end)},
+                               headers={"X-Finnhub-Token": settings.finnhub_api_key}, timeout=15)
+        if response.status_code != 200:
+            raise RuntimeError(f"News provider status {response.status_code}; coverage or rate limit may apply")
+        raw = response.json()
+        if not isinstance(raw, list):
+            raise ValueError("Unexpected news provider response")
+        return curate(raw, symbol, company, start, end, target)
+    finally:
+        session.close()
+
+
+def fetch_yahoo(symbol, company, start, end, target):
+    """Key-free recent news; Yahoo's ticker feed is not a historical news archive."""
+    import yfinance as yf
+    try:
+        articles = yf.Ticker(symbol).get_news(count=min(100, max(30, target*3)))
+    except Exception:
+        articles = []
+    raw = []
+    for article in articles:
+        content = article.get("content") or article
+        published = content.get("pubDate") or content.get("displayTime")
+        try:
+            stamp = datetime.fromisoformat(published.replace("Z", "+00:00")).timestamp() if published else content.get("providerPublishTime")
+        except (ValueError, AttributeError):
+            continue
+        canonical = content.get("canonicalUrl") or content.get("clickThroughUrl") or {}
+        provider = content.get("provider") or {}
+        # A ticker feed may include broad market stories: retain explicit ticker
+        # associations when provided; otherwise require a company-name match.
+        tickers = content.get("relatedTickers") or article.get("relatedTickers") or []
+        raw.append({"datetime":stamp, "headline":content.get("title", ""),
+            "url":canonical.get("url", "") or content.get("link", ""),
+            "source":provider.get("displayName", "") or content.get("publisher", ""),
+            "summary":content.get("summary", ""), "related":",".join(tickers)})
+    result = curate(raw, symbol, company, start, end, target)
+    if result["actual"] < target:
+        try:
+            raw.extend(yahoo_rss(symbol))
+            result = curate(raw, symbol, company, start, end, target)
+        except (requests.RequestException, ValueError, ElementTree.ParseError):
+            result["notice"] = "Yahoo RSS unavailable; showing any matching articles from the ticker feed."
+    result["provider"] = "Yahoo Finance"
+    result["coverage"] = "Yahoo Finance recent ticker news, no API key. Date filtering applies only to the available recent feed; historical coverage and target counts are not guaranteed. No pagination is available."
+    return result
+
+
+def yahoo_rss(symbol):
+    response = requests.get("https://finance.yahoo.com/rss/headline", params={"s":symbol},
+                            headers={"User-Agent":"Mozilla/5.0"}, timeout=15)
+    response.raise_for_status()
+    if len(response.content)>5_000_000:
+        raise ValueError("News feed exceeds response size limit")
+    root = ElementTree.fromstring(response.content)
+    rows = []
+    for item in root.findall("./channel/item")[:100]:
+        try:
+            published = parsedate_to_datetime(item.findtext("pubDate", ""))
+        except (ValueError, TypeError):
+            continue
+        link = item.findtext("link", "")
+        source = item.findtext("source") or urlparse(link).hostname or "Yahoo Finance RSS"
+        rows.append({"headline":item.findtext("title", ""), "summary":item.findtext("description", ""),
+                     "datetime":published.timestamp(), "url":link, "source":source, "related":""})
+    return rows
+
+
+def fetch_news(symbol, company, start, end, target, provider="Auto"):
+    from config.settings import settings
+    if not 1 <= target <= 100 or start > end:
+        raise ValueError("Invalid news target or date range")
+    if provider not in {"Auto", "Yahoo Finance", "Finnhub"}:
+        raise ValueError("Unknown news provider")
+    if provider == "Finnhub" or (provider == "Auto" and settings.finnhub_api_key):
+        try:
+            result = fetch_finnhub(symbol, company, start, end, target)
+            result["provider"] = "Finnhub"
+            if result["actual"] or provider == "Finnhub":
+                return result
+        except Exception:
+            if provider == "Finnhub":
+                raise
+        result = fetch_yahoo(symbol, company, start, end, target)
+        result["notice"] = "Finnhub failed or returned no matching articles; used Yahoo Finance recent news instead."
+        return result
+    return fetch_yahoo(symbol, company, start, end, target)
+
+
+def score_articles(results, client=None):
+    """Optional local model sentiment; failure leaves articles honestly unscored."""
+    from news.sentiment import OllamaNewsSentimentClient
+    client = client or OllamaNewsSentimentClient()
+    available = True
+    for result in results.values():
+        for article in result["articles"]:
+            if not available:
+                continue
+            try:
+                score = client.score(article["headline"][:1000], article["summary"][:4000])
+                if score:
+                    article["sentiment"] = score["sentiment_label"]
+                    article["sentiment_score"] = score["sentiment_score"]
+                    article["sentiment_uncertainty"] = "Ollama-generated interpretation; score is not a calibrated probability and may be wrong"
+            except Exception:
+                available = False
+                result["sentiment_status"] = "Ollama unavailable; scoring stopped, articles retained"
+    return results

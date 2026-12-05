@@ -1,0 +1,37 @@
+"""
+Shared state flowing through every node in the pipeline graph. LangGraph
+merges each node's returned dict into this state automatically — nodes
+only need to return the keys they actually changed.
+"""
+
+from datetime import date
+from typing import TypedDict
+
+
+class PipelineState(TypedDict, total=False):
+    # --- input ---
+    universe: list[str]
+    benchmark: str
+    start_date: date
+    end_date: date
+    horizon: int
+    correlation_window: int
+    risk_window: int
+    correlation_threshold: float
+    question: str
+    skip_rag: bool
+
+    # --- populated as the graph runs ---
+    shortlist: list[str]                 # symbols that passed screening
+    screening_summary: dict              # {symbol: {passed, score, reasons}}
+    correlation_pairs: int
+    graph_summary: dict                  # {n_nodes, n_edges}
+    forecasts: dict                      # {symbol: {model_name: {...}}}
+    risk_summary: dict                   # {symbol: {...}}, plus "portfolio_concentration"
+    critiques: dict                      # {symbol: {objections, confidence_level, ...}} — see critic/engine.py
+    explanations: dict                   # {symbol: str}
+    rag_available: bool
+
+    # --- diagnostics ---
+    log: list[str]
+    errors: list[str]

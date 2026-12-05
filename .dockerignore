@@ -1,0 +1,33 @@
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# --- Secrets (never bake into an image) ---
+.env
+
+# --- Docker volumes (would otherwise recursively copy the whole DB/vector store) ---
+docker/pgdata/
+docker/qdrant_storage/
+docker/ollama_data/
+
+# --- ML training artifacts ---
+lightning_logs/
+*.pt
+*.pth
+*.ckpt
+
+# --- VCS / editor / OS ---
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+
+# --- Logs ---
+*.log
+logs/

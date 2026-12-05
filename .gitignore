@@ -1,0 +1,41 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.dashboard-venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & model artifacts
+data/raw/
+data/processed/
+data/runs/
+*.pt
+*.pth
+*.ckpt
+
+# Docker volumes
+docker/pgdata/
+docker/qdrant_storage/
+docker/ollama_data/
+
+# Logs
+*.log
+logs/
+lightning_logs/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
