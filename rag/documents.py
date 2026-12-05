@@ -9,6 +9,7 @@ about profitability should retrieve margin facts, not an irrelevant RSI
 value diluting the context handed to the LLM.
 """
 
+from critic.engine import currency_symbol
 import uuid
 from datetime import date
 
@@ -140,14 +141,15 @@ def build_fact_documents(
 
     for model_name, f in forecasts.items():
         mae = backtest_maes.get(model_name)
-        mae_str = f" (backtested MAE of ${mae:.2f})" if mae is not None else ""
+        cur = currency_symbol(symbol)
+        mae_str = f" (backtested MAE of {cur}{mae:.2f})" if mae is not None else ""
         target_date = f["target_date"]
         target_str = target_date.isoformat() if isinstance(target_date, date) else str(target_date)
         as_of = f["as_of_date"]
         as_of_str = as_of.isoformat() if isinstance(as_of, date) else str(as_of)
         text = (
             f"The {model_name} forecasting model{mae_str} predicts {symbol} will reach "
-            f"${f['predicted_value']:.2f} by {target_str}, {f['horizon_days']} trading days "
+            f"{cur}{f['predicted_value']:.2f} by {target_str}, {f['horizon_days']} trading days "
             f"after {as_of_str}."
         )
         docs.append(_doc(symbol, "forecast", model_name, text))
