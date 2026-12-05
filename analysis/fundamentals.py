@@ -63,11 +63,17 @@ def health_summary(rows, sector):
     return " ".join(parts)
 
 
-def fetch_fundamentals(symbol, sector):
-    import yfinance as yf
-    info = yf.Ticker(symbol).get_info()
+def fetch_fundamentals(symbol, sector, source="Yahoo Finance"):
+    if source == "Bundled snapshot":
+        from analysis import snapshot
+        info = snapshot.company_info(symbol)
+        retrieved_at = snapshot.manifest().get("created_at")
+    else:
+        import yfinance as yf
+        info = yf.Ticker(symbol).get_info()
+        retrieved_at = None
     info["symbol"] = symbol
-    rows = metric_rows(info, sector)
+    rows = metric_rows(info, sector, retrieved_at)
     return {"company": info.get("longName") or info.get("shortName") or symbol,
             "rows": rows, "health": health_summary(rows, sector),
             "last_fiscal_year_end": info.get("lastFiscalYearEnd"),

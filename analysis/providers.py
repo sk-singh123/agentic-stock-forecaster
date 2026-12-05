@@ -2,12 +2,20 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, timedelta
 import pandas as pd
+from analysis import snapshot
 from data_collection.sources.yfinance_source import YFinanceCollector
 
 
 def load_prices(symbols, start, end, source="Yahoo Finance"):
+    """Daily OHLCV per symbol from Yahoo, PostgreSQL or the bundled snapshot.
+
+    If Yahoo fails for a symbol (rate limits are common on shared hosts) and the
+    snapshot has it, the snapshot is used and the switch is reported in `errors`.
+    """
     frames, errors = {}, {}
     def fetch(symbol):
+        if source == snapshot.SOURCE_LABEL:
+            return snapshot.price_frame(symbol, start, end)
         if source == "PostgreSQL":
             from database.session import SessionLocal
             from database.queries import get_reconciled_price_rows
@@ -36,7 +44,20 @@ def load_prices(symbols, start, end, source="Yahoo Finance"):
                 frames[symbol] = frame
             except Exception as exc:
                 errors[symbol] = f"History unavailable ({type(exc).__name__})"
+                if source == "Yahoo Finance":
+                    _fall_back_to_snapshot(symbol, start, end, frames, errors, exc)
     return frames, errors
+
+
+def _fall_back_to_snapshot(symbol, start, end, frames, errors, exc):
+    try:
+        frame = snapshot.price_frame(symbol, start, end)
+    except (snapshot.SnapshotMissing, KeyError):
+        return
+    if not frame.empty:
+        frames[symbol] = frame
+        errors[symbol] = (f"Yahoo failed ({type(exc).__name__}); used the bundled snapshot through "
+                          f"{frame.index[-1].date()} instead.")
 
 
 def collect_candidates(symbols, source, as_of=None):

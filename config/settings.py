@@ -9,6 +9,7 @@ bottom of this file instead of calling os.getenv() directly. Benefits:
   - One obvious place to see every configurable value in the app.
 """
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 from typing import Literal
@@ -78,6 +79,18 @@ class Settings(BaseSettings):
     llm_price_out_per_1m: float = 0.0
     llm_call_log: str = "data/runs/llm_calls.jsonl"
 
+    # Light mode (the Hugging Face Space): bundled data, SQLite, local vector store.
+    # DEMO_MODE makes the bundled snapshot the default price, fundamentals and news source.
+    demo_mode: bool = False
+    data_snapshot_dir: str = ""          # empty = newest folder under data/snapshots/
+    # DATABASE_URL overrides the PostgreSQL settings above, e.g. sqlite:///data/runs/app.db
+    database_url_override: str = Field("", validation_alias="DATABASE_URL")
+    # server = Qdrant at QDRANT_HOST:QDRANT_PORT, local = embedded on disk, off = skip vector retrieval
+    qdrant_mode: Literal["server", "local", "off"] = "server"
+    qdrant_local_path: str = "data/runs/qdrant_local"
+    # ollama = nomic-embed-text via Ollama; hash = offline hashed word features (lexical, not semantic)
+    embedding_provider: Literal["ollama", "hash"] = "ollama"
+
     # --- NHITS accelerator (forecasting/models/neural_model.py) ---
     # "auto" lets PyTorch Lightning pick the GPU when one's available. On
     # a shared 8GB card that also runs an Ollama chat model, this can
@@ -123,7 +136,9 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        """Sync SQLAlchemy connection string (psycopg2 driver)."""
+        """Sync SQLAlchemy URL: DATABASE_URL if set, otherwise PostgreSQL via psycopg2."""
+        if self.database_url_override:
+            return self.database_url_override
         return (
             f"postgresql+psycopg2://{self.postgres_user}:{self.postgres_password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"

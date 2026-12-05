@@ -17,7 +17,7 @@ from database.queries import (
 )
 from llm import chat
 from rag.documents import build_fact_documents
-from rag.embeddings import OllamaEmbeddingClient
+from rag.embeddings import OllamaEmbeddingClient, default_embedder
 from rag.vector_store import QdrantStore
 
 SYSTEM_PROMPT = (
@@ -39,7 +39,7 @@ class StockExplainer:
     ):
         self.db = db
         self.store = vector_store or QdrantStore()
-        self.embedder = embedding_client or OllamaEmbeddingClient()
+        self.embedder = embedding_client or default_embedder()
         self.llm_model = llm_model
 
     def gather_symbol_data(self, symbol: str) -> dict:

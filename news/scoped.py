@@ -127,8 +127,10 @@ def fetch_news(symbol, company, start, end, target, provider="Auto"):
     from config.settings import settings
     if not 1 <= target <= 100 or start > end:
         raise ValueError("Invalid news target or date range")
-    if provider not in {"Auto", "Yahoo Finance", "Finnhub"}:
+    if provider not in {"Auto", "Yahoo Finance", "Finnhub", "Bundled snapshot"}:
         raise ValueError("Unknown news provider")
+    if provider == "Bundled snapshot":
+        return fetch_snapshot(symbol, start, end, target)
     if provider == "Finnhub" or (provider == "Auto" and settings.finnhub_api_key):
         try:
             result = fetch_finnhub(symbol, company, start, end, target)
@@ -142,6 +144,25 @@ def fetch_news(symbol, company, start, end, target, provider="Auto"):
         result["notice"] = "Finnhub failed or returned no matching articles; used Yahoo Finance recent news instead."
         return result
     return fetch_yahoo(symbol, company, start, end, target)
+
+
+def fetch_snapshot(symbol, start, end, target):
+    """Headlines frozen in the bundled snapshot; works offline but never newer than the snapshot."""
+    from analysis import snapshot
+    articles = []
+    for item in snapshot.headlines(symbol):
+        published = datetime.fromisoformat(item["published_at"])
+        if start <= published.date() <= end:
+            articles.append({"symbol": symbol, "headline": item["headline"], "publisher": item.get("publisher") or "Unknown",
+                             "published_at": item["published_at"], "url": item["url"],
+                             "summary": item.get("summary") or "Provider supplied no summary",
+                             "relevance": "Collected for this ticker when the snapshot was made",
+                             "sentiment": "Not scored", "sentiment_uncertainty": "No validated sentiment probability available"})
+    articles = articles[:target]
+    frozen = snapshot.manifest().get("end", "unknown date")
+    return {"requested": target, "actual": len(articles), "articles": articles, "provider": "Bundled snapshot",
+            "coverage": f"Yahoo headlines frozen when the snapshot was made (prices through {frozen}). Pick dates "
+                        "inside that window; nothing newer is available offline."}
 
 
 def score_articles(results, client=None):

@@ -2,7 +2,7 @@
 from uuid import uuid5, NAMESPACE_URL
 from analysis.context import fingerprint
 from rag.vector_store import QdrantStore
-from rag.embeddings import OllamaEmbeddingClient
+from rag.embeddings import default_embedder
 
 
 def revision(context):
@@ -11,7 +11,7 @@ def revision(context):
 
 def index_run(context, store=None, embedder=None):
     store = store or QdrantStore(collection_name="analysis_run_documents")
-    embedder = embedder or OllamaEmbeddingClient()
+    embedder = embedder or default_embedder()
     version = revision(context)
     documents = []
     for symbol in context.symbols:
@@ -33,7 +33,7 @@ def search_run(context, question, symbols, store=None, embedder=None):
     if not set(symbols).issubset(context.symbols):
         raise ValueError("Retrieval outside selection")
     store = store or QdrantStore(collection_name="analysis_run_documents")
-    embedder = embedder or OllamaEmbeddingClient()
+    embedder = embedder or default_embedder()
     vector = embedder.embed([question[:4000]])[0]
     version = revision(context)
     results = []

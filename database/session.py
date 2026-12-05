@@ -16,13 +16,24 @@ all tables via Base.metadata when we set up migrations later in this phase.
 """
 
 from collections.abc import Generator
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from config.settings import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True, future=True, connect_args={"connect_timeout": 5})
+def _make_engine(url: str):
+    if url.startswith("sqlite"):
+        db_file = url.split("///", 1)[-1]
+        if db_file and db_file != ":memory:":
+            Path(db_file).parent.mkdir(parents=True, exist_ok=True)
+        # Streamlit and the API serve requests from worker threads.
+        return create_engine(url, future=True, connect_args={"check_same_thread": False})
+    return create_engine(url, pool_pre_ping=True, future=True, connect_args={"connect_timeout": 5})
+
+
+engine = _make_engine(settings.database_url)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
 

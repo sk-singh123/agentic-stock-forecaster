@@ -7,7 +7,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from analysis import snapshot
 from analysis.serialization import dumps
+from config.settings import settings as app_settings
+from llm import active_provider, model_name
 from config.market_universe import available_countries, sectors_for, MARKET_METADATA
 from screening.selection import candidates, PERIODS
 from universe.builder import UniverseBuilder
@@ -37,8 +40,25 @@ def cached_news(run_id, symbol, company, start, end, target, refresh, provider="
 
 
 @st.cache_data(ttl=21600, max_entries=128, show_spinner=False)
-def cached_financials(symbol, sector):
-    return fetch_fundamentals(symbol, sector)
+def cached_financials(symbol, sector, source="Yahoo Finance"):
+    if source != snapshot.SOURCE_LABEL:
+        try:
+            return fetch_fundamentals(symbol, sector)
+        except Exception:
+            pass  # Yahoo often rate-limits shared hosts; the snapshot is the fallback
+    return fetch_fundamentals(symbol, sector, snapshot.SOURCE_LABEL)
+
+
+def price_sources():
+    sources = ["Yahoo Finance", "PostgreSQL", snapshot.SOURCE_LABEL]
+    if app_settings.demo_mode:
+        sources = [snapshot.SOURCE_LABEL, "Yahoo Finance"]
+    return sources
+
+
+def llm_label():
+    provider = active_provider()
+    return "off (LLM steps are skipped)" if provider == "none" else f"{provider} / {model_name(provider)}"
 
 
 @st.cache_data(ttl=86400, max_entries=64, show_spinner=False)
@@ -67,9 +87,16 @@ def selection_controls():
     with right:
         preference = st.selectbox("Risk preference", ["Conservative", "Balanced", "Growth"], index=1)
         horizon = st.slider("Future forecast horizon (trading sessions)", 1, 63, 20)
-        source = st.selectbox("Historical data source", ["Yahoo Finance", "PostgreSQL"])
+        source = st.selectbox("Historical data source", price_sources())
     benchmark = MARKET_METADATA[country]["benchmark"]
-    as_of = st.date_input("Historical data through (completed daily bars)", value=date.today()-timedelta(days=1), max_value=date.today()-timedelta(days=1))
+    latest = date.today()-timedelta(days=1)
+    if source == snapshot.SOURCE_LABEL:
+        try:
+            latest = snapshot.end_date().date()
+            st.caption(f"Bundled snapshot: daily prices through {latest}, frozen so results reproduce. Choose Yahoo Finance for current data.")
+        except snapshot.SnapshotMissing as exc:
+            st.error(str(exc))
+    as_of = st.date_input("Historical data through (completed daily bars)", value=latest, max_value=latest)
     settings = {"country": country, "sectors": sorted(sectors), "periods": sorted(periods), "n": n, "cap": cap,
                 "preference": preference, "horizon": horizon, "source": source, "as_of": str(as_of), "benchmark": benchmark}
     current = st.session_state.get("context")
@@ -103,7 +130,8 @@ def selection_controls():
                         "adjusted_close":frames[s].adj_close.dropna().tolist(), "source":source} for s in chosen}, ctx.run_id, chosen)
                 st.write("Selection complete. Calculating financials, technicals, correlations, current risk and joint scenarios…")
                 benchmark_series = frames[benchmark].adj_close if benchmark in frames else None
-                output = analyze(ctx, selected_frames, benchmark_series, cached_financials)
+                output = analyze(ctx, selected_frames, benchmark_series,
+                                 lambda symbol, sector: cached_financials(symbol, sector, source))
                 ctx = output["context"]
                 ctx.put("errors", {**errors, **output["errors"]}, ctx.run_id, chosen)
                 st.session_state["context"] = ctx
@@ -157,12 +185,20 @@ def forecasting(ctx, frames):
 
 def news(ctx):
     st.title("News")
-    provider = st.selectbox("News provider", ["Auto", "Yahoo Finance", "Finnhub"])
+    providers = ["Auto", "Yahoo Finance", "Finnhub", snapshot.SOURCE_LABEL]
+    default_provider = providers.index(snapshot.SOURCE_LABEL) if app_settings.demo_mode else 0
+    provider = st.selectbox("News provider", providers, index=default_provider)
     st.caption("Auto uses Finnhub when configured, otherwise Yahoo Finance recent news without an API key. Older date ranges may have no coverage.")
     target = st.slider("Target articles per stock", 1, 100, 10)
-    sentiment = st.checkbox("Score news sentiment with local Ollama (optional, slower)")
-    start = st.date_input("News from", date.today()-timedelta(days=14))
-    end = st.date_input("News through", date.today())
+    sentiment = st.checkbox(f"Score news sentiment with the LLM ({llm_label()}; optional, slower)")
+    news_end = date.today()
+    if provider == snapshot.SOURCE_LABEL:
+        try:
+            news_end = snapshot.end_date().date()+timedelta(days=1)
+        except snapshot.SnapshotMissing:
+            pass
+    start = st.date_input("News from", news_end-timedelta(days=30))
+    end = st.date_input("News through", news_end)
     if start>end:
         st.error("Start must not be after end")
         return
@@ -178,7 +214,7 @@ def news(ctx):
                 except Exception as exc:
                     result[symbol] = {"requested": target, "actual": 0, "articles": [], "error": str(exc) if isinstance(exc, ValueError) else f"News unavailable ({type(exc).__name__})"}
         if sentiment:
-            with st.spinner("Scoring news with Ollama; uncertain model interpretation…"):
+            with st.spinner("Scoring news sentiment; uncertain model interpretation…"):
                 result = score_articles(result)
         ctx.put("news", result, ctx.run_id, ctx.symbols)
         ctx.put("news_settings", {"start":str(start),"end":str(end),"target":target,"provider":provider}, ctx.run_id, ctx.symbols)
@@ -207,18 +243,20 @@ def news(ctx):
 
 
 def assistant(ctx):
-    st.title("Ask — local Ollama")
+    st.title("Ask")
+    st.caption(f"LLM: {llm_label()}. Numbers come from this run; the model only explains them.")
     symbols = st.multiselect("Stocks to retrieve", ctx.symbols, default=[ctx.symbols[0]])
     sections = st.multiselect("Analysis sections to retrieve", SECTIONS, default=["selection", "critics"])
     st.caption("Select structured evidence from any section. Missing analyses are reported; external articles are untrusted data.")
-    vector_search = st.checkbox("Include Qdrant retrieval of this run's news and critics (optional)")
+    vector_search = st.checkbox("Include vector retrieval of this run's news and critics (optional)",
+                                disabled=app_settings.qdrant_mode == "off")
     if vector_search and st.button("Index current run documents"):
         from rag.run_documents import index_run
         try:
-            with st.spinner("Indexing selected-stock documents with local embeddings…"):
+            with st.spinner("Indexing selected-stock documents…"):
                 st.success(str(index_run(ctx)))
-        except Exception:
-            st.warning("Qdrant or Ollama embeddings unavailable. Structured retrieval remains usable.")
+        except Exception as exc:
+            st.warning(f"Couldn't index documents ({type(exc).__name__}): check QDRANT_MODE and EMBEDDING_PROVIDER. Structured retrieval still works.")
     comparison = None
     if st.checkbox("Include a deterministic numerical comparison"):
         section = st.selectbox("Comparison source", ["selection", "fundamentals", "risk"])
@@ -228,8 +266,8 @@ def assistant(ctx):
         comparison = {"section":section,"metric":metric,"symbols":symbols}
         st.json(compare(ctx, **comparison))
     question = st.text_area("Question about this analysis")
-    if st.button("Ask Ollama", disabled=not (question.strip() and symbols and sections)):
-        with st.spinner("Contacting local Ollama…"):
+    if st.button("Ask", disabled=not (question.strip() and symbols and sections)):
+        with st.spinner("Waiting for the LLM…"):
             documents = None
             if vector_search:
                 from rag.run_documents import search_run
@@ -251,6 +289,8 @@ def assistant(ctx):
 def main():
     st.set_page_config(page_title="Stock Selection & Analysis", layout="wide")
     section = st.sidebar.radio("Analysis", NAVIGATION)
+    st.sidebar.caption("Research and learning tool. Not investment advice: forecasts are uncertain and past returns don't predict future ones.")
+    st.sidebar.caption(f"LLM: {llm_label()}")
     ctx = st.session_state.get("context")
     if ctx:
         st.sidebar.caption(f"Active run {ctx.run_id}\n{ctx.country} · {', '.join(ctx.symbols)}\nCreated {ctx.created_at}")
