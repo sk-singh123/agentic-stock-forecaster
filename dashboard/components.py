@@ -98,6 +98,8 @@ def forecast_result(ctx, symbol, frame):
         st.info("Forecast not computed for this stock in this run.")
         return
     st.write(f"Validation-selected model: {result['selected_model']}")
+    if result.get("calendar_warning"):
+        st.warning(result["calendar_warning"])
     st.caption(f"Forecast origin: {frame.index[-1].date()}. Dates follow the exchange calendar after that data cutoff; delayed or deliberately historical inputs can produce dates that have already elapsed. Reselect with refreshed history for a current forecast.")
     st.dataframe(pd.DataFrame({m: {k: v for k, v in r.items() if k in {"selection_mae", "mae", "rmse", "mase", "directional_accuracy", "coverage"}} for m,r in result["models"].items()}).T)
     st.caption("MAE/RMSE in price currency; MASE relative to in-training one-step naive error. Directional accuracy compares each horizon's change from the cutoff; coverage is the fraction of held-out points in that model's band.")

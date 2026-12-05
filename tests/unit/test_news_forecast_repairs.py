@@ -8,7 +8,7 @@ import pytest
 from analysis.serialization import dumps
 from analysis.context import AnalysisContext
 from database.run_store import persist
-from forecasting.workflow import future_dates, evaluate
+from forecasting.workflow import future_dates, future_trading_days, evaluate
 from news.scoped import fetch_news
 
 
@@ -28,8 +28,9 @@ def test_forecasts_work_without_calendar_package():
         assert result["dates"][0]=="2026-09-30"
         assert future_dates("US","2026-07-02",1)[0]==pd.Timestamp("2026-07-06")
         assert future_dates("India","2026-10-01",1)[0]==pd.Timestamp("2026-10-05")
-        with pytest.raises(ValueError,match="outside bundled"):
-            future_dates("US","2026-12-31",1)
+        dates, warning = future_trading_days("US","2026-12-31",2)
+        assert [str(d.date()) for d in dates] == ["2027-01-01","2027-01-04"]
+        assert "only verified through 2026" in warning
 
 
 def test_persistence_handles_missing_numbers(tmp_path,monkeypatch):

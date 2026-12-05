@@ -49,35 +49,63 @@ def point(factory, train, horizon):
     return result
 
 
-def future_dates(country, last, horizon):
+def _weekdays_after(last, horizon):
+    return pd.bdate_range(pd.Timestamp(last).normalize() + pd.Timedelta(days=1), periods=horizon)
+
+
+def _weekday_warning(exchange, verified_through):
+    return (f"{exchange} holidays are only verified through {verified_through}. Forecast dates after "
+            f"31 Dec {verified_through} assume every weekday trades, so a few may fall on exchange holidays. "
+            "Upgrade pandas-market-calendars once the exchange publishes its holiday list.")
+
+
+def future_trading_days(country, last, horizon):
+    """Next `horizon` trading dates after `last`, plus a warning when any date is a weekday guess.
+
+    Verified sessions come from pandas-market-calendars, or from the bundled 2026 file when
+    that package is missing. Past verified coverage the dates fall back to Mon-Fri instead
+    of refusing to forecast, and the warning says so.
+    """
+    last = pd.Timestamp(last).normalize()
     try:
         import pandas_market_calendars as mcal
     except ModuleNotFoundError:
-        # Verified exchange sessions, NOT a weekday-only approximation.
         import json
         from pathlib import Path
         data = json.loads((Path(__file__).resolve().parents[1]/"config/trading_sessions_2026.json").read_text())
-        last = pd.Timestamp(last).normalize()
         sessions = pd.to_datetime(data["sessions"].get(country, []))
+        if last < pd.Timestamp(data["start"]) - pd.Timedelta(days=1):
+            raise ValueError("pandas-market-calendars is not installed and the bundled sessions start in 2026. "
+                             "Run: python -m pip install -r requirements-core.txt")
         dates = sessions[sessions > last][:horizon]
-        if last < pd.Timestamp(data["start"]) - pd.Timedelta(days=1) or len(dates) < horizon:
-            raise ValueError("Exchange calendar dependency is missing and the requested dates are outside bundled 2026 coverage. Run: python -m pip install -r requirements-core.txt (in the same environment as Streamlit).")
-        return dates
+        if len(dates) == horizon:
+            return dates, None
+        extra = _weekdays_after(dates[-1] if len(dates) else last, horizon - len(dates))
+        exchange = "NSE" if country == "India" else "NYSE"
+        return dates.append(extra), _weekday_warning(exchange, sessions.max().year)
+
     from config.market_universe import MARKET_METADATA
     calendar = mcal.get_calendar(MARKET_METADATA[country]["calendar"])
-    first = pd.Timestamp(last) + pd.Timedelta(days=1)
+    first = last + pd.Timedelta(days=1)
     dates = calendar.valid_days(first, first + pd.Timedelta(days=horizon*3+30)).tz_localize(None)
+    warning = None
     if country == "India":
-        # NSE circular CMTR71775 explicitly schedules this special Sunday session.
+        # NSE circular CMTR71775 schedules this special Sunday session.
         special = pd.Timestamp("2026-11-08")
         if first <= special <= first + pd.Timedelta(days=horizon*3+30):
             dates = dates.union(pd.DatetimeIndex([special])).sort_values()
-        known_through = max(pd.Timestamp(d).year for d in calendar.adhoc_holidays)
-        if len(dates) and dates[min(horizon, len(dates))-1].year > known_through:
-            raise ValueError(f"NSE holidays verified only through {known_through}; update the calendar before forecasting beyond that year")
+        # NSE holidays are ad hoc (published each December), so a year with no entries is
+        # not "no holidays", it's "not published yet". Those dates are plain weekdays here.
+        verified_through = max(pd.Timestamp(d).year for d in calendar.adhoc_holidays)
+        if len(dates) and dates[min(horizon, len(dates))-1].year > verified_through:
+            warning = _weekday_warning("NSE", verified_through)
     if len(dates) < horizon:
-        raise ValueError("Exchange calendar cannot cover forecast horizon")
-    return dates[:horizon]
+        raise ValueError("Exchange calendar cannot cover the forecast horizon")
+    return dates[:horizon], warning
+
+
+def future_dates(country, last, horizon):
+    return future_trading_days(country, last, horizon)[0]
 
 
 def evaluate(series, horizon=20, names=("naive", "drift", "lag_ridge"), folds=8, country="US"):
@@ -86,7 +114,7 @@ def evaluate(series, horizon=20, names=("naive", "drift", "lag_ridge"), folds=8,
         raise ValueError("Insufficient history: need 100 training observations plus (folds + 1) × horizon")
     if s.index.has_duplicates or not np.isfinite(s).all() or (s <= 0).any():
         raise ValueError("Forecasts require unique dates and positive finite prices")
-    dates = future_dates(country, s.index[-1], horizon)
+    dates, calendar_warning = future_trading_days(country, s.index[-1], horizon)
     cuts = [len(s)-(folds+1-i)*horizon for i in range(folds)]
     registry = factories(names, horizon)
     paths, failures = {}, {}
@@ -136,7 +164,7 @@ def evaluate(series, horizon=20, names=("naive", "drift", "lag_ridge"), folds=8,
             failures[name] = f"Final fitting failed: {type(exc).__name__}"
     return {"models": models, "failures": failures, "selected_model": winner,
             "input_sha256": hashlib.sha256(pd.util.hash_pandas_object(s,index=True).values.tobytes()).hexdigest(),
-            "dates": [str(d.date()) for d in dates], "holdout_dates": [str(d.date()) for d in s.index[hold_cut:]],
+            "dates": [str(d.date()) for d in dates], "calendar_warning": calendar_warning, "holdout_dates": [str(d.date()) for d in s.index[hold_cut:]],
             "cutoffs": [str(s.index[c-1].date()) for c in cuts], "settings": {"horizon": horizon, "folds": folds,
             "names": list(registry), "country": country, "selection_origins": selection_count, "seed": 0},
             "note": "Accuracy of adjusted-price forecasts, not strategy returns. Today's curated selection has survivorship and selection bias."}

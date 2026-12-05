@@ -12,7 +12,7 @@ from analysis.fundamentals import metric_rows, health_summary
 from analysis.workflow import analyze
 from portfolio.constrained import bounds, round_weights, allocate
 from screening.selection import candidates, select
-from forecasting.workflow import evaluate, future_dates, LagRidge
+from forecasting.workflow import evaluate, future_dates, future_trading_days, LagRidge
 from news.scoped import curate, score_articles
 from rag.context_assistant import retrieve, compare, ask
 from database.run_store import persist
@@ -165,8 +165,32 @@ def test_exchange_holidays():
     dates = future_dates("India","2026-10-01",2)
     assert str(dates[0].date())=="2026-10-05"
     assert pd.Timestamp("2026-11-08") in future_dates("India","2026-11-06",3)
-    with pytest.raises(ValueError, match="holidays verified"):
-        future_dates("India","2026-12-31",5)
+
+
+def test_india_forecast_into_2027_falls_back_to_weekdays_with_warning():
+    dates, warning = future_trading_days("India", "2026-12-30", 5)
+    assert [str(d.date()) for d in dates] == ["2026-12-31", "2027-01-01", "2027-01-04", "2027-01-05", "2027-01-06"]
+    assert all(d.weekday() < 5 for d in dates)
+    assert "NSE holidays are only verified through 2026" in warning
+
+
+def test_india_dates_inside_verified_year_carry_no_warning():
+    _, warning = future_trading_days("India", "2026-10-01", 5)
+    assert warning is None
+
+
+def test_us_2027_dates_use_nyse_rules_without_warning():
+    dates, warning = future_trading_days("US", "2027-06-30", 3)
+    # 2 Jul 2027 is a Friday; NYSE observes Independence Day (Sunday 4 Jul) on Monday 5 Jul.
+    assert [str(d.date()) for d in dates] == ["2027-07-01", "2027-07-02", "2027-07-06"]
+    assert warning is None
+
+
+def test_evaluate_reports_calendar_warning_for_2027_india_horizon():
+    prices = pd.Series(100 + np.arange(400) * 0.1, index=pd.bdate_range(end="2026-12-24", periods=400))
+    result = evaluate(prices, 10, ["naive", "drift"], 8, country="India")
+    assert result["dates"][-1].startswith("2027-")
+    assert "verified through 2026" in result["calendar_warning"]
 
 
 def test_lag_model_fits_only_training(prices):
