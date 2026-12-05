@@ -57,3 +57,5 @@ Thumbs.db
 .vscode/
 .idea/
 reports/
+mlruns.db
+artifacts/
