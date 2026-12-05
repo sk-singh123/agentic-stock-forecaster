@@ -1,33 +1,38 @@
-# --- Python ---
+# Secrets never go into an image
+.env
+.env.*
+!.env.example
+
+# Python and tooling
 .venv/
+.dashboard-venv/
 venv/
 __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# --- Secrets (never bake into an image) ---
-.env
-
-# --- Docker volumes (would otherwise recursively copy the whole DB/vector store) ---
-docker/pgdata/
-docker/qdrant_storage/
-docker/ollama_data/
-
-# --- ML training artifacts ---
+# Not needed at runtime
+.git/
+.github/
+tests/
+notebooks/
+docs/
+docker/
+mlruns/
+mlartifacts/
 lightning_logs/
+data/runs/
+data/cache/
+locust_*
+*.log
 *.pt
 *.pth
 *.ckpt
-
-# --- VCS / editor / OS ---
-.git/
-.gitignore
 .vscode/
 .idea/
 .DS_Store
-
-# --- Logs ---
-*.log
-logs/

@@ -1,17 +1,26 @@
-﻿services:
+﻿# Two ways to run:
+#   docker compose up                  light mode, same as the Space: http://localhost:7860
+#   docker compose --profile full up   PostgreSQL/TimescaleDB + Qdrant + Ollama + app on http://localhost:8501
+# For the full stack, pull a model once: docker compose exec ollama ollama pull qwen3:4b
+
+services:
+  app:
+    build: .
+    ports:
+      - "7860:7860"
+    env_file:
+      - path: .env
+        required: false
+
   postgres:
-    image: timescale/timescaledb:latest-pg16
-    container_name: stock_forecaster_postgres
+    profiles: ["full"]
+    image: timescale/timescaledb:2.17.2-pg16
     restart: unless-stopped
-    # Capped for a 16GB-RAM host running Postgres + Qdrant + this app +
-    # native Ollama simultaneously. This project's data volumes (a symbol
-    # universe's price/financial/news history) are nowhere near large
-    # enough to need more; raise it if you genuinely have RAM to spare.
     mem_limit: 1g
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-stock_forecaster}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -23,72 +32,47 @@
       retries: 5
 
   qdrant:
-    image: qdrant/qdrant:latest
-    container_name: stock_forecaster_qdrant
+    profiles: ["full"]
+    image: qdrant/qdrant:v1.12.4
     restart: unless-stopped
-    # Qdrant's footprint here is small — one collection of short fact
-    # embeddings per symbol, not a large-scale vector workload.
     mem_limit: 512m
     ports:
       - "${QDRANT_PORT:-6333}:6333"
-      - "6334:6334"
     volumes:
       - ./docker/qdrant_storage:/qdrant/storage
 
-  # Optional: a containerized, CPU-only Ollama. If you're already running
-  # Ollama natively on your host for GPU acceleration (recommended), don't
-  # start this service - point the app at your host's Ollama instead (see
-  # the app service's OLLAMA_HOST override below).
   ollama:
-    image: ollama/ollama:latest
-    container_name: stock_forecaster_ollama
+    profiles: ["full"]
+    image: ollama/ollama:0.5.7
     restart: unless-stopped
     ports:
       - "11434:11434"
     volumes:
       - ./docker/ollama_data:/root/.ollama
 
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: stock_forecaster_app
-    restart: unless-stopped
-    # Streamlit + the forecasting suite (statsmodels + NHITS on CPU, per
-    # forecasting/models/neural_model.py) is the biggest consumer here;
-    # 2GB is comfortable headroom without letting it crowd out the RAM
-    # your native Ollama process needs for the chat model + KV cache.
+  app-full:
+    profiles: ["full"]
+    build: .
     mem_limit: 2g
-    env_file:
-      - .env
-    environment:
-      # Inside the Docker network, other services are reached by SERVICE
-      # NAME, not localhost - these override whatever .env has (which is
-      # set up for running the app natively on the host).
-      # OLLAMA_HOST is auto-set here too (unlike POSTGRES_HOST/QDRANT_HOST,
-      # this is a fixed value, not a service name lookup): the app
-      # container always reaches the HOST's Ollama via Docker's special
-      # host.docker.internal DNS name. This means .env's OLLAMA_HOST stays
-      # correct for NATIVE runs (http://localhost:11434) and never needs
-      # manual editing when switching between running the app natively vs.
-      # via `docker compose` - this override always wins for the
-      # containerized app specifically, regardless of what .env says.
-      #
-      # Only relevant if you're running Ollama NATIVELY on the host (the
-      # GPU path). If you instead start the containerized "ollama" service
-      # from this compose file, change this to "http://ollama:11434".
-      POSTGRES_HOST: postgres
-      QDRANT_HOST: qdrant
-      OLLAMA_HOST: http://host.docker.internal:11434
     ports:
-      - "8501:8501"
+      - "8501:7860"
+    env_file:
+      - path: .env
+        required: false
+    # Service names replace localhost inside the compose network.
+    environment:
+      DEMO_MODE: "false"
+      DATABASE_URL: ""
+      POSTGRES_HOST: postgres
+      QDRANT_MODE: server
+      QDRANT_HOST: qdrant
+      EMBEDDING_PROVIDER: ollama
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_HOST: http://ollama:11434
     depends_on:
       postgres:
         condition: service_healthy
       qdrant:
         condition: service_started
-    volumes:
-      # Live-mounts your source into the container - edits on the host are
-      # picked up without rebuilding the image. Remove this for a real
-      # production deployment, where you'd want the image to be immutable.
-      - .:/app
+      ollama:
+        condition: service_started
