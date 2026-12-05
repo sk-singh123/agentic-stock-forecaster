@@ -89,6 +89,7 @@ def test_stuck_node_stops_the_run_at_its_time_limit(monkeypatch):
 def test_llm_budget_refuses_the_call_after_the_limit(monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "ollama")
     monkeypatch.setattr(settings, "llm_call_log", "")
+    monkeypatch.setattr(settings, "llm_cache_enabled", False)  # cached answers don't spend budget
 
     class Reply:
         status_code = 200

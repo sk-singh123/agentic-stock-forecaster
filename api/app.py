@@ -5,6 +5,7 @@ REST API around the agent.
     GET  /v1/runs/{id}            status and result
     GET  /v1/runs/{id}/trace      the per-node JSON trace
     POST /v1/runs/{id}/approve    a person signs off the draft portfolio -> "recommended"
+    POST /v1/runs/{id}/ask        follow-up question; the agent calls one tool
     GET  /v1/health               database, snapshot and LLM status
 
 Run:  uvicorn api.main:app --port 8000      Docs: http://localhost:8000/docs
@@ -47,6 +48,10 @@ class Approval(BaseModel):
     note: str | None = Field(None, max_length=1000)
 
 
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
 class TokenBucket:
     """Per-client request budget: `rate` requests per minute, refilled continuously."""
 
@@ -87,9 +92,15 @@ def default_runner(request: AgentRequest, run_id: str) -> dict:
         return run_agent(request, db, run_id=run_id)
 
 
+def default_chat_session(run: dict):
+    from agents.chat import ChatSession
+    from database.session import SessionLocal
+    return ChatSession(SessionLocal(), run["request"]["universe"], run.get("result"))
+
+
 def create_app(repository: RunRepository | None = None,
                runner: Callable[[AgentRequest, str], dict] = default_runner,
-               migrate: bool = True) -> FastAPI:
+               migrate: bool = True, chat_session: Callable[[dict], object] = default_chat_session) -> FastAPI:
     if repository is None:
         from database.session import SessionLocal
         repository = RunRepository(SessionLocal)
@@ -191,6 +202,27 @@ def create_app(repository: RunRepository | None = None,
             raise HTTPException(404, f"No run with id {run_id}.")
         except ApprovalRefused as exc:
             raise HTTPException(409, str(exc))
+
+    sessions: dict[str, object] = {}
+    sessions_lock = threading.Lock()
+
+    @app.post("/v1/runs/{run_id}/ask")
+    def ask(run_id: str, body: Question, client: str = Depends(guard)):
+        """Follow-up question about a finished run; the agent calls one tool instead of re-running."""
+        try:
+            run = repository.get(run_id)
+        except RunNotFound:
+            raise HTTPException(404, f"No run with id {run_id}.")
+        if run["status"] not in ("completed", "recommended", "completed_no_candidates"):
+            raise HTTPException(409, f"Run is '{run['status']}'; ask again once it has finished.")
+        with sessions_lock:
+            if run_id not in sessions:
+                if len(sessions) >= 50:  # keep memory bounded on a small host
+                    sessions.pop(next(iter(sessions)))
+                sessions[run_id] = chat_session(run)
+            session = sessions[run_id]
+        turn = session.ask(body.question)
+        return {k: turn[k] for k in ("tool", "args", "router", "steps", "answer")}
 
     @app.get("/v1/health")
     def health():

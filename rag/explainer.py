@@ -15,18 +15,12 @@ from database.queries import (
     get_latest_screening_result,
     screening_result_to_dict,
 )
-from llm import chat
+from llm import chat, prompts
 from rag.documents import build_fact_documents
 from rag.embeddings import OllamaEmbeddingClient, default_embedder
 from rag.vector_store import QdrantStore
 
-SYSTEM_PROMPT = (
-    "You are a financial analysis assistant. Explain stock analysis findings "
-    "clearly and objectively, using ONLY the facts provided in the context below. "
-    "Do not invent numbers or facts that are not present in the context. If the "
-    "context is insufficient to fully answer the question, say so explicitly. "
-    "This explanation is for research and educational purposes, not investment advice."
-)
+SYSTEM_PROMPT = prompts.load("rag_explainer")
 
 
 class StockExplainer:
@@ -91,7 +85,7 @@ class StockExplainer:
 
     def _call_llm(self, prompt: str) -> str:
         response = chat([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
-                        purpose="rag_explainer")
+                        purpose=prompts.tag("rag_explainer"))
         self.llm_model = f"{response.provider}/{response.model}"
         return response.text
 

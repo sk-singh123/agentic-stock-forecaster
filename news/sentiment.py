@@ -9,19 +9,10 @@ import json
 import re
 
 from llm import chat
-from llm.guards import UNTRUSTED_RULE, as_untrusted
+from llm import prompts
+from llm.guards import as_untrusted
 
-SENTIMENT_SYSTEM_PROMPT = (
-    UNTRUSTED_RULE + " "
-    "You are a financial news analyst. Given a news headline and summary about a "
-    "company, respond with ONLY a JSON object (no other text, no markdown fences) "
-    "with these exact keys:\n"
-    '{"sentiment_score": <float from -1.0 (very negative) to 1.0 (very positive)>, '
-    '"sentiment_label": <"positive", "neutral", or "negative">, '
-    '"is_notable_statement": <true if this reports a significant statement or decision '
-    "by a company executive, government official, or central bank leader, else false>, "
-    '"notable_reason": <one short sentence explaining why, or empty string if not notable>}'
-)
+SENTIMENT_SYSTEM_PROMPT = prompts.load("news_sentiment")
 
 
 class NewsSentimentClient:
@@ -38,7 +29,7 @@ class NewsSentimentClient:
         response = chat(
             [{"role": "system", "content": SENTIMENT_SYSTEM_PROMPT},
              {"role": "user", "content": user_prompt}],
-            purpose="news_sentiment", json_mode=True, num_ctx=2048,
+            purpose=prompts.tag("news_sentiment"), json_mode=True, num_ctx=2048,
         )
         return self._parse_response(response.text)
 

@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     llm_price_in_per_1m: float = 0.0
     llm_price_out_per_1m: float = 0.0
     llm_call_log: str = "data/runs/llm_calls.jsonl"
+    # Temperature-0 answers are reused for identical prompts; stored in the provider cache file.
+    llm_cache_enabled: bool = True
+    llm_cache_ttl_s: int = 7 * 24 * 3600
 
     # Light mode (the Hugging Face Space): bundled data, SQLite, local vector store.
     # DEMO_MODE makes the bundled snapshot the default price, fundamentals and news source.

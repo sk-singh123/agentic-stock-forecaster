@@ -33,11 +33,22 @@ def repo():
     return RunRepository(sessionmaker(bind=engine, future=True))
 
 
+class FakeChat:
+    def __init__(self, run):
+        self.universe = run["request"]["universe"]
+        self.asked = []
+
+    def ask(self, question):
+        self.asked.append(question)
+        return {"tool": "risk", "args": {"symbol": self.universe[0]}, "router": "rules", "steps": 1,
+                "answer": f"Risk for {self.universe[0]}: volatility 0.21.", "result": {}}
+
+
 def make_client(repo, monkeypatch, runner=fake_outcome, **overrides):
     for key, value in {"api_keys": "", "api_rate_limit_per_minute": 1000, "api_max_concurrent_runs": 1,
                        **overrides}.items():
         monkeypatch.setattr(settings, key, value)
-    return TestClient(create_app(repository=repo, runner=runner, migrate=False))
+    return TestClient(create_app(repository=repo, runner=runner, migrate=False, chat_session=FakeChat))
 
 
 def wait_until_finished(client, run_id, headers=None):
@@ -140,4 +151,14 @@ def test_health_reports_database_and_llm(repo, monkeypatch):
 def test_openapi_documents_every_endpoint(repo, monkeypatch):
     paths = make_client(repo, monkeypatch).get("/openapi.json").json()["paths"]
     assert set(paths) == {"/v1/runs", "/v1/runs/{run_id}", "/v1/runs/{run_id}/trace",
-                          "/v1/runs/{run_id}/approve", "/v1/health"}
+                          "/v1/runs/{run_id}/approve", "/v1/runs/{run_id}/ask", "/v1/health"}
+
+
+def test_follow_up_questions_reuse_one_session_per_run(repo, monkeypatch):
+    client = make_client(repo, monkeypatch)
+    run_id = client.post("/v1/runs", json=BODY).json()["run_id"]
+    wait_until_finished(client, run_id)
+    first = client.post(f"/v1/runs/{run_id}/ask", json={"question": "How risky is AAPL?"})
+    assert first.status_code == 200 and first.json()["tool"] == "risk"
+    assert client.post(f"/v1/runs/{run_id}/ask", json={"question": "and next week?"}).status_code == 200
+    assert client.post(f"/v1/runs/{run_id}/ask", json={"question": "x" * 600}).status_code == 422

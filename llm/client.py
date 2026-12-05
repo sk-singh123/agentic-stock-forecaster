@@ -11,6 +11,7 @@ policy, so a caller never needs to know which one is active.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import time
@@ -73,6 +74,13 @@ def chat(messages: list[dict], *, purpose: str, json_mode: bool = False, tempera
     provider = active_provider()
     if provider == "none":
         raise LLMUnavailable("LLM steps are turned off (LLM_PROVIDER=none).")
+    key = _cache_key(provider, messages, json_mode, temperature)
+    if key:
+        hit = _cache_read(key)
+        if hit is not None:
+            response = LLMResponse(**{**hit, "latency_ms": 0.0, "cost_usd": 0.0, "cached": True})
+            _record(purpose, provider, response, time.perf_counter(), ok=True)
+            return response
     budget = call_budget.get()
     if budget is not None:
         if budget["used"] >= budget["limit"]:
@@ -101,6 +109,8 @@ def chat(messages: list[dict], *, purpose: str, json_mode: bool = False, tempera
                                latency_ms=round((time.perf_counter() - started) * 1000, 1),
                                prompt_tokens=p_tok, completion_tokens=c_tok, cost_usd=_cost(p_tok, c_tok))
         _record(purpose, provider, response, started, ok=True)
+        if key:
+            _cache_write(key, asdict(response))
         return response
     message = f"{provider} did not answer after {attempts} attempts ({last_error})."
     _record(purpose, provider, None, started, ok=False, error=message)
@@ -109,6 +119,30 @@ def chat(messages: list[dict], *, purpose: str, json_mode: bool = False, tempera
 
 class _Retryable(Exception):
     pass
+
+
+def _cache_key(provider, messages, json_mode, temperature):
+    # Only deterministic requests are worth caching; a sampled answer should be re-sampled.
+    if not settings.llm_cache_enabled or temperature != 0:
+        return None
+    blob = json.dumps([provider, model_name(provider), messages, json_mode], sort_keys=True)
+    return "llm:" + hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _cache_read(key):
+    from data_collection.provider_cache import _read
+    hit = _read(key)
+    if hit and time.time() - hit[0] < settings.llm_cache_ttl_s:
+        return hit[1]
+    return None
+
+
+def _cache_write(key, value):
+    from data_collection.provider_cache import _write
+    try:
+        _write(key, value)
+    except Exception as exc:  # noqa: BLE001 - a cache write must never fail the call
+        log.warning("Couldn't cache LLM response: %s", exc)
 
 
 def _ollama(messages, json_mode, temperature, num_ctx, timeout):
