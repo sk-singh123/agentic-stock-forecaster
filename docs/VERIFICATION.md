@@ -1,3 +1,5 @@
+> This is the September 2026 verification record, kept for history. Current numbers are in [RESULTS.md](../RESULTS.md). The NSE calendar limit described below is fixed (weekday fallback with a warning).
+
 # Verification performed — 2026-09-30
 
 ## Automated verification

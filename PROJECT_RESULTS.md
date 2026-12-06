@@ -1,70 +1,36 @@
-# Agentic AI Stock Selection and Forecasting System — Project Summary and Verified Results
+# Agentic AI stock selection and forecasting: project summary
 
-*Compiled 24 Nov 2026 from this folder's code, `README*.md`, `docs/VERIFICATION.md` (dated 30 Sep 2026) and `.github/workflows/ci.yml`. Every number below was checked against those files.*
+*Updated 6 December 2026. Every number comes from [RESULTS.md](RESULTS.md); the September 2026 record is in `docs/VERIFICATION.md`.*
 
-## What the project is
+## What it is
 
-An end-to-end AI research tool for picking stocks. An investor selects stocks, and the system:
-- screens them
-- computes fundamentals and risk
-- forecasts prices with several models
-- explains **why** each stock was picked, with balanced reasons to buy or to wait
+A LangGraph agent for US and Indian large caps. It screens a watchlist, measures risk and correlation, forecasts with seven models, raises evidence-linked objections through a rule-based critic, and drafts a capped portfolio that becomes "recommended" only after a person approves it. You can use it through a Streamlit dashboard, a FastAPI service with OpenAPI docs, or a weekly Markdown report for a configured customer. Light mode runs on a free Hugging Face Space with bundled data, SQLite, embedded Qdrant and no API keys.
 
-It is orchestrated by a **LangGraph agent**. Explanations come from a **grounded RAG explainer** and a **local LLM**, and everything is shown in a **Streamlit dashboard**.
+Original build: IIT Ropar, February–April 2026. Upgraded in August and September 2026, and to this production version in December 2026.
 
-Original build: IIT Ropar (Feb–Apr 2026). Upgraded and re-verified: Sep 2026.
+## Stack
 
-## Tech stack
+Python 3.12, LangGraph, FastAPI, Streamlit, SQLAlchemy and Alembic (SQLite or TimescaleDB), Qdrant (embedded or server), statsmodels, NeuralForecast/PyTorch (NHITS), MLflow, Locust, pytest, ruff, Docker, GitHub Actions. LLMs through one HTTP client: Ollama (Qwen 3), Groq, Gemini, or none.
 
-Python 3.12 · LangGraph · Ollama (local LLM, Qwen 3) · Qdrant (vector store) · PostgreSQL / TimescaleDB · statsmodels · PyTorch / NeuralForecast (NHITS, optional) · Streamlit + Plotly · Docker / docker-compose · pytest, ruff · GitHub Actions CI
+## Measured (December 2026)
 
-Data sources (4): **yfinance, Alpha Vantage, SEC EDGAR (XBRL filings), Finnhub** (news), plus Yahoo news/RSS.
-
-## How it works
-
-1. **LangGraph agent (8 main stages, 2 conditional branches):** data → screening → correlation → graph build → forecasting → risk → critic → explainer.
-   - Stocks that fail screening never reach forecasting.
-   - If Ollama or Qdrant is unreachable, the LLM/RAG steps are skipped instead of crashing the run.
-2. **Fundamentals:** 11 financial ratios (margins, ROE/ROA, leverage, FCF, P/E, P/B), with per-rule screening reasons and percentile ranking.
-3. **Forecasting (7-model suite):**
-   - naive and drift baselines
-   - ARIMA, with differencing chosen by an ADF stationarity test and the order chosen by AIC
-   - damped-trend exponential smoothing and the Theta method
-   - an inverse-error-weighted ensemble
-   - NHITS deep learning (optional)
-
-   All models use chronological validation, calibration and holdout blocks, so there is no future-data leakage.
-4. **Risk:** volatility, max drawdown, historical VaR/CVaR, Sharpe, beta and concentration. Portfolio weights are capped at 30% per stock.
-5. **News sentiment with a local LLM:** strict JSON output with retries and a 30-second timeout. Headlines are treated as untrusted data, which guards against prompt injection.
-6. **Grounded RAG explainer (Qdrant + Ollama):** answers only from retrieved facts, and says when the context is insufficient.
-7. **Rule-based critic:** lowers confidence when models disagree or when a forecast move is within backtested error. It lists evidence-linked reasons to buy or wait, missing evidence and review triggers.
-8. **Streamlit dashboard:** 9 sections sharing one UUID-tagged analysis run. A new selection invalidates old analysis.
-
-## Verified results (`docs/VERIFICATION.md`, 30 Sep 2026)
-
-| Check | Result |
+| Area | Result |
 |---|---|
-| Full regression suite | **452 passed, 2 skipped** in **57.74 s** (up from 421 before the upgrade) |
-| Unified workflow + Streamlit end-to-end tests | **32 passed**, including a cutoff test proving data after the selection date cannot affect rankings |
-| News timeout/retry tests | **43 passed** (with the unified tests) |
-| `ruff check` / `pip check` | Passed / no broken requirements |
-| Streamlit health check | `ok` on port 8501 |
-| Live selection run (US tech) | **4 stocks**, weights summing to **1.0**, min **20.21%**, max **27.50%**, **30% cap** respected, no errors |
-| Live forecast run | naive, drift, ETS, Theta and lag-ridge all fitted with **no model failures** |
-| Live data smoke test | Yahoo prices for AAPL and TCS.NS; **14 company metrics** each |
-| CI | GitHub Actions workflow present |
-
-## Resume bullets (as on the AiSensy resume)
-
-- Developed **LangGraph agent** (**8 stages, 2 conditional branches**) over **4 market, financial and news sources** that screens stocks, forecasts with **7 models** and explains picks, skipping LLM steps if Ollama/Qdrant fail;
-- Added **grounded RAG explainer** (Qdrant, Ollama) that answers only from retrieved facts or flags missing context, and **local-LLM news sentiment** with strict JSON output and **prompt-injection guardrails**;
-- Built rule-based **critic node** that lowers confidence when models disagree or a forecast move is within backtested error; **450+ automated tests**, leakage-free chronological backtests and **GitHub Actions CI**;
+| Tests | 550 passed, 2 skipped; 90% coverage of library modules |
+| Forecast study, 24 stocks × 24 monthly origins × 4 horizons | no statistical model beats naive after Holm (MASE at 10 sessions: naive 4.448, best other 4.451) |
+| NHITS under the same protocol | significantly worse at every horizon (MASE 5.951 at 10 sessions); upward bias of +1.78% forecast against +0.93% realised over 20 sessions |
+| Walk-forward selector backtest, 2019–2026, 15 bps costs | Sharpe: US 0.72 against SPY 0.79 and equal weight 1.00; India 0.78 against NIFTY 0.69 and equal weight 1.06; all differences inside 95% CIs; smaller drawdowns than the market in both |
+| Agent eval, 20 fault scenarios | 20/20 completed, right branch, clear message |
+| API load test (cached runs, 50 users, 1 worker) | 346.7 req/s, p95 38 ms, 0 failures |
+| RAG retrieval recall@8 | 90.9% on a 30-question gold set |
+| Weekly customer report | 67 s for 14 stocks in 2 markets |
 
 ## Be honest about this in interviews
 
-- **PostgreSQL, Qdrant and Ollama were not live-tested** in the verification run. Their paths are tested with SQLite and mocks, including the "service unavailable" fallback.
-- **NHITS is implemented but was not trained**, because Torch and NeuralForecast weren't installed. The 2 skipped tests are optional Torch graph exports.
-- **ARIMA** is covered by automated tests but was not in the live 5-model run.
-- **No authenticated Finnhub news call** was made. News handling is tested with fixtures.
-- The README mentions MAPE "around 2% at a 14-day horizon" only as a realistic range, **not a measured result**, so don't quote it as one.
-- Forecast bands are exploratory, and the app is a research tool, not investment advice.
+- No live PostgreSQL, Qdrant server, Ollama, Groq or Gemini call was made in this upgrade. Those paths are tested with SQLite, embedded Qdrant and mocked HTTP.
+- The Docker image and the CI workflows haven't run yet. They run on the first push. The container setup was checked in emulation (health `ok` on port 7860).
+- There are no measured LLM answer-quality numbers yet. The gold set is unreviewed.
+- The old README line "MAPE around 2% at a 14-day horizon" was never measured, and it's wrong: naive MAPE is 3.98% at 10 sessions and 5.75% at 20.
+- The forecasts don't beat naive, and the selector doesn't beat equal weight. Say so; the evidence is the strong part.
+
+Resume wording per role is in `RESUME_BULLETS.md`; interview prep is in `docs/INTERVIEW_NOTES.md`.
