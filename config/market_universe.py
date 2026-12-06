@@ -39,7 +39,8 @@ MARKET_UNIVERSE: dict[str, dict[str, list[str]]] = {
         "Banking": ["HDFCBANK.NS", "ICICIBANK.NS", "SBIN.NS", "KOTAKBANK.NS", "AXISBANK.NS"],
         "Energy": ["RELIANCE.NS", "ONGC.NS", "IOC.NS", "BPCL.NS"],
         "Consumer Staples": ["HINDUNILVR.NS", "ITC.NS", "NESTLEIND.NS", "BRITANNIA.NS"],
-        "Automobiles": ["MARUTI.NS", "TATAMOTORS.NS", "M&M.NS", "BAJAJ-AUTO.NS"],
+        # TATAMOTORS.NS dropped Dec 2026: Yahoo returns "Quote not found" after the 2025 demerger renamed it.
+        "Automobiles": ["MARUTI.NS", "M&M.NS", "BAJAJ-AUTO.NS"],
         "Pharmaceuticals": ["SUNPHARMA.NS", "DRREDDY.NS", "CIPLA.NS", "DIVISLAB.NS"],
     },
 }
