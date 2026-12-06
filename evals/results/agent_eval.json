@@ -1,0 +1,722 @@
+{
+ "summary": {
+  "date": "2026-12-06",
+  "snapshot": "real",
+  "scenarios": 20,
+  "completion_rate": 1.0,
+  "right_branch_rate": 1.0,
+  "clear_message_rate": 1.0,
+  "mean_nodes_per_run": 8.89,
+  "median_seconds_per_run": 21.73,
+  "chat_questions": 20,
+  "chat_router": [
+   "rules"
+  ],
+  "chat_tool_accuracy": 0.95,
+  "chat_mean_steps": 1
+ },
+ "runs": [
+  {
+   "scenario": "baseline, LLM off",
+   "category": "happy path",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 22.97,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "LLM steps are turned off (LLM_PROVIDER=none)"
+  },
+  {
+   "scenario": "LLM up and grounded",
+   "category": "happy path",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 21.79,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "explainer",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 5,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 5
+   },
+   "message": "explainer_node: explained 5/5 symbols"
+  },
+  {
+   "scenario": "unknown ticker in universe",
+   "category": "missing data",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 18.58,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "data_node/ZZZZ: 'ZZZZ is not in the bundled snapshot'"
+  },
+  {
+   "scenario": "every ticker unknown",
+   "category": "missing data",
+   "status": "completed_no_candidates",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 3,
+   "seconds": 0.07,
+   "path": [
+    "data",
+    "screening",
+    "no_candidates"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "no_candidates_node: no symbols passed screening \u2014 pipeline ends early, nothing further to compute"
+  },
+  {
+   "scenario": "benchmark missing",
+   "category": "missing data",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 25.19,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "data_node/QQQQ: 'QQQQ is not in the bundled snapshot'"
+  },
+  {
+   "scenario": "fundamentals missing",
+   "category": "missing data",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 22.22,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "incomplete_data: screening data completeness is 29%, below threshold 50%"
+  },
+  {
+   "scenario": "price provider down",
+   "category": "provider down",
+   "status": "completed_no_candidates",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 3,
+   "seconds": 0.03,
+   "path": [
+    "data",
+    "screening",
+    "no_candidates"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "data_node/AAPL: price provider unreachable"
+  },
+  {
+   "scenario": "database locked once during screening",
+   "category": "provider down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 21.67,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "LLM steps are turned off (LLM_PROVIDER=none)"
+  },
+  {
+   "scenario": "LLM server down",
+   "category": "LLM down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 22.72,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "explainer",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 1,
+    "failed": 1,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 1
+   },
+   "message": "LLM failed mid-run: ollama did not answer after 2 attempts (couldn't reach Ollama. Is Ollama running at http://localhost:11434?)."
+  },
+  {
+   "scenario": "hosted LLM key rejected",
+   "category": "LLM down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 22.3,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "explainer",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 1,
+    "failed": 1,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 1
+   },
+   "message": "LLM failed mid-run: Groq rejected the API key (HTTP 401). Rotate the key or set LLM_PROVIDER=none."
+  },
+  {
+   "scenario": "hosted LLM key missing",
+   "category": "LLM down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 22.63,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "explainer",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 1,
+    "failed": 1,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 1
+   },
+   "message": "LLM failed mid-run: LLM_PROVIDER=gemini but GEMINI_API_KEY is empty. Add the key, or set LLM_PROVIDER=none."
+  },
+  {
+   "scenario": "LLM budget of zero",
+   "category": "LLM down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 11,
+   "seconds": 21.74,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "explainer",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 0,
+    "budget_used": 0
+   },
+   "message": "LLM failed mid-run: This run's budget of 0 LLM calls is used up."
+  },
+  {
+   "scenario": "vector store off",
+   "category": "LLM down",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 21.97,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "vector store unreachable (ConnectionError)"
+  },
+  {
+   "scenario": "explanation not requested",
+   "category": "happy path",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 21.71,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "explanation not requested for this run"
+  },
+  {
+   "scenario": "all stocks fail strict screening",
+   "category": "all fail screening",
+   "status": "completed_no_candidates",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 3,
+   "seconds": 10.06,
+   "path": [
+    "data",
+    "screening",
+    "no_candidates"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "no_candidates_node: no symbols passed screening \u2014 pipeline ends early, nothing further to compute"
+  },
+  {
+   "scenario": "conflicting forecasts",
+   "category": "conflicting forecasts",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 20.76,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "LLM steps are turned off (LLM_PROVIDER=none)"
+  },
+  {
+   "scenario": "forecasting stuck",
+   "category": "timeout",
+   "status": "stopped_timeout",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 5,
+   "seconds": 11.26,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "forecasting took longer than 1 s"
+  },
+  {
+   "scenario": "weight cap too tight",
+   "category": "portfolio",
+   "status": "completed",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 10,
+   "seconds": 21.49,
+   "path": [
+    "data",
+    "screening",
+    "correlation",
+    "graph_build",
+    "forecasting",
+    "risk",
+    "critic",
+    "portfolio",
+    "rag_check",
+    "finalize"
+   ],
+   "llm": {
+    "calls": 0,
+    "failed": 0,
+    "cost_usd": 0,
+    "budget": 12,
+    "budget_used": 0
+   },
+   "message": "portfolio_node: 5 stocks with a 15% cap can't add up to 100%; widen the universe or raise the cap."
+  },
+  {
+   "scenario": "invalid ticker in request",
+   "category": "bad input",
+   "status": "rejected",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 0,
+   "seconds": 0.0,
+   "message": "1 validation error for AgentRequest\nuniverse\n  Value error, not valid ticker symbols: ['DROP TABLE'] [type=value_error, input_value=['AAPL', 'DROP TABLE'], input_type=list]\n    For further information"
+  },
+  {
+   "scenario": "history window too short",
+   "category": "bad input",
+   "status": "rejected",
+   "completed": true,
+   "right_branch": true,
+   "clear_message": true,
+   "nodes": 0,
+   "seconds": 0.0,
+   "message": "1 validation error for AgentRequest\n  Value error, need at least ~400 calendar days of history between start_date and end_date [type=value_error, input_value={'universe': ['AAPL', 'MS... 4), 'max_weig"
+  }
+ ],
+ "chat": [
+  {
+   "question": "What's the risk on JPM?",
+   "expected": "risk",
+   "chosen": "risk",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "How volatile is KO?",
+   "expected": "risk",
+   "chosen": "risk",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "What was XOM's worst drawdown?",
+   "expected": "risk",
+   "chosen": "risk",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Is MSFT safe to hold?",
+   "expected": "risk",
+   "chosen": "risk",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Show me Apple's VaR",
+   "expected": "risk",
+   "chosen": "risk",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Forecast AAPL for the next 2 weeks",
+   "expected": "forecast",
+   "chosen": "forecast",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Where will MSFT be next month?",
+   "expected": "forecast",
+   "chosen": "forecast",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Predict KO over 15 trading days",
+   "expected": "forecast",
+   "chosen": "forecast",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "What's the price target for JPM next week?",
+   "expected": "forecast",
+   "chosen": "forecast",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Give me a 5 day forecast for XOM",
+   "expected": "forecast",
+   "chosen": "forecast",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Would KO pass if max debt to equity was 0.5?",
+   "expected": "screen",
+   "chosen": "screen",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Which stocks pass the screen with ROE above 20%?",
+   "expected": "screen",
+   "chosen": "screen",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Does JPM still qualify under the default thresholds?",
+   "expected": "screen",
+   "chosen": "screen",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Filter out anything with debt above 1x",
+   "expected": "screen",
+   "chosen": "screen",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Why was AAPL picked?",
+   "expected": "explain",
+   "chosen": "explain",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Explain XOM's results in plain words",
+   "expected": "explain",
+   "chosen": "explain",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "What does the analysis say about MSFT's margins?",
+   "expected": "explain",
+   "chosen": "screen",
+   "router": "rules",
+   "steps": 1,
+   "correct": false
+  },
+  {
+   "question": "Summarise what you know about KO",
+   "expected": "explain",
+   "chosen": "explain",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Tell me about JPM",
+   "expected": "explain",
+   "chosen": "explain",
+   "router": "rules",
+   "steps": 1,
+   "correct": true
+  },
+  {
+   "question": "Is NVDA in this run?",
+   "expected": "refuse",
+   "chosen": null,
+   "router": null,
+   "steps": 1,
+   "correct": true
+  }
+ ]
+}

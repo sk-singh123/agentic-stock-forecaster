@@ -1,0 +1,809 @@
+{
+ "run": {
+  "snapshot_end": "2026-12-04",
+  "symbols": [
+   "AAPL",
+   "JPM",
+   "JNJ",
+   "KO",
+   "XOM",
+   "CAT",
+   "AMZN",
+   "GOOGL",
+   "MSFT",
+   "BAC",
+   "UNH",
+   "PG",
+   "TCS.NS",
+   "HDFCBANK.NS",
+   "RELIANCE.NS",
+   "HINDUNILVR.NS",
+   "MARUTI.NS",
+   "SUNPHARMA.NS",
+   "INFY.NS",
+   "ICICIBANK.NS",
+   "ONGC.NS",
+   "ITC.NS",
+   "M&M.NS",
+   "DRREDDY.NS"
+  ],
+  "origins": 24,
+  "train_days": 750,
+  "step": 21,
+  "horizons": [
+   1,
+   5,
+   10,
+   20
+  ],
+  "failed_fits": {},
+  "statistical_seconds": 186.0,
+  "nhits": {
+   "fit_seconds": [
+    218.72405537400002,
+    54.546059361000005,
+    15.776113040000041,
+    16.586424315000045,
+    13.111975235999921,
+    19.10208154399993,
+    15.206961697999986,
+    16.186157453000078,
+    13.736936319999927,
+    12.900276630999997,
+    14.426785830000085,
+    118.46993066000005,
+    76.56118447699998,
+    78.2863522780001,
+    31.752414072999954,
+    13.199393013000076,
+    13.95850727300001,
+    13.389925413000014,
+    13.163690369999927,
+    12.896591567999963,
+    12.6174076719999,
+    12.178450058999942,
+    12.617152258000033,
+    12.43827199899988,
+    12.090538497999887,
+    16.78218648799998,
+    12.650683312999945,
+    13.408970474999933,
+    12.726160553,
+    14.465179901000056,
+    15.096927632000188,
+    13.282272434000106,
+    14.30817216599985,
+    15.748242032000007,
+    13.08272426099984,
+    13.100992667000128,
+    17.211247801000127,
+    11.7221705070001,
+    21.044052703000034,
+    17.103855331000204,
+    21.19281157499995,
+    13.145497022999962,
+    15.825643093999815,
+    13.178551007999886,
+    12.510615353000048,
+    12.048673529000098,
+    14.332698142000027,
+    14.939349897999818
+   ],
+   "artifact_US": "artifacts/models/nhits-global-2026-12-04-US",
+   "artifact_India": "artifacts/models/nhits-global-2026-12-04-India"
+  },
+  "nhits_config": {
+   "input_size": 120,
+   "max_steps": 300,
+   "scaler": "robust",
+   "target": "log price",
+   "seed": 7,
+   "global": true
+  }
+ },
+ "n_stocks": 24,
+ "n_origins": 48,
+ "table": [
+  {
+   "model": "naive",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.253,
+   "MASE_lo": 1.1039,
+   "MASE_hi": 1.4174,
+   "MAPE": 1.1066,
+   "MAPE_median": 0.8014
+  },
+  {
+   "model": "naive",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1451,
+   "MASE_lo": 2.8068,
+   "MASE_hi": 3.496,
+   "MAPE": 2.8163,
+   "MAPE_median": 2.013
+  },
+  {
+   "model": "naive",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.4479,
+   "MASE_lo": 3.9987,
+   "MASE_hi": 4.9278,
+   "MAPE": 3.9844,
+   "MAPE_median": 3.0393
+  },
+  {
+   "model": "naive",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.3639,
+   "MASE_lo": 5.6992,
+   "MASE_hi": 7.048,
+   "MAPE": 5.7464,
+   "MAPE_median": 4.3464
+  },
+  {
+   "model": "drift",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.2511,
+   "MASE_lo": 1.1013,
+   "MASE_hi": 1.4163,
+   "MAPE": 1.106,
+   "MAPE_median": 0.8187
+  },
+  {
+   "model": "drift",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1529,
+   "MASE_lo": 2.8153,
+   "MASE_hi": 3.494,
+   "MAPE": 2.8319,
+   "MAPE_median": 2.0303
+  },
+  {
+   "model": "drift",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.493,
+   "MASE_lo": 4.0501,
+   "MASE_hi": 4.95,
+   "MAPE": 4.0326,
+   "MAPE_median": 3.069
+  },
+  {
+   "model": "drift",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.3613,
+   "MASE_lo": 5.6943,
+   "MASE_hi": 7.0463,
+   "MAPE": 5.7837,
+   "MAPE_median": 4.1621
+  },
+  {
+   "model": "ets",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.262,
+   "MASE_lo": 1.1098,
+   "MASE_hi": 1.4264,
+   "MAPE": 1.1141,
+   "MAPE_median": 0.8056
+  },
+  {
+   "model": "ets",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1605,
+   "MASE_lo": 2.8165,
+   "MASE_hi": 3.5044,
+   "MAPE": 2.832,
+   "MAPE_median": 2.007
+  },
+  {
+   "model": "ets",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.5152,
+   "MASE_lo": 4.076,
+   "MASE_hi": 4.9717,
+   "MAPE": 4.0379,
+   "MAPE_median": 3.0902
+  },
+  {
+   "model": "ets",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.4806,
+   "MASE_lo": 5.8549,
+   "MASE_hi": 7.1392,
+   "MAPE": 5.8429,
+   "MAPE_median": 4.4077
+  },
+  {
+   "model": "theta",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.2581,
+   "MASE_lo": 1.1058,
+   "MASE_hi": 1.4233,
+   "MAPE": 1.1108,
+   "MAPE_median": 0.8067
+  },
+  {
+   "model": "theta",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1501,
+   "MASE_lo": 2.8142,
+   "MASE_hi": 3.4964,
+   "MAPE": 2.8245,
+   "MAPE_median": 2.043
+  },
+  {
+   "model": "theta",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.4603,
+   "MASE_lo": 4.0114,
+   "MASE_hi": 4.9333,
+   "MAPE": 4.0012,
+   "MAPE_median": 3.0563
+  },
+  {
+   "model": "theta",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.3274,
+   "MASE_lo": 5.661,
+   "MASE_hi": 7.0177,
+   "MAPE": 5.7358,
+   "MAPE_median": 4.2488
+  },
+  {
+   "model": "arima",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.2664,
+   "MASE_lo": 1.1129,
+   "MASE_hi": 1.4355,
+   "MAPE": 1.1162,
+   "MAPE_median": 0.8187
+  },
+  {
+   "model": "arima",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1602,
+   "MASE_lo": 2.8067,
+   "MASE_hi": 3.519,
+   "MAPE": 2.836,
+   "MAPE_median": 2.034
+  },
+  {
+   "model": "arima",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.4507,
+   "MASE_lo": 3.9959,
+   "MASE_hi": 4.9385,
+   "MAPE": 3.9932,
+   "MAPE_median": 3.1141
+  },
+  {
+   "model": "arima",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.3765,
+   "MASE_lo": 5.7254,
+   "MASE_hi": 7.0516,
+   "MAPE": 5.7732,
+   "MAPE_median": 4.359
+  },
+  {
+   "model": "lag_ridge",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.2673,
+   "MASE_lo": 1.1135,
+   "MASE_hi": 1.4324,
+   "MAPE": 1.1168,
+   "MAPE_median": 0.8027
+  },
+  {
+   "model": "lag_ridge",
+   "h": 5,
+   "n": 576,
+   "MASE": 3.1944,
+   "MASE_lo": 2.8521,
+   "MASE_hi": 3.5271,
+   "MAPE": 2.8747,
+   "MAPE_median": 2.1676
+  },
+  {
+   "model": "lag_ridge",
+   "h": 10,
+   "n": 576,
+   "MASE": 4.5399,
+   "MASE_lo": 4.1075,
+   "MASE_hi": 4.9972,
+   "MAPE": 4.0739,
+   "MAPE_median": 3.0746
+  },
+  {
+   "model": "lag_ridge",
+   "h": 20,
+   "n": 576,
+   "MASE": 6.4398,
+   "MASE_lo": 5.7851,
+   "MASE_hi": 7.1183,
+   "MAPE": 5.8618,
+   "MAPE_median": 4.2265
+  },
+  {
+   "model": "nhits",
+   "h": 1,
+   "n": 576,
+   "MASE": 1.3788,
+   "MASE_lo": 1.2278,
+   "MASE_hi": 1.5441,
+   "MAPE": 1.2218,
+   "MAPE_median": 0.865
+  },
+  {
+   "model": "nhits",
+   "h": 5,
+   "n": 576,
+   "MASE": 4.1443,
+   "MASE_lo": 3.7849,
+   "MASE_hi": 4.518,
+   "MAPE": 3.7495,
+   "MAPE_median": 2.9499
+  },
+  {
+   "model": "nhits",
+   "h": 10,
+   "n": 576,
+   "MASE": 5.9513,
+   "MASE_lo": 5.5213,
+   "MASE_hi": 6.437,
+   "MAPE": 5.3993,
+   "MAPE_median": 4.2537
+  },
+  {
+   "model": "nhits",
+   "h": 20,
+   "n": 576,
+   "MASE": 8.2233,
+   "MASE_lo": 7.5988,
+   "MASE_hi": 8.8852,
+   "MAPE": 7.5063,
+   "MAPE_median": 5.5712
+  }
+ ],
+ "dm_vs_naive": [
+  {
+   "model": "drift",
+   "h": 1,
+   "n": 48,
+   "mean_diff": -0.0019,
+   "dm": -0.5698,
+   "p_value": 0.5715,
+   "p_holm": 1.0
+  },
+  {
+   "model": "drift",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.0078,
+   "dm": 0.464,
+   "p_value": 0.6448,
+   "p_holm": 1.0
+  },
+  {
+   "model": "drift",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 0.0452,
+   "dm": 1.2601,
+   "p_value": 0.2139,
+   "p_holm": 1.0
+  },
+  {
+   "model": "drift",
+   "h": 20,
+   "n": 48,
+   "mean_diff": -0.0026,
+   "dm": -0.041,
+   "p_value": 0.9675,
+   "p_holm": 1.0
+  },
+  {
+   "model": "ets",
+   "h": 1,
+   "n": 48,
+   "mean_diff": 0.009,
+   "dm": 1.593,
+   "p_value": 0.1179,
+   "p_holm": 1.0
+  },
+  {
+   "model": "ets",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.0154,
+   "dm": 0.8974,
+   "p_value": 0.3741,
+   "p_holm": 1.0
+  },
+  {
+   "model": "ets",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 0.0673,
+   "dm": 1.9433,
+   "p_value": 0.058,
+   "p_holm": 1.0
+  },
+  {
+   "model": "ets",
+   "h": 20,
+   "n": 48,
+   "mean_diff": 0.1167,
+   "dm": 2.1778,
+   "p_value": 0.0345,
+   "p_holm": 0.6894
+  },
+  {
+   "model": "theta",
+   "h": 1,
+   "n": 48,
+   "mean_diff": 0.005,
+   "dm": 1.4845,
+   "p_value": 0.1444,
+   "p_holm": 1.0
+  },
+  {
+   "model": "theta",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.005,
+   "dm": 0.4461,
+   "p_value": 0.6576,
+   "p_holm": 1.0
+  },
+  {
+   "model": "theta",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 0.0124,
+   "dm": 0.5687,
+   "p_value": 0.5723,
+   "p_holm": 1.0
+  },
+  {
+   "model": "theta",
+   "h": 20,
+   "n": 48,
+   "mean_diff": -0.0365,
+   "dm": -1.0065,
+   "p_value": 0.3193,
+   "p_holm": 1.0
+  },
+  {
+   "model": "arima",
+   "h": 1,
+   "n": 48,
+   "mean_diff": 0.0134,
+   "dm": 1.6933,
+   "p_value": 0.097,
+   "p_holm": 1.0
+  },
+  {
+   "model": "arima",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.0151,
+   "dm": 1.342,
+   "p_value": 0.1861,
+   "p_holm": 1.0
+  },
+  {
+   "model": "arima",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 0.0028,
+   "dm": 0.1568,
+   "p_value": 0.8761,
+   "p_holm": 1.0
+  },
+  {
+   "model": "arima",
+   "h": 20,
+   "n": 48,
+   "mean_diff": 0.0126,
+   "dm": 0.4105,
+   "p_value": 0.6833,
+   "p_holm": 1.0
+  },
+  {
+   "model": "lag_ridge",
+   "h": 1,
+   "n": 48,
+   "mean_diff": 0.0143,
+   "dm": 1.6606,
+   "p_value": 0.1035,
+   "p_holm": 1.0
+  },
+  {
+   "model": "lag_ridge",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.0493,
+   "dm": 1.7273,
+   "p_value": 0.0907,
+   "p_holm": 1.0
+  },
+  {
+   "model": "lag_ridge",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 0.092,
+   "dm": 1.7139,
+   "p_value": 0.0931,
+   "p_holm": 1.0
+  },
+  {
+   "model": "lag_ridge",
+   "h": 20,
+   "n": 48,
+   "mean_diff": 0.0759,
+   "dm": 0.8168,
+   "p_value": 0.4182,
+   "p_holm": 1.0
+  },
+  {
+   "model": "nhits",
+   "h": 1,
+   "n": 48,
+   "mean_diff": 0.1258,
+   "dm": 4.5975,
+   "p_value": 0.0,
+   "p_holm": 0.0007
+  },
+  {
+   "model": "nhits",
+   "h": 5,
+   "n": 48,
+   "mean_diff": 0.9992,
+   "dm": 7.3356,
+   "p_value": 0.0,
+   "p_holm": 0.0
+  },
+  {
+   "model": "nhits",
+   "h": 10,
+   "n": 48,
+   "mean_diff": 1.5034,
+   "dm": 7.8395,
+   "p_value": 0.0,
+   "p_holm": 0.0
+  },
+  {
+   "model": "nhits",
+   "h": 20,
+   "n": 48,
+   "mean_diff": 1.8594,
+   "dm": 6.7828,
+   "p_value": 0.0,
+   "p_holm": 0.0
+  }
+ ],
+ "per_stock_dm_h5": {
+  "drift": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  },
+  "ets": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  },
+  "theta": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  },
+  "arima": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  },
+  "lag_ridge": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  },
+  "nhits": {
+   "stocks_tested": 24,
+   "better_than_naive_after_holm": 0,
+   "worse_than_naive_after_holm": 0
+  }
+ },
+ "by_sector_h10": {
+  "arima": {
+   "Automobiles": 5.527,
+   "Banking": 4.686,
+   "Communication Services": 5.651,
+   "Consumer Discretionary": 3.694,
+   "Consumer Staples": 3.671,
+   "Energy": 3.802,
+   "Financials": 5.291,
+   "Healthcare": 5.297,
+   "IT Services": 3.849,
+   "Industrials": 5.698,
+   "Pharmaceuticals": 4.169,
+   "Technology": 4.023
+  },
+  "drift": {
+   "Automobiles": 5.435,
+   "Banking": 4.884,
+   "Communication Services": 5.644,
+   "Consumer Discretionary": 3.96,
+   "Consumer Staples": 3.693,
+   "Energy": 3.809,
+   "Financials": 5.298,
+   "Healthcare": 5.373,
+   "IT Services": 3.862,
+   "Industrials": 5.871,
+   "Pharmaceuticals": 4.218,
+   "Technology": 4.008
+  },
+  "ets": {
+   "Automobiles": 5.712,
+   "Banking": 4.74,
+   "Communication Services": 5.705,
+   "Consumer Discretionary": 3.745,
+   "Consumer Staples": 3.677,
+   "Energy": 3.84,
+   "Financials": 5.411,
+   "Healthcare": 5.357,
+   "IT Services": 3.841,
+   "Industrials": 5.865,
+   "Pharmaceuticals": 4.31,
+   "Technology": 4.039
+  },
+  "lag_ridge": {
+   "Automobiles": 5.395,
+   "Banking": 4.94,
+   "Communication Services": 5.814,
+   "Consumer Discretionary": 4.083,
+   "Consumer Staples": 3.724,
+   "Energy": 3.837,
+   "Financials": 5.454,
+   "Healthcare": 5.375,
+   "IT Services": 3.905,
+   "Industrials": 5.682,
+   "Pharmaceuticals": 4.275,
+   "Technology": 4.141
+  },
+  "naive": {
+   "Automobiles": 5.479,
+   "Banking": 4.706,
+   "Communication Services": 5.512,
+   "Consumer Discretionary": 3.728,
+   "Consumer Staples": 3.697,
+   "Energy": 3.793,
+   "Financials": 5.23,
+   "Healthcare": 5.324,
+   "IT Services": 3.865,
+   "Industrials": 5.719,
+   "Pharmaceuticals": 4.177,
+   "Technology": 4.03
+  },
+  "nhits": {
+   "Automobiles": 7.369,
+   "Banking": 6.446,
+   "Communication Services": 6.233,
+   "Consumer Discretionary": 5.611,
+   "Consumer Staples": 4.548,
+   "Energy": 5.519,
+   "Financials": 6.78,
+   "Healthcare": 6.972,
+   "IT Services": 4.162,
+   "Industrials": 9.949,
+   "Pharmaceuticals": 4.891,
+   "Technology": 6.523
+  },
+  "theta": {
+   "Automobiles": 5.434,
+   "Banking": 4.767,
+   "Communication Services": 5.56,
+   "Consumer Discretionary": 3.858,
+   "Consumer Staples": 3.677,
+   "Energy": 3.807,
+   "Financials": 5.242,
+   "Healthcare": 5.329,
+   "IT Services": 3.864,
+   "Industrials": 5.86,
+   "Pharmaceuticals": 4.197,
+   "Technology": 3.991
+  }
+ },
+ "by_vol_regime_h10": {
+  "arima": {
+   "calm": 4.363,
+   "normal": 4.101,
+   "volatile": 4.888
+  },
+  "drift": {
+   "calm": 4.444,
+   "normal": 4.105,
+   "volatile": 4.93
+  },
+  "ets": {
+   "calm": 4.394,
+   "normal": 4.164,
+   "volatile": 4.988
+  },
+  "lag_ridge": {
+   "calm": 4.477,
+   "normal": 4.186,
+   "volatile": 4.956
+  },
+  "naive": {
+   "calm": 4.377,
+   "normal": 4.075,
+   "volatile": 4.892
+  },
+  "nhits": {
+   "calm": 5.287,
+   "normal": 5.56,
+   "volatile": 7.008
+  },
+  "theta": {
+   "calm": 4.385,
+   "normal": 4.09,
+   "volatile": 4.906
+  }
+ },
+ "by_country_h10": {
+  "arima": {
+   "India": 4.096,
+   "US": 4.805
+  },
+  "drift": {
+   "India": 4.145,
+   "US": 4.841
+  },
+  "ets": {
+   "India": 4.176,
+   "US": 4.854
+  },
+  "lag_ridge": {
+   "India": 4.183,
+   "US": 4.896
+  },
+  "naive": {
+   "India": 4.099,
+   "US": 4.797
+  },
+  "nhits": {
+   "India": 5.242,
+   "US": 6.66
+  },
+  "theta": {
+   "India": 4.111,
+   "US": 4.809
+  }
+ },
+ "vol_tercile_edges": [
+  0.201,
+  0.262
+ ]
+}

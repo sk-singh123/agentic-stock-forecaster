@@ -1,0 +1,194 @@
+{
+ "summary": {
+  "date": "2026-12-06",
+  "questions": 30,
+  "answerable": 22,
+  "unanswerable": 8,
+  "human_checked": 0,
+  "embedding": "hash",
+  "top_k": 8,
+  "retrieval_recall_at_k": 0.9090909090909091
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q02",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q03",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q04",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q05",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q06",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q07",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q08",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q09",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q10",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q11",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q12",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q13",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": false
+  },
+  {
+   "id": "q14",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q15",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q16",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q17",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q18",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": false
+  },
+  {
+   "id": "q19",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q20",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q21",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q22",
+   "answerable": true,
+   "human_checked": false,
+   "retrieval_hit": true
+  },
+  {
+   "id": "q23",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q24",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q25",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q26",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q27",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q28",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q29",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  },
+  {
+   "id": "q30",
+   "answerable": false,
+   "human_checked": false,
+   "retrieval_hit": null
+  }
+ ]
+}
