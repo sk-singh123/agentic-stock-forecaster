@@ -1,5 +1,5 @@
 """
-StockScreener: two-stage pipeline over Phase 6 metrics + Phase 7 indicators.
+StockScreener: two-stage pipeline over stored financial metrics and technical indicators.
 
 Stage 1 (evaluate): rule-based pass/fail per symbol, with explicit reasons
     for every failed criterion. A check is SKIPPED (doesn't count toward

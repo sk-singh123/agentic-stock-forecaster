@@ -1,4 +1,4 @@
-"""Risk node: per-symbol risk metrics plus portfolio concentration across the shortlist (Phase 12)."""
+"""Risk node: per-symbol risk metrics plus portfolio concentration across the shortlist."""
 
 
 def make_risk_node(db):

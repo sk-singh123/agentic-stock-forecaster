@@ -1,6 +1,6 @@
 """
 Tests financial collector logic WITHOUT hitting yfinance or SEC EDGAR's
-real APIs — same philosophy as tests/unit/test_collectors.py in Phase 4:
+real APIs — same philosophy as tests/unit/test_collectors.py earlier:
 pure `_transform()` functions get fabricated, API-shaped input directly.
 """
 

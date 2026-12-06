@@ -5,7 +5,7 @@ ORM model for stored price forecasts.
 is only valid conditional on that being "the present" at prediction time,
 same point-in-time discipline as every prior phase. Upserted (a forecast
 is a computed fact tied to specific inputs, not an audit-log decision like
-Phase 8's screening results).
+the screening results).
 """
 
 from datetime import date, datetime, timezone

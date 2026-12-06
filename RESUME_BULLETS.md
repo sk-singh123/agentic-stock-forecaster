@@ -40,7 +40,7 @@ Title: **Agentic Stock Forecaster: traced, budgeted LangGraph agent with human a
 Title: **Agentic Stock Forecaster: weekly research notes for a wealth-advisory desk, configured per customer**
 
 - Turned the agent into a per-customer setup: a TOML file for markets, universe, benchmark, weight cap and risk preference, plus a holdings import that reads the firm's own CSV column names, so onboarding needs no code change.
-- Built a weekly note that sets the draft portfolio against current holdings and turnover; it covers 14 NSE and US stocks in 67 s and is scheduled in GitHub Actions.
+- Built a weekly note comparing the draft portfolio with current holdings and turnover; it covers 14 NSE and US stocks in 67 s and is scheduled in GitHub Actions.
 - Wrote discovery, runbook and onboarding guides covering provider outages, key rotation and NSE calendar updates, with an approval step that keeps the output research, not advice.
 
 This role is moderate: the customer is fictional, and the time saved rests on an assumption, not a firm's measured baseline.

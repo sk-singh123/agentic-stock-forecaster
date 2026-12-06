@@ -11,8 +11,7 @@ import sys
 from pathlib import Path
 
 
-# scripts/ isn't a package (no __init__.py, by design — see Phase 3), so
-# import the module directly from its file path rather than `import scripts.run_full_pipeline`.
+# Import the script directly from its file path rather than `import scripts.run_full_pipeline`.
 _SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "run_full_pipeline.py"
 _spec = importlib.util.spec_from_file_location("run_full_pipeline", _SCRIPT_PATH)
 run_full_pipeline = importlib.util.module_from_spec(_spec)

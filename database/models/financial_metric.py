@@ -1,4 +1,4 @@
-"""ORM model for computed financial metrics (Phase 6 output — see financial_metrics/engine.py)."""
+"""ORM model for computed financial metrics."""
 
 from datetime import date, datetime, timezone
 

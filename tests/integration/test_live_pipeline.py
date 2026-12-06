@@ -36,7 +36,7 @@ def test_collect_and_compute_metrics_against_live_postgres(live_db):
 
 
 def test_agent_graph_runs_end_to_end_with_real_conditional_branching(live_db):
-    """The Phase 14 graph, invoked for real — proves the conditional branches
+    """The agent graph, invoked for real — proves the conditional branches
     actually fire against real screening results, not just their unit-tested
     routing logic in isolation."""
     from agents.graph import build_pipeline_graph

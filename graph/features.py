@@ -2,8 +2,8 @@
 Node feature construction for the stock graph.
 
 Every node needs a feature vector of the SAME fixed length and order, so
-NODE_FEATURE_NAMES is a hardcoded schema (a subset of Phase 6's financial
-metrics + Phase 7's technical indicators) — adding feature #11 means
+NODE_FEATURE_NAMES is a hardcoded schema (a subset of the financial
+metrics + the technical indicators) — adding feature #11 means
 updating this one list, nothing else.
 """
 
@@ -37,7 +37,7 @@ def build_feature_matrix(symbol_features: dict[str, list[float]]) -> pd.DataFram
 def standardize_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     Z-score each column across the given cohort of symbols (cross-sectional,
-    same philosophy as Phase 8's percentile scoring — "relative to these
+    same philosophy as the percentile scoring — "relative to these
     peers," not some fixed external scale). Missing values are imputed as 0
     AFTER standardization, meaning "average for this cohort" — a real
     limitation (mean imputation can understate true variance) but a

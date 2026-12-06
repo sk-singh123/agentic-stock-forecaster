@@ -1,8 +1,8 @@
 """
 GraphBuilder: assembles a GraphSnapshot from the latest metrics/indicators
-(nodes) and Phase 9's correlation pairs (edges). Rebuilt fresh on every
+(nodes) and the correlation pairs (edges). Rebuilt fresh on every
 call — nothing about graph structure is treated as persisted ground truth,
-since correlations (and therefore edges) drift over time (Phase 9).
+since correlations (and therefore edges) drift over time.
 """
 
 from dataclasses import dataclass
@@ -56,7 +56,7 @@ class GraphBuilder:
         return result
 
     def build_edges(self, symbols: list[str]) -> list[tuple[str, str, float]]:
-        """Correlation pairs (Phase 9) above threshold, restricted to this symbol universe."""
+        """Correlation pairs above threshold, restricted to this symbol universe."""
         corr_engine = CorrelationEngine(self.db, window_days=self.correlation_window_days)
         pairs = corr_engine.get_correlated_pairs(threshold=self.correlation_threshold)
         symbol_set = set(symbols)

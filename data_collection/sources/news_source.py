@@ -3,7 +3,7 @@ Collector for company news via Finnhub's free /company-news endpoint.
 
 Finnhub chosen over Alpha Vantage's NEWS_SENTIMENT endpoint deliberately:
 Alpha Vantage's free tier caps at 25 requests/day total (already a known
-constraint from Phase 5's financial statement collection) — far too tight
+constraint from the financial statement collection) — far too tight
 for regularly polling news across a symbol universe. Finnhub's free tier
 is far more generous for this volume. The tradeoff: Finnhub doesn't
 pre-compute sentiment for you, which is why news/sentiment.py exists —

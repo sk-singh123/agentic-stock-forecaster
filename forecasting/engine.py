@@ -78,7 +78,7 @@ class ForecastingEngine:
             mean, lower, upper = prediction, [None] * horizon, [None] * horizon
         return mean, lower, upper
 
-    # ---- single-model public API (unchanged behavior from Phase 11) ----
+    # ---- single-model public API ----
 
     def backtest(self, symbol: str, model_factory: Callable[[int], object], model_name: str, horizon: int) -> dict | None:
         series = get_price_series(self.db, symbol)

@@ -1,5 +1,5 @@
 """
-ORM model for RAG explanation history — append-only, like Phase 8's
+ORM model for RAG explanation history. Append-only, like
 StockScreeningResult: each explanation request is a new record, never
 overwritten, so past explanations remain auditable even as underlying
 data changes.

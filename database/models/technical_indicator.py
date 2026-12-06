@@ -1,4 +1,4 @@
-"""ORM model for computed technical indicator values (Phase 7 output)."""
+"""ORM model for computed technical indicator values."""
 
 from datetime import date, datetime, timezone
 

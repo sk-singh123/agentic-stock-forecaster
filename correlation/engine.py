@@ -97,7 +97,7 @@ class CorrelationEngine:
             existing_by_key[key] = new_row
 
     def get_correlated_pairs(self, threshold: float = 0.7, period_end=None) -> list[tuple[str, str, float]]:
-        """Convenience query for Phase 10's graph builder: pairs at or above a correlation threshold."""
+        """Convenience query for the graph builder: pairs at or above a correlation threshold."""
         query = self.db.query(StockCorrelation).filter(
             StockCorrelation.window_days == self.window_days,
             StockCorrelation.correlation >= threshold,

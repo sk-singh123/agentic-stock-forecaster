@@ -1,1 +1,1 @@
-"""Stock screening / selection logic (Phase 8)."""
+"""Stock screening / selection logic."""

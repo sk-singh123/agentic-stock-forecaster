@@ -1,9 +1,9 @@
 """
 RiskEngine: computes per-symbol risk metrics over a trailing window
-(default 252 trading days — a longer window than Phase 9's correlation
+(default 252 trading days — a longer window than the correlation
 window, since tail-risk estimation needs more history to have observed
 enough "bad days" to be meaningful) plus portfolio-level concentration
-risk built on Phase 9's stored correlations.
+risk built on the stored correlations.
 """
 
 import numpy as np
@@ -18,7 +18,7 @@ from risk import metrics
 
 RISK_METRIC_NAMES = {"volatility", "max_drawdown", "var_95", "cvar_95", "sharpe_ratio", "beta"}
 
-MIN_OBSERVATIONS = 20  # same "don't trust a statistic from too few points" discipline as Phase 9
+MIN_OBSERVATIONS = 20  # same "don't trust a statistic from too few points" discipline as the correlation engine
 
 
 class RiskEngine:
@@ -101,7 +101,7 @@ class RiskEngine:
         return count
 
     def compute_portfolio_concentration(self, symbols: list[str], correlation_window_days: int = 90) -> float | None:
-        """Average pairwise correlation across `symbols`, using Phase 9's stored StockCorrelation rows.
+        """Average pairwise correlation across `symbols`, using the stored StockCorrelation rows.
         Higher = less diversification benefit from holding this set together.
 
         Bug fixed here: the matrix used to start as np.eye(n), meaning every

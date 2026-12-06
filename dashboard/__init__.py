@@ -1,1 +1,1 @@
-"""Streamlit dashboard app and UI components (Phase 15)."""
+"""Streamlit dashboard app and UI components."""

@@ -1,1 +1,1 @@
-"""Stock relationship graph and PyTorch Geometric models (Phase 10)."""
+"""Stock relationship graph and PyTorch Geometric models."""

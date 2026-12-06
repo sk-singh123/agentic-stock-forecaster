@@ -5,7 +5,7 @@ Canonicalized so correlation is stored exactly once per pair per
 (period_end, window_days): symbol_a is always the alphabetically-first
 symbol. Upserted like FinancialMetric/TechnicalIndicatorValue — a
 correlation is a computed statistic, not a point-in-time decision log
-like Phase 8's screening results.
+like the screening results.
 """
 
 from datetime import date, datetime, timezone

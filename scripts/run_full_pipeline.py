@@ -75,7 +75,7 @@ def main() -> None:
     parser.add_argument("--correlation-window", type=int, default=90)
     parser.add_argument("--risk-window", type=int, default=252)
     parser.add_argument("--use-sec-edgar", action="store_true", help="Also collect financials from SEC EDGAR (slower, rate-limited)")
-    parser.add_argument("--skip-rag", action="store_true", help="Skip Phase 13 indexing/explanation (needs Ollama + Qdrant running)")
+    parser.add_argument("--skip-rag", action="store_true", help="Skip RAG indexing and explanation (needs Ollama + Qdrant running)")
     args = parser.parse_args()
 
     if args.symbols:

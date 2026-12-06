@@ -1,4 +1,4 @@
-"""Graph node: builds the stock relationship graph for the shortlist (Phase 10)."""
+"""Graph node: builds the stock relationship graph for the shortlist."""
 
 
 def make_graph_node(db):

@@ -1,4 +1,4 @@
-"""ORM model for computed portfolio allocations (Phase 19 output)."""
+"""ORM model for computed portfolio allocations."""
 
 from datetime import date, datetime, timezone
 

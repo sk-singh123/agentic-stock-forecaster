@@ -1,8 +1,7 @@
 """
 Screening node: the first real decision point in the graph. A symbol
-that fails screening never reaches forecasting/risk/explanation — this
-is the exact "genuinely conditional relationship" flagged as a design
-question back in Phase 1.
+that fails screening never reaches forecasting, risk or explanation, which
+is why this is a conditional edge and not a straight line.
 """
 
 

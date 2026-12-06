@@ -3,7 +3,7 @@ Shared fixtures for the unit test suite.
 
 `db_session` is defined here so any NEW unit test can use it without
 redefining the same in-memory SQLite setup that's been copy-pasted into
-~20 test files since Phase 4. This is purely additive: pytest resolves
+~20 older test files. This is purely additive: pytest resolves
 fixtures by name with the closest definition winning, so every existing
 test file that still defines its own local `db_session` fixture keeps
 using its own copy, completely unaffected by this file's existence.

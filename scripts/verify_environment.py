@@ -1,5 +1,5 @@
 """
-Verify the local environment is correctly set up before moving to Phase 4.
+Check that the local environment is set up before running the full stack.
 
 Checks, in order:
   1. Required Python packages import cleanly.
@@ -93,7 +93,7 @@ def main() -> None:
 
     print("-" * 40)
     if all_passed:
-        print("All checks passed. Ready for Phase 4.")
+        print("All checks passed.")
     else:
         print("Some checks failed. Fix the issues above before continuing.")
         sys.exit(1)

@@ -1,1 +1,1 @@
-"""Technical indicator calculations (Phase 7)."""
+"""Technical indicator calculations."""

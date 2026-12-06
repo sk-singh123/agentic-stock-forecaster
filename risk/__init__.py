@@ -1,1 +1,1 @@
-"""Risk analysis: volatility, drawdown, concentration risk (Phase 12)."""
+"""Risk analysis: volatility, drawdown, concentration risk."""

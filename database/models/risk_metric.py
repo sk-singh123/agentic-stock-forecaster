@@ -1,4 +1,4 @@
-"""ORM model for computed risk metrics (Phase 12 output)."""
+"""ORM model for computed risk metrics."""
 
 from datetime import date, datetime, timezone
 

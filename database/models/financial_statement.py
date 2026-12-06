@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from database.session import Base
 
 # Canonical vocabulary every source's `_transform()` must map onto.
-# Phase 6's metrics engine queries these names, never source-specific labels.
+# The metrics engine queries these names, never source-specific labels.
 CANONICAL_LINE_ITEMS = {
     "total_revenue",
     "gross_profit",

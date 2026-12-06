@@ -1,7 +1,7 @@
 """
 Deep learning forecaster: NHITS via NeuralForecast.
-Verified working end-to-end on the user's machine (real training run,
-real forecast output) — see Phase 11 manual verification.
+Trains on CPU in the test suite (with torch installed) and in the
+rolling-origin study, docs/forecast_study.md.
 
 Fine-tuning applied here: `val_size` reserves a small held-out slice of
 the training data, combined with `early_stop_patience_steps` on the model

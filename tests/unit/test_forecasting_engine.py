@@ -38,7 +38,7 @@ def _seed_prices(db, symbol="AAPL", n=200, seed=0, source="yfinance"):
     db.commit()
 
 
-# --- single-model API: unchanged behavior from Phase 11 ---
+# --- single-model API ---
 
 
 def test_backtest_returns_none_with_insufficient_history(db_session):
@@ -168,7 +168,7 @@ def test_compute_model_suite_catches_backtest_and_forecast_failures_independentl
     assert n_exceptions == 1
 
 
-# --- rolling backtest: multiple windows, more robust than a single one ---
+# --- rolling backtest: multiple windows, less noisy than a single one ---
 
 
 def test_rolling_backtest_returns_none_with_insufficient_history(db_session):

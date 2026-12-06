@@ -1,4 +1,4 @@
-"""Forecasting node: backtests + forecasts every shortlisted symbol (Phase 11).
+"""Forecasting node: backtests + forecasts every shortlisted symbol.
 
 Symbol-level parallelism (config.settings.forecasting_symbol_parallelism,
 default 1 = sequential) is opt-in — see that setting's docstring for the
