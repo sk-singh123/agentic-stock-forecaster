@@ -6,9 +6,9 @@ Every number in this repository's README, reports and resume notes comes from th
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `make test` | 750 passed, 3 deselected, 0 failed (4 min 26 s) |
-| Coverage | `make test` | 70% of 9,910 statements |
-| Light install (`requirements-dev.txt` only) | `pytest` | 715 passed, 6 skipped, 3 deselected, 0 failed |
+| Full suite | `make test` | 760 passed, 3 deselected, 0 failed |
+| Coverage | `make test` | 70% of 10,186 statements |
+| Light install (`requirements-dev.txt` only) | `pytest` | 724 passed, 6 skipped, 3 deselected, 0 failed |
 | Lint | `ruff check .` | clean |
 
 The 3 deselected tests need a live PostgreSQL, Qdrant and Ollama. Without PyTorch, gymnasium and LightGBM (the light install), tests for the neural models, RL agents and LightGBM are skipped.

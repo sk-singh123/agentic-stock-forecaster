@@ -16,7 +16,7 @@ Python 3.12, LangGraph, FastAPI, Streamlit, SQLAlchemy and Alembic (SQLite or Ti
 
 | Area | Result |
 |---|---|
-| Tests | 750 passed, 3 deselected; 70% coverage |
+| Tests | 760 passed, 3 deselected; 70% coverage |
 | Return forecasts: 24 stocks, 36 monthly dates, locked test | no model (ARIMA, CNN-LSTM, GNN-LSTM) beats naive after Holm; none of 40 tuned network settings did either |
 | Volatility forecasts | GARCH family ahead of rolling std and EWMA in all 32 comparisons, none significant |
 | Portfolio VaR, 2020–2026 | filtered historical + EVT: 99% VaR breached on 0.98% of days, passes all coverage tests; EWMA-normal 2.08%, fails all |
