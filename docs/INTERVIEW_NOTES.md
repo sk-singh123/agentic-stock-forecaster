@@ -12,7 +12,7 @@ Short answers in my own words. Numbers come from [RESULTS.md](../RESULTS.md). If
 The POST is validated by a Pydantic model: tickers must look like tickers, and there must be at least about 400 days of history. I hash the request together with the data version and LLM provider. If an identical run finished in the last six hours, I return that one. Otherwise I write a queued row through the repository and submit the run to a small thread pool. The worker marks it running, runs the graph, and stores the result or the error. The client polls `GET /v1/runs/{id}`. A crashed run is stored as failed with its error, never lost.
 
 **Why SQLite in production?**
-Only in light mode, for the free Space. The ADR has the details. Writers wait up to 30 seconds, and light mode runs one agent run at a time. The load test measures reads and reused runs, about 347 requests per second at p95 38 ms on one worker. I wouldn't use SQLite for many concurrent writers. The full stack runs TimescaleDB with the same Alembic migrations.
+Only in light mode, for the free Space. The ADR has the details. Writers wait up to 30 seconds, and light mode runs one agent run at a time. The load test measures reads and reused runs, about 295 requests per second at p95 110 ms on one worker. I wouldn't use SQLite for many concurrent writers. The full stack runs TimescaleDB with the same Alembic migrations.
 
 **What would break first under real load?**
 Concurrent agent runs. Each one writes thousands of price rows, and SQLite serialises them. The fix is Postgres plus a real queue in place of the in-process pool, which also loses queued work on a restart. I'd also move rate limiting out of process memory, because with several workers each one has its own token bucket.
@@ -20,7 +20,7 @@ Concurrent agent runs. Each one writes thousands of price rows, and SQLite seria
 ## AI/ML
 
 **Did the neural networks beat the simple models?**
-No. Over 36 locked test months, CNN-LSTM and GNN-LSTM were 0.2% to 1.8% better than naive, and nothing survived Holm. What I'd talk about is why they looked slightly better. They almost never forecast a fall, and they rank stocks by recent volatility (rank correlation 0.96 to 1.00). So they learned "prices drift up, volatile ones more", and prices happened to rise. The graph made no difference: the GNN matched the CNN almost exactly. I didn't tune them, so my claim is "these found nothing", not "deep learning can't work".
+No. Over 36 locked test months, CNN-LSTM and GNN-LSTM were 0.1% to 2.1% better than naive, and nothing survived Holm. What I'd talk about is why they looked slightly better. They never forecast a fall, and they rank stocks by recent volatility (rank correlation 0.95 to 1.00). So they learned "prices drift up, volatile ones more", and prices happened to rise. The graph made no difference: the GNN matched the CNN almost exactly. I tuned them on a year of data before the test, 20 settings each, and not one beat naive there. My claim is still "these found nothing", not "deep learning can't work".
 
 **How do you know there's no leakage?**
 Every model sees history up to the forecast date and nothing after it. The scored dates are the next 20 sessions, and forecast dates are 21 sessions apart, so no two windows of the same stock overlap. Inside the networks, the last training label ends at least 5 sessions before validation starts. Tests change future prices and check that earlier features, graphs, weights and VaR don't move. In the portfolio backtest the selector only sees prices strictly before the decision day. A test multiplies a stock's later prices by 3 and checks that earlier decisions don't change.
@@ -37,7 +37,7 @@ Headlines and summaries are wrapped in `<untrusted>` tags, and the system prompt
 Every call goes through one `chat()` function: a 30-second timeout, retry on 429 and 5xx, no retry on a bad key. It raises one error type with a reason a person can act on. The explainer, sentiment and Ask steps catch it, mark themselves skipped with that reason, and the run finishes. The agent eval covers server down, a rejected key, a missing key and a used-up budget.
 
 **How good are the RAG answers?**
-I don't have that number yet, and I won't guess. I built a 30-question gold set from stored facts, 8 of them deliberately unanswerable, and a scorer for groundedness, correct refusals and wrong numbers. Retrieval recall@8 is 81.8% with offline embeddings. The answer metrics need a live LLM run, which I haven't done.
+I don't have that number yet, and I won't guess. I built a 30-question gold set from stored facts, 8 of them deliberately unanswerable, and a scorer for groundedness, correct refusals and wrong numbers. Retrieval recall@8 is 22 of 22 with offline embeddings, after a fix I made having seen which questions failed, so I wouldn't quote it as 100% on new ones. The answer metrics need a live LLM run, which I haven't done.
 
 ## Agentic AI
 
@@ -70,14 +70,14 @@ Filtered historical simulation: divide returns by EWMA volatility, take the empi
 Not one I can show. No return model beats naive. Eleven strategies, including PPO and DQN, and none beats equal weight after costs. The deflated Sharpe ratio never reaches 0.95. I'd present the risk work as the useful part.
 
 **Tell me about a result that fooled you.**
-My first strategy run had max-Sharpe on neural forecasts as the best strategy in India. In half the months those networks forecast no move, so nothing was expected to beat cash, every Sharpe was negative, and maximizing a negative Sharpe picks the most volatile stocks, which happened to do well. Once fixed, the strategy went from 0.37 to -0.07. Also the breach model: AUC 0.78 against 0.35, significant after Holm, and I still don't believe it, because it's nine days and four of them are the same sell-off.
+My first strategy run had max-Sharpe on neural forecasts as the best strategy in India. In half the months those networks forecast no move, so nothing was expected to beat cash, every Sharpe was negative, and maximizing a negative Sharpe picks the most volatile stocks, which happened to do well. Once fixed, the strategy went from 0.37 to -0.07. Also the breach model: AUC 0.76 against 0.35, significant after Holm, and I still don't believe it, because it's nine days and four of them are the same sell-off.
 
 **What biases are in your backtest?**
 - **Survivorship:** the universe is today's large caps applied back to 2019, which flatters equal weight most.
 - **Flat risk-free rates:** 4% and 6.5%, not each year's.
 - **India's benchmark** is a price index without dividends.
 - **Flat costs:** 15 bps, ignoring Indian transaction taxes and market impact, which hurt a strategy turning over 29% to 39% a month.
-- **Multiple testing:** six selector variants and nineteen strategy runs, plus earlier experiments I haven't counted.
+- **Multiple testing:** six selector variants and thirty-one strategy runs, plus earlier experiments I haven't counted.
 
 **Why Diebold-Mariano on averaged loss differences?**
 Testing each of the 24 stocks separately gives 24 low-power tests and a multiple-testing problem. Averaging the loss difference across stocks at each date gives one series per model and horizon that respects the cross-sectional correlation. Then Holm across the 12 model-horizon tests. I treat the US and Indian dates of the same month as one observation, so it's 36 data points, not 864.

@@ -7,7 +7,7 @@
   "right_branch_rate": 1.0,
   "clear_message_rate": 1.0,
   "mean_nodes_per_run": 8.89,
-  "median_seconds_per_run": 21.77,
+  "median_seconds_per_run": 23.34,
   "chat_questions": 20,
   "chat_router": [
    "rules"
@@ -24,7 +24,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 23.17,
+   "seconds": 25.33,
    "path": [
     "data",
     "screening",
@@ -54,7 +54,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 23.11,
+   "seconds": 25.31,
    "path": [
     "data",
     "screening",
@@ -85,7 +85,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 17.3,
+   "seconds": 18.4,
    "path": [
     "data",
     "screening",
@@ -115,7 +115,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 3,
-   "seconds": 0.06,
+   "seconds": 0.07,
    "path": [
     "data",
     "screening",
@@ -138,7 +138,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 22.17,
+   "seconds": 22.65,
    "path": [
     "data",
     "screening",
@@ -168,7 +168,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 21.87,
+   "seconds": 22.62,
    "path": [
     "data",
     "screening",
@@ -198,7 +198,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 3,
-   "seconds": 0.02,
+   "seconds": 0.03,
    "path": [
     "data",
     "screening",
@@ -221,7 +221,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 22.3,
+   "seconds": 23.47,
    "path": [
     "data",
     "screening",
@@ -251,7 +251,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 21.76,
+   "seconds": 23.34,
    "path": [
     "data",
     "screening",
@@ -282,7 +282,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 21.49,
+   "seconds": 25.55,
    "path": [
     "data",
     "screening",
@@ -313,7 +313,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 21.49,
+   "seconds": 24.68,
    "path": [
     "data",
     "screening",
@@ -344,7 +344,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 11,
-   "seconds": 22.17,
+   "seconds": 23.9,
    "path": [
     "data",
     "screening",
@@ -375,7 +375,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 21.38,
+   "seconds": 23.45,
    "path": [
     "data",
     "screening",
@@ -405,7 +405,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 21.78,
+   "seconds": 23.33,
    "path": [
     "data",
     "screening",
@@ -435,7 +435,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 3,
-   "seconds": 10.03,
+   "seconds": 11.74,
    "path": [
     "data",
     "screening",
@@ -458,7 +458,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 24.18,
+   "seconds": 25.39,
    "path": [
     "data",
     "screening",
@@ -488,7 +488,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 5,
-   "seconds": 10.87,
+   "seconds": 12.97,
    "path": [
     "data",
     "screening",
@@ -512,7 +512,7 @@
    "right_branch": true,
    "clear_message": true,
    "nodes": 10,
-   "seconds": 22.05,
+   "seconds": 22.39,
    "path": [
     "data",
     "screening",

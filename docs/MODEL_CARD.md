@@ -30,17 +30,17 @@ Measured on a locked test period, November 2023 to November 2026. Details: [fore
 
 ## The neural networks
 
-- **Size:** about 7,800 weights (CNN-LSTM) and 7,300 (GNN-LSTM). One network per market, trained on 12 stocks.
+- **Size:** about 3,300 weights (CNN-LSTM) and 2,100 (GNN-LSTM). One network per market, trained on 12 stocks.
 - **Inputs:** 40 days of returns, volatility, volume and RSI, all scaled by each stock's own recent volatility.
-- **Training:** AdamW with weight decay, 20% dropout, at most 25 epochs, early stopping on the latest 15% of dates. Training labels end 5 sessions before that block. Seed 7.
+- **Training:** AdamW with weight decay, 20% dropout, at most 25 epochs, early stopping on the latest 25% of dates. Training labels end 5 sessions before that block. Seed 7. Settings were tuned on dates before the test period; none of the 40 tried beat naive.
 - **Intervals:** from the network's own errors on the validation block.
-- **Cost:** 1 to 10 seconds a fit for 12 stocks on 2 CPUs.
+- **Cost:** 1 to 14 seconds a fit for 12 stocks on 2 CPUs.
 - **Known failure:** they learned the market's upward drift and each stock's volatility, and nothing else.
 
 ## Limits
 
 - Large caps that still trade today (survivorship bias).
 - One test period, in which prices mostly rose.
-- Networks and RL agents use fixed settings, untuned.
+- Networks and RL agents had a modest search: 20 and 10 settings each.
 - The breach model has few large losses to learn from.
 - Indian forecast dates after 2026 are plain weekdays until NSE publishes its holidays (the app warns you).

@@ -20,6 +20,7 @@ Research and learning tool. Not investment advice.
 |---|---|---|
 | Can a model predict returns? | **No.** None beats "the price stays where it is", at any horizon. The neural networks only learned that prices drift up | [Forecast study](docs/forecast_study.md) |
 | Can a model predict volatility? | **Probably.** GARCH-type models had lower error than simple averages in all 32 comparisons, but three years isn't enough to prove it | [Forecast study](docs/forecast_study.md) |
+| Does the option market know more? | **Not clearly.** VIX and India VIX forecast volatility about as well as GARCH does, and run 2 to 4 points too high | [Implied volatility study](docs/implied_vol_study.md) |
 | Can we bound tomorrow's loss? | **Yes.** The 99% VaR was breached on 0.98% of days, and passed every coverage test. The textbook normal version was breached twice as often as it should be | [VaR study](docs/var_study.md) |
 | Can we see a large loss coming? | **No.** The probabilities are no more accurate than volatility alone gives | [VaR study](docs/var_study.md) |
 | Does any strategy beat equal weight? | **No.** Not mean-variance, not minimum CVaR, not PPO or DQN, after costs | [Portfolio report](docs/quant_report.md) |
@@ -123,8 +124,8 @@ make evals       # agent eval, RAG gold set, retrieval eval
 
 - **Survivorship bias.** The stocks are today's large caps applied to the past. That flatters every strategy, and equal weight most, so none of the returns are achievable figures.
 - **One test period,** in which prices mostly rose.
-- **Networks and RL agents are untuned.** They found nothing, which isn't proof that nothing is there.
-- **No option or macro data in the snapshot.** Model volatility isn't compared with implied volatility, and the breach model runs without VIX or oil. `make snapshot-macro` adds the macro series.
+- **A modest tuning search.** None of 40 network settings beat naive, which isn't proof that none could.
+- **No single-stock option history.** Implied volatility is compared at index level only, through VIX and India VIX.
 - **Flat risk-free rates:** 4% for the US and 6.5% for India, not each year's actual rate. India's benchmark is a price index without dividends.
 - **Company ratios aren't point-in-time,** so the fundamental screen isn't backtested.
 - **Not tested live:** PostgreSQL, Qdrant server, Ollama, Groq and Gemini are covered by SQLite, embedded Qdrant and mocked HTTP. LLM answer quality isn't measured yet.

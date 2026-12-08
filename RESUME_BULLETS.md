@@ -7,7 +7,7 @@ Every number here is in [RESULTS.md](RESULTS.md). Change the wording to fit the 
 Title: **Agentic Stock Forecaster: FastAPI service over a LangGraph analysis pipeline (Python, SQLAlchemy, Alembic, Docker)**
 
 - Built a FastAPI service that queues LangGraph analysis runs in a bounded worker pool, stores them behind one repository layer with Alembic migrations, and enforces API keys and per-client rate limits; 12 contract tests cover the 401, 409, 422 and 429 paths.
-- Load-tested repeated runs with Locust at 50 concurrent users on one worker and 2 vCPU: 346.7 req/s, p95 38 ms, 0 failures across 20,804 requests.
+- Load-tested repeated runs with Locust at 50 concurrent users on one worker and 2 vCPU: 295 req/s, p95 110 ms, 0 failures across 17,727 requests.
 - Added a TTL cache that paces Yahoo, Finnhub and Alpha Vantage and falls back to the last good response on rate limits; the CI pipeline runs ruff and 700+ tests.
 
 ## AI/ML
@@ -23,7 +23,7 @@ Title: **Agentic Stock Forecaster: walk-forward evaluation of CNN-LSTM, GNN-LSTM
 Title: **Agentic Stock Forecaster: provider-agnostic LLM layer and grounded RAG explainer**
 
 - Built one LLM client for Ollama, Groq and Gemini over plain HTTP with JSON mode, retries, 30 s timeouts, prompt-injection fencing and PII masking; with the LLM off or failing, runs still finish and name the step they skipped.
-- Moved prompts into versioned files, logged tokens, latency and cost on every call, and cached identical answers; on a 30-question RAG gold set, retrieval recall@8 was 81.8% with offline embeddings.
+- Moved prompts into versioned files, logged tokens, latency and cost on every call, and cached identical answers; on a 30-question RAG gold set, offline retrieval found the right fact for all 22 answerable questions.
 
 This role is weaker for now: the groundedness, refusal and wrong-number rates of the answers haven't been measured, because no live LLM was available. Run `evals/run_llm_evals.ps1` against Ollama and add a third bullet with those numbers.
 
@@ -51,7 +51,7 @@ Title: **Agentic Stock Forecaster: volatility, VaR and portfolio research on US 
 
 - Built a portfolio VaR engine (EWMA-filtered historical simulation with an extreme-value tail) and backtested it daily over 2020–2026 with Kupiec and Christoffersen tests: the 99% VaR was breached on 0.98% of days and passed on all ten portfolios, against 2.08% for a normal-tail VaR.
 - Compared ARCH, GARCH, EGARCH and GJR-GARCH with rolling and EWMA volatility on QLIKE; they had lower error in all 32 comparisons, and I reported that none was significant after Holm.
-- Tested mean-variance with Ledoit-Wolf shrinkage, minimum CVaR, PPO and DQN on a locked three-year period after costs, with deflated Sharpe ratios over 19 trials; none beat equal weight.
+- Tested mean-variance with Ledoit-Wolf shrinkage, minimum CVaR, PPO and DQN on a locked three-year period after costs, with deflated Sharpe ratios over 31 trials; none beat equal weight.
 
 ## Strongest and weakest fit
 

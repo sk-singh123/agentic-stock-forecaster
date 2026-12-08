@@ -7,7 +7,7 @@
 | Took the right branch | 100% |
 | Clear user-facing message | 100% |
 | Nodes per run (mean) | 8.89 |
-| Seconds per run (median) | 21.77 |
+| Seconds per run (median) | 23.34 |
 | Chat tool selection (rules router) | 95% of 20 |
 
 | Scenario | Category | Status | Branch | Message |

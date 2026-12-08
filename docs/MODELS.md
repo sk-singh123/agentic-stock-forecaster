@@ -9,11 +9,11 @@ Every forecaster has the same interface (`forecasting/models/base.py`): `fit(his
 | Model | What it does | Assumes | Fails when |
 |---|---|---|---|
 | `naive` | The price stays where it is. The benchmark for this group | Returns average zero | There's a steady trend, which it ignores |
-| `arima` | ARMA(p, q) plus a constant on log returns, with the order picked by AIC on the training window | Returns depend linearly on recent returns, and volatility is constant | Nearly always, for large caps: there's almost no linear pattern to find, so it adds noise at one day and a drift beyond that. Its intervals are too wide in calm markets |
-| `cnn_lstm` | Convolutions over 40 days of returns, volatility, volume and RSI, then an LSTM encoder and decoder. One small network (about 7,800 weights) for all stocks in a market | The same patterns hold across stocks and over time | There's more noise than signal. Here it learned only "prices rise, volatile ones more" |
+| `arima` | ARMA(p, q) plus a constant on log returns, with the order picked by approximate AIC on the training window | Returns depend linearly on recent returns, and volatility is constant | Nearly always, for large caps: there's almost no linear pattern to find, so it adds noise at one day and a drift beyond that. Its intervals are too wide in calm markets |
+| `cnn_lstm` | Convolutions over 40 days of returns, volatility, volume and RSI, then an LSTM encoder and decoder. One small network (about 3,300 weights) for all stocks in a market | The same patterns hold across stocks and over time | There's more noise than signal. Here it learned only "prices rise, volatile ones more" |
 | `gnn_lstm` | An LSTM per stock, then a graph convolution over the rolling correlation graph, then an LSTM decoder. One network for the market | A stock's neighbours carry information about its future | Correlation says stocks move together now, not that one leads another. Here it matched `cnn_lstm` almost exactly |
 
-Both networks start out as the naive forecast (the output layer is initialized to zero), and early stopping can leave them there. In the study that happened in about a quarter of fits.
+Both networks start out as the naive forecast (the output layer is initialized to zero), and early stopping can leave them there. In the study that happened in about one in six fits.
 
 ## Volatility: how much it may move
 
@@ -50,7 +50,7 @@ The median path is the past average drift, not a price prediction.
 
 ## Pricing and portfolios (not forecasters)
 
-**Black-Scholes** (`pricing/black_scholes.py`) prices an option given a volatility. The stock's expected return isn't in the formula, so it can't forecast a price. It assumes constant volatility and European exercise; listed US stock options are American. The bundled snapshot has no option quotes, so model volatility hasn't been compared with implied volatility. `compare_with_market()` does it if you supply a chain.
+**Black-Scholes** (`pricing/black_scholes.py`) prices an option given a volatility. The stock's expected return isn't in the formula, so it can't forecast a price. It assumes constant volatility and European exercise; listed US stock options are American. At index level, [implied_vol_study.md](implied_vol_study.md) compares the models with VIX and India VIX. For one US stock, `python scripts/option_chain_check.py AAPL` compares today's option prices with GARCH; it needs Yahoo.
 
 **Mean-variance** (`portfolio/optimizer.py`): minimum variance, risk parity, maximum Sharpe, minimum CVaR and the efficient frontier, with Ledoit-Wolf covariance. Maximum Sharpe is only as good as the expected returns it's given, and it bets hardest on the ones that are most wrong.
 

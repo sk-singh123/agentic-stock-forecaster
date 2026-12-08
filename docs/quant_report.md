@@ -7,9 +7,9 @@ No. I tested the app's own stock selector from 2019 to 2026, then eleven strateg
 | Test | US Sharpe: strategy against equal weight | India |
 |---|---|---|
 | The app's selector, 2019–2026 | 0.49 against 0.78 | 0.39 against 0.65 |
-| Best alternative to equal weight, locked test | 1.31 (max-Sharpe on GNN-LSTM forecasts) against 1.28 | none was higher; equal weight 0.27 |
-| PPO, locked test (median of 5 seeds) | 1.22 against 1.28 | 0.01 against 0.27 |
-| DQN, locked test (median of 5 seeds) | 0.79 against 1.28 | -0.27 against 0.27 |
+| Best alternative to equal weight, locked test | 1.33 (max-Sharpe on GNN-LSTM forecasts) against 1.28 | none was higher; equal weight 0.27 |
+| PPO, locked test (median of 5 seeds) | 1.23 against 1.28 | 0.06 against 0.27 |
+| DQN, locked test (median of 5 seeds) | 0.43 against 1.28 | -0.35 against 0.27 |
 
 Sharpe ratios are over a risk-free rate of 4% (US) and 6.5% (India).
 
@@ -113,7 +113,8 @@ So, in the app, the selector is useful as a quick, explainable shortlist with sa
 - **Covariance:** Ledoit-Wolf, on the past year.
 - **Expected returns for max-Sharpe:** the walk-forward 20-session forecasts from [forecast_study.md](forecast_study.md), or 12-month momentum.
 - **RL:** trained on data to the end of 2021, best checkpoint picked on 2022 to late 2023, then run once on the test. Five seeds each; the table shows the median.
-- **Deflated Sharpe:** allows for 19 trials (9 strategies plus 10 RL runs).
+- **RL settings:** tuned on data before the test (`make tune`): ten settings per agent, trained to 2020, checkpoint picked on 2021, scored from 2022 to the start of the test.
+- **Deflated Sharpe:** allows for 31 trials: 9 strategies, 10 RL runs, and the 12 runs scored on this period before tuning.
 
 ```bash
 make backtest
@@ -125,48 +126,48 @@ US, December 2023 to December 2026:
 
 | Strategy | CAGR | Sharpe | Max drawdown | Turnover a year | Deflated Sharpe | Sharpe minus equal weight [95% CI] |
 |---|---|---|---|---|---|---|
-| Max-Sharpe, GNN-LSTM | 21.4% | 1.31 | -11.5% | 2.0x | 0.87 | +0.03 [-0.65, +0.67] |
-| Max-Sharpe, CNN-LSTM | 21.2% | 1.29 | -12.5% | 1.9x | 0.86 | +0.01 [-0.66, +0.67] |
-| **Equal weight** | 21.4% | 1.28 | -14.8% | 0.3x | 0.86 | |
-| Risk parity | 19.3% | 1.27 | -12.2% | 0.4x | 0.85 | -0.01 [-0.30, +0.34] |
-| PPO (seeds 1.17 to 1.27) | 19.2% | 1.22 | -13.4% | 1.8x | 0.83 | -0.06 [-0.13, +0.01] |
-| Buy and hold | 19.4% | 1.09 | -16.4% | 0.0x | 0.77 | -0.19 [-0.49, +0.03] |
-| Minimum variance | 15.9% | 1.07 | -9.3% | 0.7x | 0.76 | -0.20 [-0.93, +0.53] |
+| Max-Sharpe, GNN-LSTM | 22.1% | 1.33 | -11.8% | 1.9x | 0.69 | +0.05 [-0.63, +0.71] |
+| Max-Sharpe, CNN-LSTM | 21.9% | 1.33 | -12.2% | 1.9x | 0.69 | +0.05 [-0.64, +0.70] |
+| **Equal weight** | 21.4% | 1.28 | -14.8% | 0.3x | 0.66 | |
+| Risk parity | 19.3% | 1.27 | -12.2% | 0.4x | 0.65 | -0.01 [-0.30, +0.34] |
+| PPO (seeds 1.14 to 1.26) | 19.7% | 1.23 | -13.8% | 1.8x | 0.63 | -0.05 [-0.13, +0.02] |
+| Buy and hold | 19.4% | 1.09 | -16.4% | 0.0x | 0.53 | -0.19 [-0.49, +0.03] |
+| Minimum variance | 15.9% | 1.07 | -9.3% | 0.7x | 0.52 | -0.20 [-0.93, +0.53] |
 | SPY | 18.1% | 0.87 | -18.8% | | | |
-| DQN (seeds 0.08 to 1.04) | 14.9% | 0.79 | -12.5% | 16.9x | 0.59 | -0.48 [-1.32, +0.22] |
-| Max-Sharpe, momentum | 14.5% | 0.71 | -20.9% | 3.1x | 0.53 | -0.56 [-1.33, +0.11] |
-| Minimum CVaR | 11.1% | 0.61 | -18.6% | 3.7x | 0.46 | -0.67 [-1.53, +0.15] |
-| Max-Sharpe, ARIMA | 7.3% | 0.30 | -16.9% | 1.8x | 0.27 | **-0.97 [-1.66, -0.40]** |
+| Max-Sharpe, momentum | 14.5% | 0.71 | -20.9% | 3.1x | 0.29 | -0.56 [-1.33, +0.11] |
+| Minimum CVaR | 11.1% | 0.61 | -18.6% | 3.7x | 0.23 | -0.67 [-1.53, +0.15] |
+| DQN (seeds -0.23 to 0.75) | 9.6% | 0.43 | -19.3% | 20.9x | 0.15 | **-0.84 [-1.85, -0.03]** |
+| Max-Sharpe, ARIMA | 7.4% | 0.31 | -16.9% | 1.8x | 0.10 | **-0.97 [-1.65, -0.40]** |
 
 India, November 2023 to December 2026:
 
 | Strategy | CAGR | Sharpe | Max drawdown | Turnover a year | Deflated Sharpe | Sharpe minus equal weight [95% CI] |
 |---|---|---|---|---|---|---|
 | NIFTY 50 (price index) | 9.8% | 0.28 | -15.8% | | | |
-| **Equal weight** | 9.5% | 0.27 | -22.0% | 0.2x | 0.39 | |
-| Buy and hold | 9.2% | 0.24 | -21.8% | 0.0x | 0.38 | -0.02 [-0.13, +0.08] |
-| Risk parity | 8.1% | 0.17 | -23.5% | 0.3x | 0.33 | -0.10 [-0.21, +0.02] |
-| Minimum CVaR | 8.1% | 0.17 | -25.9% | 4.1x | 0.33 | -0.10 [-0.65, +0.50] |
-| Max-Sharpe, ARIMA | 7.6% | 0.13 | -24.5% | 1.6x | 0.30 | -0.14 [-0.52, +0.27] |
-| PPO (seeds -0.21 to 0.21) | 6.0% | 0.01 | -22.3% | 9.8x | 0.24 | -0.26 [-0.68, +0.16] |
-| Max-Sharpe, momentum | 5.4% | -0.01 | -27.6% | 2.4x | 0.23 | -0.27 [-0.82, +0.26] |
-| Max-Sharpe, CNN-LSTM | 4.9% | -0.07 | -33.1% | 2.3x | 0.20 | -0.34 [-0.72, +0.05] |
-| Max-Sharpe, GNN-LSTM | 4.4% | -0.11 | -33.1% | 2.2x | 0.18 | -0.37 [-0.76, +0.01] |
-| Minimum variance | 4.5% | -0.13 | -28.0% | 0.8x | 0.17 | **-0.39 [-0.74, -0.02]** |
-| DQN (seeds -0.58 to -0.09) | 3.9% | -0.27 | -7.4% | 17.2x | 0.12 | -0.54 [-1.73, +0.62] |
+| **Equal weight** | 9.5% | 0.27 | -22.0% | 0.2x | 0.30 | |
+| Buy and hold | 9.2% | 0.24 | -21.8% | 0.0x | 0.29 | -0.02 [-0.13, +0.08] |
+| Risk parity | 8.1% | 0.17 | -23.5% | 0.3x | 0.25 | -0.10 [-0.21, +0.02] |
+| Minimum CVaR | 8.1% | 0.17 | -25.9% | 4.1x | 0.25 | -0.10 [-0.65, +0.50] |
+| Max-Sharpe, GNN-LSTM | 7.0% | 0.09 | -28.0% | 3.1x | 0.20 | -0.18 [-0.64, +0.30] |
+| Max-Sharpe, ARIMA | 6.7% | 0.07 | -24.7% | 1.4x | 0.20 | -0.20 [-0.57, +0.22] |
+| Max-Sharpe, CNN-LSTM | 6.6% | 0.06 | -28.7% | 3.1x | 0.19 | -0.20 [-0.68, +0.29] |
+| PPO (seeds 0.01 to 0.28) | 6.7% | 0.06 | -21.9% | 6.5x | 0.19 | -0.21 [-0.47, +0.08] |
+| Max-Sharpe, momentum | 5.4% | -0.01 | -27.6% | 2.4x | 0.16 | -0.27 [-0.82, +0.26] |
+| Minimum variance | 4.5% | -0.13 | -28.0% | 0.8x | 0.12 | **-0.39 [-0.74, -0.02]** |
+| DQN (seeds -0.80 to -0.11) | 4.2% | -0.35 | -4.5% | 11.0x | 0.06 | -0.62 [-2.03, +0.73] |
 
 Bold differences have an interval that excludes zero, before any correction for testing 20 of them. Sortino and volatility are in [results/strategy_tables.md](results/strategy_tables.md).
 
 ## What I conclude
 
-1. **No strategy beats equal weight.** The two that are ahead in the US, by 0.01 and 0.03, have intervals at least forty times wider than the gap, and the same two are among the worst in India.
+1. **No strategy beats equal weight.** The two that are ahead in the US, both by 0.05, have intervals more than twenty times wider than the gap, and the same two trail equal weight by 0.2 in India.
 2. **No deflated Sharpe reaches 0.95.** Not even equal weight's.
-3. **RL added nothing.** PPO learned to hold something close to equal weight in the US, and traded much of its return away in India. DQN turned its portfolio over 17 times a year, and its US result ranged from 0.08 to 1.04 depending only on the random seed.
+3. **RL added nothing, tuned or not.** PPO learned to hold something close to equal weight in the US, and traded much of its return away in India. Tuning moved it from 1.22 to 1.23 in the US and from 0.01 to 0.06 in India. DQN got worse with tuning (0.79 to 0.43, and -0.27 to -0.35): the best of its ten settings before the test was one lucky seed (1.14 in India, against -0.29 for the other). Its US result ranged from -0.23 to 0.75 depending only on the seed.
 4. **Better-looking optimization wasn't better.** Minimum CVaR targets the thing people fear most, and in the US its drawdown was worse than equal weight's.
 
 ## A bug worth knowing about
 
-My first run had max-Sharpe on the neural forecasts as the best strategy in India (Sharpe 0.37). It was an artifact. In half the months those networks forecast no move at all, so no stock was expected to beat cash and every Sharpe ratio was negative. Maximizing a negative Sharpe picks the *most volatile* stocks, because dividing a loss by more risk makes it look smaller. Those happened to do well. `max_sharpe` now falls back to minimum variance in that case, and the strategy drops to -0.07. I fixed it because it was wrong, not because of the result, but I had seen the test results by then.
+My first run had max-Sharpe on the neural forecasts as the best strategy in India (Sharpe 0.37). It was an artifact. In half the months those networks forecast no move at all, so no stock was expected to beat cash and every Sharpe ratio was negative. Maximizing a negative Sharpe picks the *most volatile* stocks, because dividing a loss by more risk makes it look smaller. Those happened to do well. `max_sharpe` now falls back to minimum variance in that case, and the strategy dropped to -0.07 (0.06 after tuning). I fixed it because it was wrong, not because of the result, but I had seen the test results by then.
 
 ## Limits and threats to validity
 
@@ -175,7 +176,7 @@ My first run had max-Sharpe on the neural forecasts as the best strategy in Indi
 - **Flat risk-free rates.** A constant assumption, not each year's actual rate.
 - **Short samples.** 7.4 years for the selector, and only three for Part 2. Three years can't separate strategies whose Sharpe ratios differ by less than about 0.6.
 - **Costs are a flat assumption.** 15 bps per unit traded is reasonable for liquid large caps, but it ignores market impact and Indian transaction taxes (STT, stamp duty), which would hurt the high-turnover selector more.
-- **Multiple testing beyond the grid.** I tried six variants in Part 1 and nineteen in Part 2. I haven't counted earlier experiments in the project's history (the August 2026 backtest tried 4 strategies × 2 windows), so the true number of trials is higher.
+- **Multiple testing beyond the grid.** I tried six variants in Part 1 and thirty-one in Part 2. I haven't counted earlier experiments in the project's history (the August 2026 backtest tried 4 strategies × 2 windows), so the true number of trials is higher.
 
 ## Reproduce
 
