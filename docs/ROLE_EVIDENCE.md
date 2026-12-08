@@ -7,11 +7,11 @@ One row per thing I built for each role, where to find it, how to check it, and 
 | Role | Feature built | File(s) | Test / command | Measured result | Status |
 |---|---|---|---|---|---|
 | SDE | REST API with run repository, Alembic migrations, auth, rate limits, provider cache | `api/`, `database/run_repository.py`, `database/migrations/`, `data_collection/provider_cache.py` | `pytest tests/unit/test_api.py`, `make loadtest` | 346.7 req/s, p95 38 ms, 0 failures on cached runs | measured |
-| AI/ML | Rolling-origin study of 7 models incl. NHITS, MLflow, model card | `research/`, `docs/forecast_study.md`, `docs/MODEL_CARD.md` | `make study` | MASE@10: naive 4.448, best other 4.451, NHITS 5.951 | measured |
+| AI/ML | Walk-forward study of 13 models incl. CNN-LSTM and GNN-LSTM, locked test, model card | `forecasting/models/`, `research/forecast_study.py`, `docs/forecast_study.md` | `make forecast-study` | MASE@20: naive 5.068, CNN-LSTM 4.975, GNN-LSTM 4.978; no difference after Holm | measured |
 | GenAI | One LLM interface with retries, timeouts, versioned prompts, call log, cache, RAG gold set | `llm/`, `prompts/`, `evals/rag_eval.py` | `pytest tests/unit/test_llm_client.py`, `python evals/rag_eval.py` | retrieval recall@8 90.9%; answer quality not run | measured (partly) |
 | Agentic | Traced runs with retries, time limits, LLM budget, approval gate, 20-scenario eval, chat tools | `agents/runtime.py`, `agents/chat.py`, `evals/agent_eval.py` | `python evals/agent_eval.py --snapshot real` | 20/20 scenarios on every measure; chat tool accuracy 95% | measured |
 | FDE | Customer config, holdings import, weekly report, discovery/runbook/onboarding | `customers/`, `scripts/weekly_report.py`, `docs/` | `make report` | 67 s for 14 stocks in 2 markets | measured |
-| Quant | Walk-forward backtest with costs, bootstrap CIs, DSR, pinned snapshot, notebook | `research/portfolio_backtest.py`, `docs/quant_report.md`, `notebooks/` | `make backtest` | Sharpe US 0.72 vs SPY 0.79, India 0.78 vs NIFTY 0.69; no edge over equal weight | measured |
+| Quant | GARCH family, Monte Carlo, EVT VaR with Kupiec/Christoffersen, PPO/DQN, deflated Sharpe | `risk/`, `rl/`, `research/`, `docs/quant_report.md`, `docs/var_study.md` | `make study`, `make backtest` | 99% VaR breached 0.98% of days (EWMA-normal 2.08%); no strategy beats equal weight | measured |
 
 ## Detail, one row per feature
 
@@ -23,10 +23,10 @@ One row per thing I built for each role, where to find it, how to check it, and 
 | SDE | Provider cache with TTL and rate-limit backoff | `data_collection/provider_cache.py` | `pytest tests/unit/test_provider_cache.py` | 10 tests pass | measured |
 | SDE | Load test on cached runs | `loadtests/locustfile.py` | `make loadtest` | 346.7 req/s, p50 10 ms, p95 38 ms, 0 failures | measured |
 | SDE | CI/CD, Docker, health check, ADRs | `.github/workflows/`, `Dockerfile`, `docs/adr/` | first push | emulated health `ok` on :7860; image build not run | implemented, not run |
-| AI/ML | Rolling-origin study, 7 models incl. NHITS, same windows | `research/forecast_study.py`, `research/forecast_summary.py` | `make study` | MASE@10: naive 4.448, ARIMA 4.451, NHITS 5.951 | measured |
-| AI/ML | Significance + CIs + error analysis | `research/forecast_summary.py`, `research/stats.py` | `make study` | no model beats naive after Holm; NHITS worse (p<0.01); worst after volatile periods | measured |
-| AI/ML | MLflow tracking, model card, versioned artifacts | `mlruns.db`, `docs/MODEL_CARD.md`, `artifacts/models/` | `make study` | 7 runs logged; NHITS 24.6 s/fit on CPU | measured |
-| AI/ML | Serving latency | `agents/chat.py` (`forecast` tool) | timing script in RESULTS.md | p50 539 ms, p95 728 ms | measured |
+| AI/ML | Four return models, purged and embargoed walk-forward, 864 forecasts per model and horizon | `research/forecast_study.py` | `make forecast-study` | none beats naive; the networks learned drift scaled by volatility (rank correlation 0.96–1.00) | measured |
+| AI/ML | Significance, CRPS, interval coverage | `research/forecast_summary.py`, `research/stats.py` | `make forecast-study` | Diebold-Mariano on 36 monthly averages, Holm over 12 tests | measured |
+| AI/ML | MLflow tracking (optional), model card | `research/forecast_summary.py --mlflow`, `docs/MODEL_CARD.md` | `python -m research.forecast_summary --mlflow` | neural fit 1–10 s for 12 stocks on 2 CPUs | implemented; MLflow not re-run |
+| AI/ML | Serving latency | `agents/chat.py` (`forecast` tool) | | not re-measured since the model change | implemented, not run |
 | GenAI | One LLM interface: ollama / groq / gemini / none, retries, timeouts | `llm/client.py` | `pytest tests/unit/test_llm_client.py` | 14 tests pass (mocked HTTP) | measured (hosted providers not live) |
 | GenAI | Prompts versioned in files; token/cost/latency log; response cache | `prompts/`, `llm/prompts.py`, `llm/client.py` | `test_llm_client.py` | second identical call cached, cost 0 | measured |
 | GenAI | Guardrails: untrusted-text fencing, PII masking | `llm/guards.py` | `test_llm_client.py`, `test_news_sentiment.py` | injection fence and masking tested | measured |
@@ -40,6 +40,11 @@ One row per thing I built for each role, where to find it, how to check it, and 
 | FDE | Per-customer config + holdings CSV in the customer's own columns | `customers/` | `pytest tests/unit/test_customer_config.py` | 5 tests pass | measured |
 | FDE | Weekly report, scheduled | `scripts/weekly_report.py`, `.github/workflows/weekly-report.yml` | `make report` | 67 s for 14 stocks, 2 markets; schedule not run | measured (report) |
 | FDE | Time-saved estimate | `RESULTS.md` | n/a | ~2 h 20 min/week under a stated 10 min/stock assumption | planned (needs the firm's real figure) |
-| Quant | Walk-forward backtest: no look-ahead, 1-day lag, drift, costs + slippage, monthly rebalance | `research/portfolio_backtest.py` | `make backtest`; `pytest tests/unit/test_research.py` | US Sharpe 0.72 [0.07, 1.47] vs SPY 0.79, EW 1.00; India 0.78 vs 0.69, 1.06 | measured |
+| Quant | Walk-forward backtest: no look-ahead, 1-day lag, drift, costs + slippage, monthly rebalance | `research/portfolio_backtest.py` | `make backtest`; `pytest tests/unit/test_research.py` | US Sharpe 0.49 [-0.14, 1.20] vs SPY 0.58, EW 0.78; India 0.39 vs 0.32, 0.65 (over cash) | measured |
+| Quant | Volatility models: ARCH, GARCH, EGARCH, GJR-GARCH vs rolling std and EWMA | `forecasting/models/arch_garch_model.py` | `make forecast-study` | lower QLIKE in all 32 comparisons, none significant after Holm | measured |
+| Quant | Portfolio VaR: filtered historical + EVT, GARCH + EVT | `risk/ewma_evt_var.py`, `risk/var_backtest.py` | `make var-study` | 99% VaR breached on 0.98% of days over ten portfolios, passes Kupiec and Christoffersen on all ten | measured |
+| Quant | Breach-probability model: LightGBM, calibration, SHAP | `risk/breach_model.py` | `make var-study` | no better than volatility alone on Brier score; too few large losses | measured |
+| Quant | RL allocation (PPO, DQN), mean-variance, min CVaR | `rl/`, `portfolio/optimizer.py` | `make backtest` | none beats equal weight; DQN Sharpe 0.08 to 1.04 by seed | measured |
+| Quant | Black-Scholes, Greeks, implied volatility | `pricing/black_scholes.py` | `pytest tests/unit/test_black_scholes.py` | matches textbook values and finite differences; not compared with market IV (no option data) | measured |
 | Quant | Bootstrap CIs on every metric, paired Sharpe test, Wilson hit rate, DSR, Holm, DM | `research/stats.py`, `portfolio/significance.py` | `make backtest`, `make study` | all selector–benchmark differences inside 95% CIs | measured |
 | Quant | Pinned data snapshot, research notebook, paper-style report | `data/snapshots/2026-12-04/`, `notebooks/research_report.ipynb`, `docs/quant_report.md` | `make notebook` | notebook executes with 0 errors | measured |

@@ -172,7 +172,8 @@ def portfolio_study():
     with st.expander("Portfolio methods and RL policies: locked test period"):
         for market, block in study["markets"].items():
             st.markdown(f"**{market}**, {block['period'][0]} to {block['period'][1]}, {len(block['stocks'])} stocks")
-            st.dataframe(pd.DataFrame(block["strategies"]).T)
+            rows = {name: {k: round(v, 3) for k, v in row.items() if not isinstance(v, list)} for name, row in block["strategies"].items()}
+            st.dataframe(pd.DataFrame(rows).T)
         st.caption(study["note"])
 
 

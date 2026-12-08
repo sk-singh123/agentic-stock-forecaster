@@ -157,7 +157,7 @@ def plots(returns, volatility, risk, dm_returns):
         half = [1.96 * abs(r["mean_diff"] / r["dm"]) if r["dm"] else 0 for r in d]
         ax.errorbar(x, [r["mean_diff"] for r in d], yerr=half, fmt="o", capsize=3, label=m)
     ax.axhline(0, color="black", lw=0.8)
-    ax.set_xticks(range(len(g)), [f"{h} sessions" for h in g.h])
+    ax.set_xticks(range(len(g)), [f"{h} session{'s' if h > 1 else ''}" for h in g.h])
     ax.set_ylabel("MASE minus naive's MASE")
     ax.set_title("Return models against naive (below 0 is better), 95% intervals", fontsize=10)
     ax.legend(frameon=False, ncol=3)
@@ -169,7 +169,7 @@ def plots(returns, volatility, risk, dm_returns):
         g = volatility[volatility.model == m].set_index("h").sort_index()
         ax.plot(range(len(g)), g.QLIKE - base, marker="o", label=m)
     ax.axhline(0, color="black", lw=0.8)
-    ax.set_xticks(range(len(base)), [f"{h} sessions" for h in base.index])
+    ax.set_xticks(range(len(base)), [f"{h} session{'s' if h > 1 else ''}" for h in base.index])
     ax.set_ylabel("QLIKE minus rolling std's")
     ax.set_title("Volatility models against a 60-day rolling standard deviation (below 0 is better)", fontsize=10)
     ax.legend(frameon=False, ncol=3)

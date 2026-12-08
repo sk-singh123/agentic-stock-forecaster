@@ -119,11 +119,11 @@ Written by `python -m research.var_study`; don't edit by hand. The discussion is
 | risk_parity | Filtered historical | 88 | 5.18% | 0.74 | 0.83 | 0.92 | 0.63% | 5.04% | 0.03% | 10.89 | 1.46% |
 | risk_parity | Filtered historical + EVT | 88 | 5.18% | 0.74 | 0.83 | 0.92 | 0.63% | 5.12% | 0.03% | 10.89 | 1.46% |
 | risk_parity | GARCH + EVT | 84 | 4.94% | 0.92 | 0.67 | 0.91 | 0.72% | 6.67% | -0.06% | 11.16 | 1.46% |
-| max_sharpe_momentum | EWMA, normal tail | 91 | 5.36% | 0.51 | 0.67 | 0.73 | 0.68% | 4.65% | 0.27% | 12.55 | 1.73% |
-| max_sharpe_momentum | Historical simulation | 87 | 5.12% | 0.82 | 0.02 | 0.05 | 0.95% | 8.53% | -0.12% | 13.82 | 1.74% |
-| max_sharpe_momentum | Filtered historical | 91 | 5.36% | 0.51 | 0.67 | 0.73 | 0.67% | 3.97% | 0.02% | 12.64 | 1.77% |
-| max_sharpe_momentum | Filtered historical + EVT | 90 | 5.30% | 0.58 | 0.70 | 0.80 | 0.67% | 4.11% | 0.02% | 12.65 | 1.77% |
-| max_sharpe_momentum | GARCH + EVT | 90 | 5.30% | 0.58 | 0.15 | 0.30 | 0.80% | 7.39% | -0.11% | 13.30 | 1.77% |
+| max_sharpe_momentum | EWMA, normal tail | 90 | 5.30% | 0.58 | 0.70 | 0.80 | 0.68% | 4.65% | 0.27% | 12.53 | 1.73% |
+| max_sharpe_momentum | Historical simulation | 85 | 5.00% | 1.00 | 0.01 | 0.04 | 0.98% | 8.53% | -0.10% | 13.77 | 1.72% |
+| max_sharpe_momentum | Filtered historical | 90 | 5.30% | 0.58 | 0.70 | 0.80 | 0.67% | 3.97% | 0.02% | 12.62 | 1.76% |
+| max_sharpe_momentum | Filtered historical + EVT | 89 | 5.24% | 0.65 | 0.74 | 0.86 | 0.68% | 4.11% | 0.03% | 12.62 | 1.76% |
+| max_sharpe_momentum | GARCH + EVT | 89 | 5.24% | 0.65 | 0.13 | 0.30 | 0.80% | 7.39% | -0.12% | 13.27 | 1.76% |
 | min_cvar | EWMA, normal tail | 99 | 5.83% | 0.13 | 0.18 | 0.13 | 0.59% | 5.81% | 0.25% | 10.95 | 1.45% |
 | min_cvar | Historical simulation | 90 | 5.30% | 0.58 | 0.00 | 0.00 | 0.84% | 9.55% | -0.14% | 11.76 | 1.41% |
 | min_cvar | Filtered historical | 87 | 5.12% | 0.82 | 0.11 | 0.27 | 0.56% | 4.65% | 0.05% | 11.05 | 1.58% |
@@ -151,11 +151,11 @@ Written by `python -m research.var_study`; don't edit by hand. The discussion is
 | risk_parity | Filtered historical | 19 | 1.12% | 0.63 | 0.51 | 0.72 | 0.64% | 3.49% | 0.14% | 3.26 | 2.49% |
 | risk_parity | Filtered historical + EVT | 18 | 1.06% | 0.81 | 0.53 | 0.80 | 0.64% | 3.58% | 0.20% | 3.28 | 2.55% |
 | risk_parity | GARCH + EVT | 15 | 0.88% | 0.62 | 0.12 | 0.26 | 1.18% | 6.26% | 0.30% | 3.95 | 2.85% |
-| max_sharpe_momentum | EWMA, normal tail | 29 | 1.71% | 0.01 | 0.32 | 0.02 | 0.83% | 3.07% | 0.47% | 3.92 | 2.45% |
+| max_sharpe_momentum | EWMA, normal tail | 29 | 1.71% | 0.01 | 0.32 | 0.02 | 0.83% | 3.07% | 0.47% | 3.91 | 2.45% |
 | max_sharpe_momentum | Historical simulation | 16 | 0.94% | 0.81 | 0.58 | 0.83 | 1.74% | 6.01% | 0.40% | 4.88 | 3.19% |
-| max_sharpe_momentum | Filtered historical | 18 | 1.06% | 0.81 | 0.53 | 0.80 | 0.73% | 2.87% | 0.15% | 3.76 | 2.94% |
+| max_sharpe_momentum | Filtered historical | 18 | 1.06% | 0.81 | 0.53 | 0.80 | 0.73% | 2.87% | 0.15% | 3.75 | 2.93% |
 | max_sharpe_momentum | Filtered historical + EVT | 19 | 1.12% | 0.63 | 0.51 | 0.72 | 0.73% | 2.93% | 0.16% | 3.78 | 2.91% |
-| max_sharpe_momentum | GARCH + EVT | 15 | 0.88% | 0.62 | 0.61 | 0.77 | 1.41% | 4.32% | 0.31% | 4.70 | 3.40% |
+| max_sharpe_momentum | GARCH + EVT | 15 | 0.88% | 0.62 | 0.61 | 0.77 | 1.41% | 4.32% | 0.31% | 4.69 | 3.40% |
 | min_cvar | EWMA, normal tail | 30 | 1.77% | 0.00 | 0.30 | 0.01 | 0.77% | 3.89% | 0.46% | 3.46 | 2.05% |
 | min_cvar | Historical simulation | 14 | 0.82% | 0.45 | 0.63 | 0.67 | 1.97% | 6.40% | 0.86% | 4.49 | 2.82% |
 | min_cvar | Filtered historical | 19 | 1.12% | 0.63 | 0.51 | 0.72 | 0.85% | 3.58% | -0.01% | 3.39 | 2.39% |
@@ -185,9 +185,9 @@ Written by `python -m research.var_study`; don't edit by hand. The discussion is
 | risk_parity | GARCH + EVT | 4 | 0.24% | 0.13 | 0.89 | 0.32 | 1.96% | 4.68% | 1.72% | 1.03 | 5.67% |
 | max_sharpe_momentum | EWMA, normal tail | 9 | 0.53% | 0.00 | 0.76 | 0.00 | 0.87% | 2.30% | 0.55% | 0.79 | 3.25% |
 | max_sharpe_momentum | Historical simulation | 5 | 0.29% | 0.04 | 0.86 | 0.12 | 1.99% | 3.41% | 1.46% | 1.25 | 6.58% |
-| max_sharpe_momentum | Filtered historical | 4 | 0.24% | 0.13 | 0.89 | 0.32 | 0.77% | 1.75% | 0.59% | 0.60 | 4.13% |
+| max_sharpe_momentum | Filtered historical | 4 | 0.24% | 0.13 | 0.89 | 0.32 | 0.77% | 1.75% | 0.59% | 0.60 | 4.12% |
 | max_sharpe_momentum | Filtered historical + EVT | 4 | 0.24% | 0.13 | 0.89 | 0.32 | 0.86% | 1.79% | 0.55% | 0.64 | 4.33% |
-| max_sharpe_momentum | GARCH + EVT | 5 | 0.29% | 0.04 | 0.86 | 0.12 | 1.44% | 2.78% | 1.07% | 1.06 | 6.35% |
+| max_sharpe_momentum | GARCH + EVT | 5 | 0.29% | 0.04 | 0.86 | 0.12 | 1.43% | 2.78% | 1.06% | 1.06 | 6.35% |
 | min_cvar | EWMA, normal tail | 13 | 0.77% | 0.00 | 0.65 | 0.00 | 0.73% | 2.74% | 0.46% | 0.84 | 2.72% |
 | min_cvar | Historical simulation | 6 | 0.35% | 0.01 | 0.84 | 0.04 | 1.84% | 3.86% | 1.29% | 1.27 | 6.13% |
 | min_cvar | Filtered historical | 3 | 0.18% | 0.37 | 0.92 | 0.66 | 1.04% | 1.66% | 0.91% | 0.57 | 3.83% |

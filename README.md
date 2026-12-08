@@ -18,7 +18,11 @@ Research and learning tool. Not investment advice.
 
 | Question | Answer | Evidence |
 |---|---|---|
-@@FINDINGS@@
+| Can a model predict returns? | **No.** None beats "the price stays where it is", at any horizon. The neural networks only learned that prices drift up | [Forecast study](docs/forecast_study.md) |
+| Can a model predict volatility? | **Probably.** GARCH-type models had lower error than simple averages in all 32 comparisons, but three years isn't enough to prove it | [Forecast study](docs/forecast_study.md) |
+| Can we bound tomorrow's loss? | **Yes.** The 99% VaR was breached on 0.98% of days, and passed every coverage test. The textbook normal version was breached twice as often as it should be | [VaR study](docs/var_study.md) |
+| Can we see a large loss coming? | **No.** The probabilities are no more accurate than volatility alone gives | [VaR study](docs/var_study.md) |
+| Does any strategy beat equal weight? | **No.** Not mean-variance, not minimum CVaR, not PPO or DQN, after costs | [Portfolio report](docs/quant_report.md) |
 
 The pattern: **risk can be forecast, returns can't** (at least not with these models on daily data). Everything is in [RESULTS.md](RESULTS.md), and every number reproduces from the bundled data.
 
