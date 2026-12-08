@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, quant-models]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,7 +35,11 @@ jobs:
           python -c "import json,sys; r=json.load(open('.secrets.baseline'))['results']; unreviewed=[f'{p}:{s[\"line_number\"]}' for p,ss in r.items() for s in ss if s.get('is_secret') is not False]; print('\n'.join(unreviewed)); sys.exit(1 if unreviewed else 0)"
 
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -51,8 +55,24 @@ jobs:
           LLM_PROVIDER: none
       - uses: actions/upload-artifact@v6
         with:
-          name: coverage
+          name: coverage-${{ matrix.os }}
           path: coverage.xml
+
+  test-full:
+    # Adds PyTorch, RL, LightGBM and SHAP, whose tests the light job skips. CPU-only PyTorch keeps the download small.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
+        env:
+          ENVIRONMENT: test
+          LLM_PROVIDER: none
 
   demo-e2e:
     runs-on: ubuntu-latest
