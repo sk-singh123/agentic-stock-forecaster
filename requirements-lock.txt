@@ -316,8 +316,9 @@ sqlalchemy==2.0.51
     # via
     #   -r requirements-core.txt
     #   alembic
-starlette==1.10.0
+starlette==1.7.0
     # via
+    #   -r requirements-core.txt
     #   fastapi
     #   streamlit
 statsmodels==0.14.4
