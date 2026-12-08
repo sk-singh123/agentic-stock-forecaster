@@ -8,6 +8,7 @@ since correlations (and therefore edges) drift over time.
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 from sqlalchemy.orm import Session
 
 from correlation.engine import CorrelationEngine
@@ -40,6 +41,28 @@ class GraphSnapshot:
             edge_index = torch.empty((2, 0), dtype=torch.long)
             edge_attr = torch.empty((0,), dtype=torch.float)
         return Data(x=x, edge_index=edge_index, edge_attr=edge_attr)
+
+
+def correlation_adjacency(returns: pd.DataFrame, window: int = 90, threshold: float | None = None,
+                          top_k: int | None = None, min_overlap: int = 30) -> pd.DataFrame:
+    """Symmetric weighted adjacency from the last `window` rows of `returns`; no self-loops.
+
+    Keeps positive correlations only: those at or above `threshold`, or each stock's `top_k`
+    strongest (a pair is kept if either side picks it). Uses nothing after the last row, so
+    passing returns up to a forecast origin gives the graph as it was known then.
+    """
+    engine = CorrelationEngine(None, window_days=window, min_overlap=min_overlap)
+    corr = engine.compute_correlation_matrix(returns.tail(window)).fillna(0.0).clip(lower=0.0)
+    values = corr.to_numpy().copy()
+    np.fill_diagonal(values, 0.0)
+    keep = values > 0
+    if threshold is not None:
+        keep &= values >= threshold
+    if top_k is not None:
+        ranks = np.argsort(np.argsort(-values, axis=1, kind="stable"), axis=1, kind="stable")
+        chosen = ranks < top_k
+        keep &= chosen | chosen.T
+    return pd.DataFrame(np.where(keep, values, 0.0), index=corr.index, columns=corr.columns)
 
 
 class GraphBuilder:
