@@ -113,8 +113,10 @@ def build_features(prices: pd.DataFrame, weights, volumes: pd.DataFrame | None =
     if volumes is not None:
         v = volumes.reindex(index=prices.index, columns=w.index).astype(float)
         v = v.where(v > 0)
-        x["volume_vs_20d"] = np.log(v / v.rolling(20).mean()).reindex(dates).mean(axis=1)
-        x["volume_20d_vs_60d"] = np.log(v.rolling(20).mean() / v.rolling(60).mean()).reindex(dates).mean(axis=1)
+        # min_periods: one session with no reported volume mustn't blank the next 60.
+        short, long = v.rolling(20, min_periods=10).mean(), v.rolling(60, min_periods=30).mean()
+        x["volume_vs_20d"] = np.log(v / short).reindex(dates).mean(axis=1).ffill(limit=1)
+        x["volume_20d_vs_60d"] = np.log(short / long).reindex(dates).mean(axis=1)
     else:
         missing["volume"] = "no volume data"
 

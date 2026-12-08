@@ -1,6 +1,6 @@
 # Unified stock selection and analysis
 
-Launch with `python -m streamlit run dashboard/app.py` from the repository root. Python 3.12 is the tested interpreter. Install `requirements-core.txt` for the dashboard, statistical models, lag-ridge ML model, and unit tests. The original `requirements.txt` additionally installs the retained NeuralForecast/Torch and legacy graph dependencies. NHITS is opt-in and does not import Torch during ordinary dashboard use.
+Launch with `python -m streamlit run dashboard/app.py` from the repository root. Python 3.12 is the tested interpreter. Install `requirements-core.txt` for the dashboard, the statistical models and the unit tests. `requirements.txt` adds PyTorch, reinforcement learning, LightGBM and SHAP; without it those models are reported as skipped.
 
 ## Navigation and data flow
 
@@ -25,13 +25,11 @@ Financials are latest provider snapshots, **not** point-in-time statements for a
 
 ## Forecasting and evaluation
 
-Naive, drift, ETS, Theta, ARIMA and a lagged log-return ridge model are available. Ridge standardizes 10 lag features using only each training slice and uses a fixed penalty of 10. Predictions recurse on predicted returns. Optional NHITS reuses the existing implementation, with synthetic session indices internally and real exchange dates at the output; training is sequential and CPU-bound by default.
+Models are grouped by what they forecast (`docs/MODELS.md`), and each group is ranked on its own measure: return models on price error, volatility models on QLIKE, Monte Carlo models on CRPS. Each group's baseline always runs.
 
-For H sessions and K evaluation origins, require at least `100 + (K+1)H` prices. Expanding training windows predict non-overlapping H-session blocks. The first `max(2, floor(K/2))` origins choose the model by mean MAE. An equal-weight ensemble of the two leading models is retained only if its selection MAE improves on the best individual. The remaining pre-holdout origins calibrate **separate absolute residual bounds for each model and horizon step**. The final H observations are untouched until final assessment; they never select the winning model or calibrate its interval.
+For H sessions and K evaluation origins, require at least `100 + (K+1)H` prices. Expanding training windows predict K non-overlapping H-session blocks, which choose one model per group. The final H observations are untouched until final assessment; they never affect the choice. Models are refit on all available data only after that, to forecast future prices. Intervals are each model's own 80% and 95% prediction intervals, and held-out coverage is displayed.
 
-Calibration uses the maximum absolute residual at each horizon step. Small calibration samples and nonstationarity mean these are **exploratory prediction bands with no claimed nominal coverage**. Held-out empirical coverage is displayed. Each model's own band is plotted only with its own forecast. Native statistical confidence intervals are intentionally not substituted for a different model's uncertainty. Models are refit on all available data only after held-out evaluation, to forecast future prices.
-
-Report selection MAE separately from held-out MAE, RMSE, MASE (scaled by in-training mean absolute one-step changes), change-from-cutoff directional accuracy, and band coverage. A flat training series has undefined MASE, shown missing. Actual-versus-predicted prices and signed errors are shown on the common held-out dates. Model failures are isolated. Results, model/fold settings, cutoffs, input hashes and run metadata are persisted. More folds and NHITS cost more; rendering and ordinary widget changes never refit models.
+Report selection MAE separately from held-out MAE, RMSE, MASE (scaled by in-training mean absolute one-step changes), change-from-cutoff directional accuracy, and interval coverage. A flat training series has undefined MASE, shown missing. Model failures are isolated, and models that can't run here are listed as skipped. Results, settings, cutoffs, input hashes and run metadata are persisted. Rendering and ordinary widget changes never refit models.
 
 The calendar is `pandas-market-calendars==5.4.0`, NYSE for US and NSE for India. The special NSE 2026-11-08 Muhurat session is included per [NSE CMTR71775](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf). NSE forecasts beyond the final supported holiday year fail explicitly instead of silently treating weekdays as trading days. Calendar packages still require updates for emergency closures and future exchange notices. See [calendar documentation](https://pandas-market-calendars.readthedocs.io/en/latest/calendars.html).
 
@@ -42,6 +40,8 @@ Forecast accuracy is not an investment-strategy return. Legacy strategy backtest
 Financial metrics show values, units, source URLs, retrieval time, provider reporting-period labels, latest reported quarter end when supplied, status and plain-language interpretation. A missing dividend or financial ratio is never zero-filled. Banking/financial groups suppress industrial free-cash-flow and current/quick-ratio interpretation; capital adequacy and loan-quality evidence are explicitly still missing. Technology P/B and stock compensation limitations are called out. No universal valuation or debt thresholds are used.
 
 OHLC is adjusted by adjusted-close/close consistently; volume remains reported shares. Existing causal indicator formulas calculate moving averages, RSI, MACD, Bollinger Bands and ATR. Support/resistance are rolling 20-session minimum lows/maximum highs. Correlations use aligned daily returns (60 observations minimum), never price levels; unknown overlap stays blank. Single-stock charts remain valid.
+
+The Risk section's Portfolio tab reports VaR, expected shortfall and a traffic light for the whole allocation (`risk/portfolio_risk.py`), and the chance of a large loss tomorrow when the breach model can run.
 
 Current risk uses at most 252 complete aligned daily returns (60 minimum), annualized volatility/downside, measured drawdown, one-day historical 95% VaR/CVaR, benchmark beta when overlap permits, HHI and covariance-based variance contributions. Signed contributions can be negative for a hedge. Forward scenarios jointly resample 5-session return blocks (2,000 paths, seed 42), preserving cross-stock dependence and some serial dependence. The basket is rebalanced daily to the saved weights without costs. Loss probabilities are conditional on this resampling model, not calibrated real-world probabilities; regime changes and tail events can be worse.
 

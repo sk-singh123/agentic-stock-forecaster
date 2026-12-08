@@ -1,45 +1,46 @@
-# Model card: price forecasting suite
+# Model card
 
-## What it is
+## What's here
 
-For each stock, the forecasting stage fits several models on daily adjusted closes and picks one on held-out data:
+Thirteen forecasting models in three groups, plus a portfolio risk module. [MODELS.md](MODELS.md) explains each one and how it fails.
 
-- naive, drift, Theta, damped ETS, ARIMA (ADF-chosen differencing, AIC-chosen order) and lag-ridge in the dashboard,
-- an inverse-error ensemble and an optional NHITS in the agent's default suite.
+| Group | Models | Picked on |
+|---|---|---|
+| Returns | naive, ARIMA, CNN-LSTM, GNN-LSTM | Price error |
+| Volatility | rolling std, EWMA, ARCH, GARCH, EGARCH, GJR-GARCH | QLIKE |
+| Distribution | Monte Carlo: GBM, GBM with GARCH shocks, block bootstrap | CRPS |
+| Portfolio risk | EWMA + EVT VaR, breach-probability model | Always reported, not selected |
 
-It outputs a point path up to 63 sessions ahead, with an empirical band from held-out errors.
+For each stock the app fits every enabled model on past data and picks one per group on dates it held back. The groups are never ranked against each other.
 
 ## Intended use
 
-Research context inside the app: a rough range for where a price might be, and a check on whether a predicted move is bigger than the model's own typical error (the critic uses this). It is not for trading signals or position sizing, and it is not investment advice.
+Research context: how much a stock or a portfolio might move, and whether a predicted move is larger than the model's own error. Not trading signals, not position sizing, not investment advice.
 
-## Evaluation
+## How well they work
 
-The rolling-origin study in `docs/forecast_study.md` used 24 stocks, 24 monthly origins, identical 750-session training windows and horizons of 1 to 20 sessions, on snapshot 2026-12-04, run on 6 Dec 2026.
+Measured on a locked test period, November 2023 to November 2026. Details: [forecast_study.md](forecast_study.md), [var_study.md](var_study.md).
 
-| Horizon | Naive MASE | Best other model | NHITS MASE |
-|---|---|---|---|
-| 1 | 1.253 | drift 1.251 | 1.379 |
-| 10 | 4.448 | arima 4.451 | 5.951 |
-| 20 | 6.364 | theta 6.327 | 8.223 |
+| Question | Answer |
+|---|---|
+| Do return models beat "no change"? | No, none of them, at any horizon |
+| Do volatility models beat simple averages? | Lower error everywhere, but not significantly |
+| Is the 99% portfolio VaR reliable? | Filtered historical (with or without EVT) and GARCH + EVT: yes. EWMA with a normal tail: no, breached twice as often as it should be |
+| Does the breach model beat volatility alone? | Not on the accuracy of its probabilities. It ranked days better in one of five comparisons, on nine events |
 
-No model beats naive with statistical significance (panel Diebold-Mariano, Holm over 24 tests). NHITS is significantly worse at every horizon (Holm p < 0.01). MAPE for naive is 3.98% at 10 sessions and 5.75% at 20.
+## The neural networks
 
-## NHITS details
-
-- **Configuration:** a global model per market per origin, on log prices, input 120, at most 300 steps with early stopping, robust scaling, seed 7, CPU. Library versions: neuralforecast 3.2.0, torch 2.13.0.
-- **Training cost on 2 vCPU:** 24.6 s per global fit on average (48 fits). The per-stock wrapper in `forecasting/models/neural_model.py` fits a 750-session series in 7.6 to 9.0 s at 100 steps.
-- **Known failure:** an upward bias. Over 20 sessions it forecasts +1.78% on average against +0.93% realised. It degrades most after volatile periods (MASE 7.01 against naive's 4.89).
-- **Artifacts:** each study run saves the trained models to `artifacts/models/nhits-global-<snapshot>-<market>/` (not committed). The run is logged in MLflow (`mlruns.db`, experiment `rolling-origin-forecast-study`) with its config and per-horizon metrics, so an artifact traces to the snapshot and settings that produced it.
-
-## Serving
-
-The chat and API `forecast` tool fits naive, drift and Theta with a held-out check on request. Over 20 calls on MSFT (real prices), latency was p50 539 ms and p95 728 ms on 2 vCPU. A saved per-stock NHITS predicts in 8 ms p50 and 11 ms p95, but I don't serve it, because it loses to naive.
+- **Size:** about 7,800 weights (CNN-LSTM) and 7,300 (GNN-LSTM). One network per market, trained on 12 stocks.
+- **Inputs:** 40 days of returns, volatility, volume and RSI, all scaled by each stock's own recent volatility.
+- **Training:** AdamW with weight decay, 20% dropout, at most 25 epochs, early stopping on the latest 15% of dates. Training labels end 5 sessions before that block. Seed 7.
+- **Intervals:** from the network's own errors on the validation block.
+- **Cost:** 1 to 10 seconds a fit for 12 stocks on 2 CPUs.
+- **Known failure:** they learned the market's upward drift and each stock's volatility, and nothing else.
 
 ## Limits
 
-- Large caps that still trade today: survivorship bias.
-- One period of origins (2024–2026).
-- NHITS untuned.
-- Bands are empirical held-out ranges, not calibrated probabilities.
-- Indian forecast dates after 2026 are plain weekdays until the NSE holiday list is published (the app shows a warning).
+- Large caps that still trade today (survivorship bias).
+- One test period, in which prices mostly rose.
+- Networks and RL agents use fixed settings, untuned.
+- The breach model has few large losses to learn from, and ran without VIX, India VIX or crude oil, which the snapshot lacks.
+- Indian forecast dates after 2026 are plain weekdays until NSE publishes its holidays (the app warns you).

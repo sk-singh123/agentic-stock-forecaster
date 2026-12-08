@@ -25,6 +25,7 @@ from portfolio.optimizer import ledoit_wolf_covariance, max_sharpe, min_cvar, mi
 from research.data import BENCHMARK, adjusted_closes
 from research.forecast_study import DEV_ORIGINS, RESULTS, TEST_ORIGINS, market_frames, origin_positions
 from research.portfolio_backtest import RISK_FREE, month_starts, simulate
+from research.stats import holm
 from risk.breach_model import (
     VOLATILITY_ONLY, BreachConfig, BreachModel, TooFewBreaches, backend, cross_validate, quantile_var, threshold_var, walk_forward,
 )
@@ -232,6 +233,10 @@ def write_docs(study: dict, curves: dict, shap_model) -> None:
             lines.append(f"| {m} | {e['skipped']} | – | – | – | – | – | {e['days_without_an_answer']} |" if "skipped" in e else
                          f"| {m} | {e['observations']} | {e['breaches']} | {fmt(e['breach_rate'], 'pct')} | {fmt(e['kupiec_p'])} | {e['tick_loss_bp']:.2f} | {fmt(e['mean_var'], 'pct')} | {e['days_without_an_answer']} |")
         lines.append("")
+    lines += ["## Does the breach model beat volatility alone?", "", "Test period, Holm-adjusted over every row. For AUC higher is better; for Brier lower is.", "",
+              "| Market | Loss over | Measure | Difference | 95% interval | Holm p |", "|---|---|---|---|---|---|"]
+    lines += [f"| {t['country']} | {float(t['loss']):.1%} | {t['metric']} | {t['difference']:+.4f} | [{t['ci95'][0]:+.4f}, {t['ci95'][1]:+.4f}] | {t['p_holm']:.3f} |"
+              for t in study["full_vs_volatility_only"]] + [""]
     lines += [f"![{c} VaR](var_{c.lower()}.png)\n" for c in ("US", "India")] + ["![Breach rates](var_rates.png)", ""]
     if shap_model is not None:
         lines += ["![What drives the US breach model](var_drivers.png)", ""]
@@ -302,6 +307,12 @@ def main() -> int:
                 drivers = BreachModel().fit(x, features.next_return).drivers(x.tail(1), top=12)
             except TooFewBreaches:
                 drivers = None
+    # Is the full model better than volatility alone? One test per market, threshold and metric, Holm-corrected.
+    tests = {(c, loss, name): e["test"]["comparisons"][name] for c, b in study["breach"].items() for loss, e in b["by_loss"].items()
+             for name in ("roc_auc vs volatility_only", "brier vs volatility_only") if "comparisons" in e["test"]}
+    adjusted = holm({k: t["p_value"] for k, t in tests.items()})
+    study["full_vs_volatility_only"] = [{"country": c, "loss": loss, "comparison": name, **t, "p_holm": adjusted[c, loss, name]}
+                                        for (c, loss, name), t in tests.items()]
     study["drivers_us"] = drivers
     study["seconds"]["total"] = round(time.perf_counter() - started, 1)
     (RESULTS / "var_study.json").write_text(json.dumps(study, indent=1, default=float), encoding="utf-8")

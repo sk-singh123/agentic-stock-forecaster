@@ -114,7 +114,7 @@ def _fake_errors(edge, seed=0):
                 actual = rng.normal(0, 0.05)
                 for model, forecast in (("naive", 0.0), ("arima", edge * actual)):
                     rows.append({"group": "return", "model": model, "h": 10, "origin_id": k, "country": country,
-                                 "symbol": f"{country}{symbol}", "forecast": forecast, "actual": actual, "scale": 0.01, "crps": abs(forecast - actual),
+                                 "symbol": f"{country}{symbol}", "forecast": forecast, "actual": actual, "scale": 0.01, "vol60": rng.random(), "crps": abs(forecast - actual),
                                  "loss": abs(forecast - actual) / 0.01, **{f"{s}_{q}": v for s, v in (("lower", -0.1), ("upper", 0.1)) for q in (80, 95)}})
     return pd.DataFrame(rows)
 

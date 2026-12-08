@@ -67,9 +67,14 @@ def return_scores(frame: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (model, h), g in f.groupby(["model", "h"]):
         low, high = cluster_bootstrap(g, "scaled_abs_error")
-        ic = [c.forecast.corr(c.actual, method="spearman") for _, c in g.groupby(["country", "origin_id"]) if c.forecast.nunique() > 1]
+        called = g[g.forecast != 0]
+        dates = [c for _, c in g.groupby(["country", "origin_id"]) if c.forecast.nunique() > 1]
+        like_vol = [c.forecast.corr(c.vol60, method="spearman") for c in dates]
+        ic = [c.forecast.corr(c.actual, method="spearman") for c in dates]
         rows.append({"model": model, "h": h, "n": len(g), "MASE": g.scaled_abs_error.mean(), "MASE_lo": low, "MASE_hi": high,
                      "RMSE_pct": np.sqrt(g.sq.mean()), "direction": g.right_way.mean(), "share_up": g.up.mean(),
+                     "share_called": len(called) / len(g), "up_when_called": called.up.mean() if len(called) else np.nan,
+                     "share_called_down": (g.forecast < 0).mean(), "rank_like_volatility": np.mean(like_vol) if like_vol else np.nan,
                      "coverage_80": g.in_80.mean(), "coverage_95": g.in_95.mean(), "CRPS_pct": 100 * g.crps.mean(),
                      "mean_forecast_pct": 100 * g.forecast.mean(), "mean_actual_pct": 100 * g.actual.mean(),
                      "rank_ic": np.mean(ic) if ic else np.nan,
@@ -226,6 +231,7 @@ def main() -> int:
 
     DOCS.mkdir(parents=True, exist_ok=True)
     dates = run["markets"]
+    calls = returns[returns.model != "naive"]
     n = returns.n.max()
     text = f"""# Forecast study tables
 
@@ -247,9 +253,17 @@ RMSE, in percent:
 
 {markdown(returns, 'RMSE_pct')}
 
-Directional accuracy (naive makes no directional call). Prices actually rose {', '.join(f"{returns[(returns.model == 'naive') & (returns.h == h)].share_up.iloc[0]:.1%}" for h in horizons)} of the time, so "always up" scores that:
+Directional accuracy, where the model forecast a move at all (naive never does, and a network that early stopping left at its starting point doesn't either):
 
-{markdown(returns, 'direction', percent=True)}
+{markdown(calls, 'direction', percent=True)}
+
+What "always up" scores on the same rows. A model with the same number as here has learned nothing about direction:
+
+{markdown(calls, 'up_when_called', percent=True)}
+
+How often it forecast a fall:
+
+{markdown(calls, 'share_called_down', percent=True)}
 
 CRPS, in percent (lower is better), and its difference from naive:
 
@@ -265,9 +279,13 @@ Coverage of the 80% and 95% intervals:
 
 Rank correlation between forecast and outcome across stocks on the same date, averaged over dates (t-statistic below). Zero means the model can't tell which stocks will do better:
 
-{markdown(returns[returns.model != 'naive'], 'rank_ic')}
+{markdown(calls, 'rank_ic')}
 
-{markdown(returns[returns.model != 'naive'], 'rank_ic_t', 2)}
+{markdown(calls, 'rank_ic_t', 2)}
+
+Rank correlation between the forecast and the stock's own recent volatility. Near 1 means the model ranks stocks simply by how volatile they are:
+
+{markdown(calls, 'rank_like_volatility', 2)}
 
 Average forecast, in percent:
 

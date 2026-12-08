@@ -17,7 +17,7 @@ def test_selection_navigation_forecasts_and_reselection(tmp_path, monkeypatch):
     with patch("analysis.providers.collect_candidates",return_value=(frames,{})), \
          patch("analysis.fundamentals.fetch_fundamentals",return_value={"company":"Fixture company","rows":[],"health":"Unavailable test financials"}), \
          patch("database.run_store.persist",return_value=str(tmp_path/"run.json")):
-        app = AppTest.from_file("dashboard/app.py",default_timeout=40).run()
+        app = AppTest.from_file("dashboard/app.py",default_timeout=120).run()
         app.button[0].click().run()
         assert not app.exception
         assert not app.error

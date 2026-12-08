@@ -113,5 +113,7 @@ def bootstrap_difference(y, p_a, p_b, metric: str, n_boot: int = 2000, block: in
         i = _block_bootstrap_indices(len(y), block, rng)
         if 0 < y[i].sum() < len(i):
             draws.append(fn(y[i], p_a[i]) - fn(y[i], p_b[i]))
+    draws = np.asarray(draws)
     low, high = np.quantile(draws, [0.025, 0.975])
-    return {"metric": metric, "difference": float(fn(y, p_a) - fn(y, p_b)), "ci95": [float(low), float(high)]}
+    p_value = min(1.0, 2 * max(1 / len(draws), min(np.mean(draws <= 0), np.mean(draws >= 0))))
+    return {"metric": metric, "difference": float(fn(y, p_a) - fn(y, p_b)), "ci95": [float(low), float(high)], "p_value": float(p_value)}

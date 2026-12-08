@@ -37,6 +37,9 @@ def _breach_report(features: FeatureSet, config: BreachConfig) -> dict:
     complete = x.dropna()
     if len(complete) < 400:
         raise ModelUnavailable(f"only {len(complete)} days with every feature; the breach model needs 400")
+    if complete.index[-1] != x.index[-1]:
+        gaps = list(x.columns[x.iloc[-1].isna()])
+        raise ModelUnavailable(f"the latest day is missing {', '.join(gaps)}, so there is no current breach probability")
     model = BreachModel(config).fit(complete, features.next_return)
     # Out-of-sample record: the last quarter of the history, refitting as it goes.
     test_start = complete.index[int(len(complete) * 0.75)]

@@ -74,6 +74,14 @@ def test_missing_series_are_listed_not_invented():
     assert not any("vix" in c or "oil" in c for c in out.x)
 
 
+def test_one_day_without_volume_does_not_blank_the_following_months():
+    prices, volumes, *_ = market()
+    volumes = volumes.astype(float)
+    volumes.iloc[900] = 0
+    x = build_features(prices, WEIGHTS, volumes).x
+    assert x[["volume_vs_20d", "volume_20d_vs_60d"]].iloc[880:].notna().all().all()
+
+
 def test_label_is_the_next_days_return(data):
     assert data.next_return.iloc[10] == data.returns.iloc[11] and np.isnan(data.next_return.iloc[-1])
 

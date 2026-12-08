@@ -89,7 +89,12 @@ def max_sharpe(
     This is the strategy most directly dependent on the QUALITY of
     expected_returns — feed it noisy or wrong forecasts and it will
     confidently produce a bad portfolio. Unlike min_variance, this
-    strategy's output is only as trustworthy as its return inputs."""
+    strategy's output is only as trustworthy as its return inputs.
+
+    If no allowed portfolio is expected to beat the risk-free rate, every Sharpe
+    ratio is negative and "maximizing" it would pick the MOST volatile portfolio,
+    because dividing a loss by more risk makes it look smaller. In that case this
+    returns the minimum-variance portfolio instead."""
     symbols = list(expected_returns.index)
     if list(cov_matrix.columns) != symbols or list(cov_matrix.index) != symbols:
         raise ValueError("expected_returns and cov_matrix must share the same symbol order")
@@ -100,6 +105,8 @@ def max_sharpe(
 
     mu = expected_returns.to_numpy()
     cov = cov_matrix.to_numpy()
+    if _highest_return_weights(mu, max_weight, min_weight) @ mu <= risk_free_rate:
+        return min_variance(cov_matrix, max_weight, min_weight)
 
     def neg_sharpe(w):
         port_return = w @ mu
@@ -229,12 +236,7 @@ def efficient_frontier(
     mu, cov = expected_returns.to_numpy(dtype=float), cov_matrix.to_numpy(dtype=float)
 
     start = min_variance(cov_matrix, max_weight, min_weight).to_numpy()
-    # Highest reachable return: fill the best stocks to their cap, the rest at the floor.
-    top, spare = np.full(n, min_weight), 1.0 - n * min_weight
-    for i in np.argsort(-mu):
-        add = min(max_weight - min_weight, spare)
-        top[i] += add
-        spare -= add
+    top = _highest_return_weights(mu, max_weight, min_weight)
 
     rows, guess = [], start
     for target in np.linspace(start @ mu, top @ mu, n_points):
@@ -249,6 +251,16 @@ def efficient_frontier(
         vol = float(np.sqrt(w @ cov @ w))
         rows.append([w @ mu, vol, (w @ mu - risk_free_rate) / vol if vol > 1e-12 else np.nan, *w])
     return pd.DataFrame(rows, columns=["expected_return", "volatility", "sharpe", *symbols])
+
+
+def _highest_return_weights(mu: np.ndarray, max_weight: float, min_weight: float) -> np.ndarray:
+    """The allowed portfolio with the highest expected return: best stocks at their cap, the rest at the floor."""
+    weights, spare = np.full(len(mu), min_weight, dtype=float), 1.0 - len(mu) * min_weight
+    for i in np.argsort(-mu):
+        add = min(max_weight - min_weight, spare)
+        weights[i] += add
+        spare -= add
+    return weights
 
 
 def _solve(objective, n: int, max_weight: float, min_weight: float, x0: np.ndarray | None = None,

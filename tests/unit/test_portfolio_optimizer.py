@@ -195,3 +195,12 @@ def test_frontier_with_equal_expected_returns_collapses_to_min_variance():
     cov = ledoit_wolf_covariance(_returns())
     frontier = efficient_frontier(pd.Series(0.1, index=cov.columns), cov, 5)
     assert np.allclose(frontier["volatility"], frontier["volatility"].iloc[0])
+
+
+def test_max_sharpe_never_chases_volatility_when_nothing_beats_cash():
+    """With every expected return below the risk-free rate, the naive formula would pick the riskiest stocks."""
+    cov = pd.DataFrame(np.diag([0.01, 0.04, 0.25]), index=list("ABC"), columns=list("ABC"))
+    for mu in (pd.Series(0.0, index=list("ABC")), pd.Series([-0.05, 0.01, 0.02], index=list("ABC"))):
+        w = max_sharpe(mu, cov, risk_free_rate=0.04, max_weight=0.6)
+        pd.testing.assert_series_equal(w, min_variance(cov, max_weight=0.6))
+        assert w["A"] > w["B"] > w["C"]
