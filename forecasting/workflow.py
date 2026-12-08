@@ -104,7 +104,9 @@ def _return_entry(fold_results, hold, future, truth, hold_actual, origin_price, 
         "selection_mae": float(np.abs(np.array([r.prices() for r in fold_results]) - truth).mean()),
         "mae": float(np.abs(error).mean()), "rmse": float(np.sqrt(np.mean(error ** 2))),
         "mase": float(np.abs(error).mean() / scale) if scale > 0 else None,
-        "directional_accuracy": float(np.mean(np.sign(predicted - origin_price) == np.sign(hold_actual - origin_price))),
+        # A model that forecasts no change makes no directional call, right or wrong.
+        "directional_accuracy": None if np.allclose(hold.point, 0) else
+            float(np.mean(np.sign(predicted - origin_price) == np.sign(hold_actual - origin_price))),
         "coverage": float(np.mean((hold_actual >= low) & (hold_actual <= high))),
         "actual": hold_actual.tolist(), "predicted": predicted.tolist(), "errors": error.tolist(),
         "hold_lower": low.tolist(), "hold_upper": high.tolist(), "params": future.params}

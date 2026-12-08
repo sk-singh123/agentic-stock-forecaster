@@ -123,14 +123,17 @@ def forecast_result(ctx, symbol, frame):
     with returns:
         st.write(f"Picked on earlier data: {result['selected_model']}")
         keys = ["selection_mae", "mae", "rmse", "mase", "directional_accuracy", "coverage"]
-        st.dataframe(pd.DataFrame({m: {k: r[k] for k in keys} for m, r in result["models"].items()}).T)
-        st.caption("MAE/RMSE in price currency, on a final block no model was picked on; selection_mae is what they were picked on. MASE is relative to the in-training one-day naive error. Directional accuracy compares each day's change from the cutoff. Coverage is the share of held-out days inside the 95% interval. One block is thin evidence: in this project's full study no return model reliably beat naive.")
+        st.dataframe(pd.DataFrame({m: {k: r[k] for k in keys} for m, r in result["models"].items()}).T.astype(float))
+        st.caption("MAE/RMSE in price currency, on a final block no model was picked on; selection_mae is what they were picked on. MASE is relative to the in-training one-day naive error. Directional accuracy compares each day's change from the cutoff. It is empty for naive, which predicts no change. Coverage is the share of held-out days inside the 95% interval. One block is thin evidence: in this project's full study no return model reliably beat naive.")
         names = list(result["models"])
         name = st.selectbox("Model", names, index=names.index(result["selected_model"]), key=f"model_{ctx.run_id}_{symbol}")
         model = result["models"][name]
         _band_chart(frame, result["dates"], model["future"], model, name)
         st.caption(model["interval_method"])
-        st.line_chart(pd.DataFrame({"Actual": model["actual"], "Predicted": model["predicted"]}, index=pd.to_datetime(result["holdout_dates"])))
+        days = pd.to_datetime(result["holdout_dates"])
+        fig = go.Figure([go.Scatter(x=days, y=model["actual"], name="Actual"), go.Scatter(x=days, y=model["predicted"], name="Predicted")])
+        fig.update_layout(title="Held-out block: predicted and actual price", height=320)
+        st.plotly_chart(fig)
 
     with volatility:
         group = result["volatility"]
@@ -200,7 +203,8 @@ def portfolio_risk(report, error=None):
     cols[3].metric("Volatility, annualized", f"{report['sigma_annual']:.1%}")
     st.caption(f"As of {report['as_of']}, for the allocation in this run. On about 1 day in 100 the loss should be larger than the VaR; expected shortfall is the average loss on those days. {light['exceptions']} such days in the last {light['days']} (about {light['expected_exceptions']:.1f} expected). Today's VaR is higher than on {light['var_percentile']:.0%} of past days.")
     for note in portfolio_objections(report):
-        st.warning(f"{note['evidence']}. {note['explanation']}")
+        if note["criterion"] != "too_few_breaches":  # the breach model section below already says so
+            st.warning(f"{note['evidence'][0].upper()}{note['evidence'][1:]}. {note['explanation']}")
 
     chart, dates = report["chart"], pd.to_datetime(report["chart"]["dates"])
     fig = go.Figure(go.Bar(x=dates, y=chart["return"], name="Daily return", marker_color="lightgray"))
