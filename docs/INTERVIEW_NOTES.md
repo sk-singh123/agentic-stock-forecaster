@@ -1,6 +1,6 @@
 # Interview notes
 
-Short answers in my own words, three per role. Numbers come from [RESULTS.md](../RESULTS.md). If someone asks whether I used AI tools on this project: yes, I did, and I can walk through every design decision and number.
+Short answers in my own words. Numbers come from [RESULTS.md](../RESULTS.md). If someone asks whether I used AI tools on this project: yes, I did, and I can walk through every design decision and number.
 
 **One trade-off I'd bring up anywhere:** the human approval step lives in the API and the database, not inside LangGraph as an interrupt. A LangGraph interrupt needs a durable checkpointer to survive a restart, and the free Hugging Face Space wipes its disk when it sleeps. I gave up the more "native" pattern in exchange for something that survives restarts as long as the database does, and is just one HTTP call.
 
@@ -19,14 +19,14 @@ Concurrent agent runs. Each one writes thousands of price rows, and SQLite seria
 
 ## AI/ML
 
-**Did NHITS beat the statistical models?**
-No. Under the same rolling-origin protocol (24 stocks, 24 monthly origins, the same 750-day window) it was worse at every horizon: MASE 5.95 against 4.45 for naive at 10 days, significant after Holm. I checked for a bug first. A one-day misalignment would put the one-day error near 1.77, and it was 1.38. The actual issue is bias: it forecast a 1.78% rise over 20 days, and prices rose 0.93%. I didn't tune it, so my claim is "this configuration loses", not "NHITS can't work".
+**Did the neural networks beat the simple models?**
+No. Over 36 locked test months, CNN-LSTM and GNN-LSTM were 0.2% to 1.8% better than naive, and nothing survived Holm. What I'd talk about is why they looked slightly better. They almost never forecast a fall, and they rank stocks by recent volatility (rank correlation 0.96 to 1.00). So they learned "prices drift up, volatile ones more", and prices happened to rise. The graph made no difference: the GNN matched the CNN almost exactly. I didn't tune them, so my claim is "these found nothing", not "deep learning can't work".
 
 **How do you know there's no leakage?**
-Every model gets the training window ending at the origin and nothing after it. The scored dates are the next 20 sessions, and origins are 21 sessions apart, so no two forecast windows of the same stock overlap. In the portfolio backtest the selector only sees prices strictly before the decision day. A test multiplies a stock's later prices by 3 and checks that earlier decisions don't change.
+Every model sees history up to the forecast date and nothing after it. The scored dates are the next 20 sessions, and forecast dates are 21 sessions apart, so no two windows of the same stock overlap. Inside the networks, the last training label ends at least 5 sessions before validation starts. Tests change future prices and check that earlier features, graphs, weights and VaR don't move. In the portfolio backtest the selector only sees prices strictly before the decision day. A test multiplies a stock's later prices by 3 and checks that earlier decisions don't change.
 
 **Why cluster the bootstrap by origin date?**
-On the same date, all stocks share that week's market move, so their errors aren't independent. Resampling 576 individual errors would give intervals that look much tighter than they are, so I resample whole dates.
+On the same date, all stocks share that week's market move, so their errors aren't independent. Resampling 864 individual errors would give intervals that look much tighter than they are, so I resample whole dates.
 
 ## GenAI
 
@@ -37,7 +37,7 @@ Headlines and summaries are wrapped in `<untrusted>` tags, and the system prompt
 Every call goes through one `chat()` function: a 30-second timeout, retry on 429 and 5xx, no retry on a bad key. It raises one error type with a reason a person can act on. The explainer, sentiment and Ask steps catch it, mark themselves skipped with that reason, and the run finishes. The agent eval covers server down, a rejected key, a missing key and a used-up budget.
 
 **How good are the RAG answers?**
-I don't have that number yet, and I won't guess. I built a 30-question gold set from stored facts, 8 of them deliberately unanswerable, and a scorer for groundedness, correct refusals and wrong numbers. Retrieval recall@8 is 90.9% with offline embeddings. The answer metrics need a live LLM run, which I haven't done.
+I don't have that number yet, and I won't guess. I built a 30-question gold set from stored facts, 8 of them deliberately unanswerable, and a scorer for groundedness, correct refusals and wrong numbers. Retrieval recall@8 is 81.8% with offline embeddings. The answer metrics need a live LLM run, which I haven't done.
 
 ## Agentic AI
 
@@ -63,15 +63,21 @@ Yahoo rate limits (the cache backs off and serves the last copy), expired keys (
 
 ## Quant
 
-**Does the selector have an edge?**
-Not one I can show. From 2019 to 2026, after costs, its Sharpe was 0.72 against 0.79 for SPY, and 0.78 against 0.69 for NIFTY. Equal weight beat it in both markets by about 0.3 of Sharpe, and every one of those differences sits inside its 95% bootstrap interval. What it does show is smaller drawdowns than the market. I'd present it as a risk-aware shortlist, not alpha.
+**Which VaR would you use, and why?**
+Filtered historical simulation: divide returns by EWMA volatility, take the empirical quantile, scale back up to today's volatility. Over seven years its 99% VaR was breached on 1.00% of days, or 0.98% with an EVT tail, and it passed Kupiec and Christoffersen on all ten portfolios. Normal EWMA was breached twice as often as it should be. Plain historical simulation gets the count right but its breaches cluster: in March 2020 it had 8 to 10 in the US where the filtered version had 2 or 3. EVT only matters at 99.9%, and there I have under two expected breaches, so I wouldn't claim much.
+
+**Does anything here have an edge?**
+Not one I can show. No return model beats naive. Eleven strategies, including PPO and DQN, and none beats equal weight after costs. The deflated Sharpe ratio never reaches 0.95. I'd present the risk work as the useful part.
+
+**Tell me about a result that fooled you.**
+My first strategy run had max-Sharpe on neural forecasts as the best strategy in India. In half the months those networks forecast no move, so nothing was expected to beat cash, every Sharpe was negative, and maximizing a negative Sharpe picks the most volatile stocks, which happened to do well. Once fixed, the strategy went from 0.37 to -0.07. Also the breach model: AUC 0.78 against 0.35, significant after Holm, and I still don't believe it, because it's nine days and four of them are the same sell-off.
 
 **What biases are in your backtest?**
 - **Survivorship:** the universe is today's large caps applied back to 2019, which flatters equal weight most.
-- **Zero risk-free rate.**
+- **Flat risk-free rates:** 4% and 6.5%, not each year's.
 - **India's benchmark** is a price index without dividends.
 - **Flat costs:** 15 bps, ignoring Indian transaction taxes and market impact, which hurt a strategy turning over 29% to 39% a month.
-- **Multiple testing:** six variants here, plus earlier experiments I haven't counted. The Deflated Sharpe of 0.95 to 0.98 only says the best variant's Sharpe is probably above zero, not above the benchmark.
+- **Multiple testing:** six selector variants and nineteen strategy runs, plus earlier experiments I haven't counted.
 
 **Why Diebold-Mariano on averaged loss differences?**
-Testing each of the 24 stocks separately gives 24 low-power tests and a multiple-testing problem. Averaging the loss difference across stocks at each date gives one series per model and horizon that respects the cross-sectional correlation. Then Holm across the 24 model-horizon tests. The per-stock version found nothing significant in either direction, which is what low power looks like.
+Testing each of the 24 stocks separately gives 24 low-power tests and a multiple-testing problem. Averaging the loss difference across stocks at each date gives one series per model and horizon that respects the cross-sectional correlation. Then Holm across the 12 model-horizon tests. I treat the US and Indian dates of the same month as one observation, so it's 36 data points, not 864.

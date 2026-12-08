@@ -35,7 +35,7 @@ snapshot:
 snapshot-macro:
 	$(PY) scripts/snapshot_macro.py
 
-# Every forecasting and VaR result, from the bundled snapshot with fixed seeds. About 40 minutes on 2 CPUs.
+# Every forecasting and VaR result, from the bundled snapshot with fixed seeds. About 30 minutes on 2 CPUs.
 study: forecast-study var-study
 
 forecast-study:

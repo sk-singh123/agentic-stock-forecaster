@@ -8,22 +8,22 @@ Title: **Agentic Stock Forecaster: FastAPI service over a LangGraph analysis pip
 
 - Built a FastAPI service that queues LangGraph analysis runs in a bounded worker pool, stores them behind one repository layer with Alembic migrations, and enforces API keys and per-client rate limits; 12 contract tests cover the 401, 409, 422 and 429 paths.
 - Load-tested repeated runs with Locust at 50 concurrent users on one worker and 2 vCPU: 346.7 req/s, p95 38 ms, 0 failures across 20,804 requests.
-- Added a TTL cache that paces Yahoo, Finnhub and Alpha Vantage and falls back to the last good response on rate limits; the CI pipeline runs ruff and 550 tests at 90% library coverage.
+- Added a TTL cache that paces Yahoo, Finnhub and Alpha Vantage and falls back to the last good response on rate limits; the CI pipeline runs ruff and 700+ tests.
 
 ## AI/ML
 
-Title: **Agentic Stock Forecaster: rolling-origin evaluation of 7 forecasting models, including NHITS**
+Title: **Agentic Stock Forecaster: walk-forward evaluation of CNN-LSTM, GNN-LSTM and ARIMA against a naive baseline**
 
-- Compared ARIMA, ETS, Theta, lag-ridge, drift, naive and NHITS on 24 US and NSE stocks over 24 monthly origins and 4 horizons with identical training windows; none beat the naive baseline after Holm-corrected Diebold-Mariano tests.
-- Trained NHITS on CPU with NeuralForecast and tracked every run in MLflow; measured it 34% worse than naive at 10 days (MASE 5.95 vs 4.45) and traced the gap to an upward bias (+1.78% forecast vs +0.93% realised).
-- Broke errors down by sector and volatility regime with origin-clustered bootstrap CIs, wrote a model card, and served the chosen models through a forecast tool at p50 539 ms.
+- Built CNN-LSTM and graph (GNN-LSTM) forecasters in PyTorch, trained across 12-stock panels with purged, embargoed validation, and tested them with ARIMA on 24 US and NSE stocks over a locked 36-month period; none beat the naive baseline after Holm-corrected Diebold-Mariano tests.
+- Diagnosed the networks' apparent 1–2% edge as market drift: their forecasts ranked stocks by volatility (rank correlation 0.96–1.00) and their hit rate equalled "always up" on the same days.
+- Trained a LightGBM model of large-loss probability with isotonic calibration and SHAP, and showed with bootstrap intervals that its probabilities were no more accurate than volatility alone.
 
 ## GenAI
 
 Title: **Agentic Stock Forecaster: provider-agnostic LLM layer and grounded RAG explainer**
 
 - Built one LLM client for Ollama, Groq and Gemini over plain HTTP with JSON mode, retries, 30 s timeouts, prompt-injection fencing and PII masking; with the LLM off or failing, runs still finish and name the step they skipped.
-- Moved prompts into versioned files, logged tokens, latency and cost on every call, and cached identical answers; on a 30-question RAG gold set, retrieval recall@8 was 90.9% with offline embeddings.
+- Moved prompts into versioned files, logged tokens, latency and cost on every call, and cached identical answers; on a 30-question RAG gold set, retrieval recall@8 was 81.8% with offline embeddings.
 
 This role is weaker for now: the groundedness, refusal and wrong-number rates of the answers haven't been measured, because no live LLM was available. Run `evals/run_llm_evals.ps1` against Ollama and add a third bullet with those numbers.
 
@@ -47,11 +47,11 @@ This role is moderate: the customer is fictional, and the time saved rests on an
 
 ## Quant
 
-Title: **Agentic Stock Forecaster: walk-forward backtest and forecast significance study on US and NSE equities**
+Title: **Agentic Stock Forecaster: volatility, VaR and portfolio research on US and NSE equities**
 
-- Built a walk-forward backtest of the app's stock selector with monthly rebalancing, data cut before each decision, a 1-day execution lag, drifting weights and 15 bps costs, on 2019–2026 US and NSE data against SPY, NIFTY 50 and equal weight.
-- Reported CAGR, Sharpe, Sortino, Calmar, drawdown, VaR/CVaR and turnover with block-bootstrap 95% CIs and a Deflated Sharpe over 6 variants; Sharpe was 0.72 vs 0.79 for SPY and 0.78 vs 0.69 for NIFTY, with no difference outside its CI.
-- Tested 7 forecasting models with Diebold-Mariano and Holm over 576 forecasts per horizon and found none beat a random walk; froze a hashed data snapshot so every figure reproduces.
+- Built a portfolio VaR engine (EWMA-filtered historical simulation with an extreme-value tail) and backtested it daily over 2020–2026 with Kupiec and Christoffersen tests: the 99% VaR was breached on 0.98% of days and passed on all ten portfolios, against 2.08% for a normal-tail VaR.
+- Compared ARCH, GARCH, EGARCH and GJR-GARCH with rolling and EWMA volatility on QLIKE; they had lower error in all 32 comparisons, and I reported that none was significant after Holm.
+- Tested mean-variance with Ledoit-Wolf shrinkage, minimum CVaR, PPO and DQN on a locked three-year period after costs, with deflated Sharpe ratios over 19 trials; none beat equal weight.
 
 ## Strongest and weakest fit
 
