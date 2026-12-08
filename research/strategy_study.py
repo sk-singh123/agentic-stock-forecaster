@@ -33,6 +33,7 @@ COST = COMMISSION_BPS + SLIPPAGE_BPS
 CAP = 0.30
 SEEDS = (7, 17, 27, 37, 47)
 RL_TRAIN_END, RL_VAL_START = "2021-12-31", "2022-01-01"
+EARLIER_TRIALS = 12  # ten RL runs and two neural strategies, scored on this test period before tuning
 FORECASTERS = ("arima", "cnn_lstm", "gnn_lstm")
 
 
@@ -87,14 +88,15 @@ def run_market(country: str, errors: pd.DataFrame, skip_rl: bool) -> tuple[dict,
     seeds: dict[str, dict[int, dict]] = {}
     timings = {}
     if not skip_rl:
-        from rl.agents import ALGORITHMS, run_policy, train
+        from forecasting import registry
+        from rl.agents import ALGORITHMS, RLConfig, run_policy, train
         test = (origins[0], dates[-1])
         val = (RL_VAL_START, dates[positions[0] - 1])
         args = {"risk_free": risk_free, "cost_bps": COST, "max_weight": CAP}
         for algorithm in ALGORITHMS:
             started = time.perf_counter()
             for seed in SEEDS:
-                model = train(algorithm, prices, (dates[0], RL_TRAIN_END), val, seed=seed, **args)
+                model = train(algorithm, prices, (dates[0], RL_TRAIN_END), val, seed=seed, config=RLConfig(**registry.tuned(algorithm)), **args)
                 picks = run_policy(model, prices, test, discrete=algorithm == "dqn", **args)
                 plan = {dates[dates.get_loc(d) + 1]: w for d, w in picks.items()}
                 seeds.setdefault(algorithm, {})[seed] = simulate(with_cash, plan, list(plan), COST)
@@ -112,9 +114,10 @@ def run_market(country: str, errors: pd.DataFrame, skip_rl: bool) -> tuple[dict,
     # Every strategy here was a chance to get lucky, and so was every RL seed.
     sharpes = [t["sharpe"] for n, t in table.items() if n not in ("market_index", *seeds)]
     sharpes += [sharpe(excess(s["returns"].loc[start:].to_numpy(), risk_free)) for a in seeds.values() for s in a.values()]
+    trials = len(sharpes) + EARLIER_TRIALS
     spread = float(np.std(sharpes, ddof=1) / np.sqrt(252))
     for name in curves:
-        table[name]["deflated_sharpe"] = deflated_sharpe_ratio(curves[name], len(sharpes), risk_free,
+        table[name]["deflated_sharpe"] = deflated_sharpe_ratio(curves[name], trials, risk_free,
                                                                sharpe_std_across_trials=spread)["deflated_sharpe_ratio"]
         if name != "equal_weight":
             c = paired_bootstrap_comparison(curves[name], curves["equal_weight"], metric="sharpe",
@@ -125,7 +128,7 @@ def run_market(country: str, errors: pd.DataFrame, skip_rl: bool) -> tuple[dict,
         values = [sharpe(excess(s["returns"].loc[start:].to_numpy(), risk_free)) for s in runs.values()]
         table[algorithm]["sharpe_across_seeds"] = [min(values), max(values)]
     return {"period": [str(curves.index[0].date()), str(curves.index[-1].date())], "stocks": list(prices.columns),
-            "risk_free": risk_free, "trials": len(sharpes), "rl_seconds_per_seed": timings,
+            "risk_free": risk_free, "trials": trials, "rl_seconds_per_seed": timings,
             "strategies": dict(sorted(table.items(), key=lambda kv: -kv[1]["sharpe"]))}, curves.assign(market_index=market)
 
 

@@ -13,3 +13,38 @@ enabled = ["mc_gbm", "mc_gbm_garch", "mc_bootstrap"]
 [heavy]
 # Need PyTorch and take seconds to minutes per fit. Skipped, with a message, in light mode.
 models = ["cnn_lstm", "gnn_lstm"]
+
+# Settings chosen by research/tune.py on data before the locked test period (research/results/tuning.json).
+# Anything not listed keeps the default in forecasting/models/neural_common.py or rl/agents.py.
+
+[tuned.cnn_lstm]
+window = 40
+hidden = 12
+dropout = 0.2
+lr = 0.001
+weight_decay = 0.01
+val_fraction = 0.25
+patience = 4
+
+[tuned.gnn_lstm]
+window = 40
+hidden = 12
+dropout = 0.2
+lr = 0.001
+weight_decay = 0.01
+val_fraction = 0.25
+patience = 4
+
+[tuned.ppo]
+lr = 0.0001
+gamma = 0.99
+hidden = 64
+ent_coef = 0.02
+episode_steps = 52
+
+[tuned.dqn]
+lr = 0.0003
+gamma = 0.99
+hidden = 32
+exploration_fraction = 0.2
+episode_steps = 52

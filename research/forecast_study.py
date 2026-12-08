@@ -2,7 +2,8 @@
 Walk-forward study of every forecasting model on the frozen snapshot.
 
 24 stocks (12 US, 12 NSE) and 48 monthly forecast dates per market. The first 12 are for development;
-the last 36 are the locked test period, and nothing was chosen by looking at them.
+the last 36 are the locked test period, and nothing was chosen by looking at them. research/tune.py picked the
+networks' settings on the first 12.
 
 At each date every model sees all of a stock's history up to that close (an expanding window) and
 nothing after it. Forecasts run 20 sessions and are scored at 1, 5, 10 and 20. Dates are 21 sessions
@@ -107,7 +108,7 @@ def _neural_rows(frames, positions, name):
     rows = []
     logp = {s: np.log(f["adj_close"].to_numpy()) for s, f in frames.items()}
     for k, t in enumerate(positions):
-        model = registry.model_class(name)()
+        model = registry.model_class(name)(**registry.tuned(name))
         started = time.perf_counter()
         results = model.fit_panel({s: f.iloc[:t + 1] for s, f in frames.items()}).predict_all(MAX_H)
         seconds = (time.perf_counter() - started) / len(frames)

@@ -166,12 +166,12 @@
   "rolling_std"
  ],
  "wall_seconds": {
-  "US statistical": 308.7,
-  "US cnn_lstm": 163.4,
-  "US gnn_lstm": 147.0,
-  "India statistical": 420.9,
-  "India cnn_lstm": 136.1,
-  "India gnn_lstm": 107.5
+  "US statistical": 218.8,
+  "US cnn_lstm": 202.4,
+  "US gnn_lstm": 142.6,
+  "India statistical": 214.1,
+  "India cnn_lstm": 141.7,
+  "India gnn_lstm": 105.8
  },
  "failed_fits": {},
  "environment": {

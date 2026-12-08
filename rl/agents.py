@@ -20,6 +20,10 @@ class RLConfig:
     episode_steps: int = 52      # a year of weekly decisions
     eval_every: int = 5_000
     hidden: int = 32
+    lr: float = 3e-4
+    gamma: float = 0.97
+    ent_coef: float = 0.005              # PPO only
+    exploration_fraction: float = 0.4    # DQN only
 
 
 def _require():
@@ -48,11 +52,11 @@ def train(algorithm: str, prices: pd.DataFrame, train_period, val_period, seed: 
     val_env = Monitor(PortfolioEnv(visible, *val_period, discrete=discrete, **env_args))
     policy = {"net_arch": [config.hidden, config.hidden]}
     if algorithm == "ppo":
-        model = sb3.PPO("MlpPolicy", fit_env, n_steps=520, batch_size=130, n_epochs=5, gamma=0.97, ent_coef=0.005,
-                        learning_rate=3e-4, policy_kwargs=policy, seed=seed, device="cpu")
+        model = sb3.PPO("MlpPolicy", fit_env, n_steps=520, batch_size=130, n_epochs=5, gamma=config.gamma,
+                        ent_coef=config.ent_coef, learning_rate=config.lr, policy_kwargs=policy, seed=seed, device="cpu")
     else:
-        model = sb3.DQN("MlpPolicy", fit_env, buffer_size=20_000, learning_starts=1_000, batch_size=64, gamma=0.97,
-                        learning_rate=3e-4, exploration_fraction=0.4, target_update_interval=1_000,
+        model = sb3.DQN("MlpPolicy", fit_env, buffer_size=20_000, learning_starts=1_000, batch_size=64,
+                        gamma=config.gamma, learning_rate=config.lr, exploration_fraction=config.exploration_fraction, target_update_interval=1_000,
                         policy_kwargs=policy, seed=seed, device="cpu")
     with tempfile.TemporaryDirectory() as folder:
         callback = EvalCallback(val_env, best_model_save_path=folder, eval_freq=config.eval_every, n_eval_episodes=1,

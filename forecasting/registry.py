@@ -82,8 +82,13 @@ def unavailable_reason(name: str) -> str | None:
     return None
 
 
+def tuned(name: str) -> dict:
+    """Settings research/tune.py chose for a network or RL agent; {} for everything else."""
+    return config().get("tuned", {}).get(name, {})
+
+
 def create(name: str, **params) -> BaseForecaster:
     reason = unavailable_reason(name)
     if reason:
         raise ModelUnavailable(reason)
-    return model_class(name)(**params)
+    return model_class(name)(**{**tuned(name), **params})

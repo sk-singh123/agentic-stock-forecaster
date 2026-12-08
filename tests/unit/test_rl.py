@@ -134,3 +134,10 @@ def test_unknown_algorithm():
     from rl.agents import train
     with pytest.raises(ValueError, match="algorithm"):
         train("a2c", PRICES, PERIOD, PERIOD)
+
+
+def test_tuned_settings_are_valid_for_the_agents():
+    from forecasting import registry
+    from rl.agents import RLConfig
+    for name in ("ppo", "dqn"):
+        assert registry.tuned(name) and RLConfig(**registry.tuned(name))

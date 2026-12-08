@@ -274,3 +274,24 @@ def test_kupiec_accepts_the_right_rate_and_rejects_the_wrong_one():
     assert kupiec_test(0, 250, 0.01)["lr"] == pytest.approx(-2 * 250 * np.log(0.99))
     with pytest.raises(ValueError):
         kupiec_test(5, 0, 0.05)
+
+
+def test_tuned_settings_are_valid_for_the_networks():
+    from dataclasses import fields
+
+    from forecasting import registry
+    from forecasting.models.neural_common import NetConfig
+    for name in ("cnn_lstm", "gnn_lstm"):
+        assert registry.tuned(name) and set(registry.tuned(name)) <= {f.name for f in fields(NetConfig)}
+    assert registry.tuned("naive") == {}
+
+
+def test_tuning_never_sees_the_locked_test_period():
+    from research.forecast_study import DEV_ORIGINS, MAX_H, TEST_ORIGINS, market_frames, origin_positions
+    from research.tune import before_test
+    frames = market_frames("US", 3)
+    dates = next(iter(frames.values())).index
+    first_test = dates[origin_positions(len(dates), DEV_ORIGINS + TEST_ORIGINS)[DEV_ORIGINS]]
+    cut, positions = before_test(frames)
+    assert all(f.index[-1] < first_test for f in cut.values())
+    assert max(positions) + MAX_H < len(next(iter(cut.values())))
