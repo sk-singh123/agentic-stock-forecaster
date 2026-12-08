@@ -1,4 +1,4 @@
-# Agent eval (2026-12-06, real prices)
+# Agent eval (2026-12-09, real prices)
 
 | Measure | Result |
 |---|---|
@@ -7,7 +7,7 @@
 | Took the right branch | 100% |
 | Clear user-facing message | 100% |
 | Nodes per run (mean) | 8.89 |
-| Seconds per run (median) | 21.73 |
+| Seconds per run (median) | 21.77 |
 | Chat tool selection (rules router) | 95% of 20 |
 
 | Scenario | Category | Status | Branch | Message |
