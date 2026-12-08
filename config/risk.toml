@@ -1,0 +1,23 @@
+# Portfolio risk module (risk/ewma_evt_var.py, breach_model.py, exposure.py).
+
+[var]
+decay = 0.94                  # EWMA decay for daily volatility (0.97 reacts more slowly)
+window = 1000                 # past sessions used for quantiles and the tail fit
+threshold_quantile = 0.95     # standardized losses beyond this quantile are "the tail" for the EVT fit
+min_exceedances = 30          # fewer tail points than this: use the empirical quantile and flag it
+alphas = [0.05, 0.01, 0.001]  # VaR levels
+
+[breach]
+loss = 0.02                   # a "breach" is a one-day portfolio loss larger than this
+min_positives = 30            # refuse to train on fewer breaches than this
+calibration = "isotonic"      # or "platt"
+gap = 5                       # sessions left out between every training block and the block after it
+max_calibration_error = 0.05  # the critic objects above this
+
+[exposure]
+probability_threshold = 0.10  # no reduction is suggested at or below this breach probability
+minimum = 0.5                 # lowest share of the portfolio kept invested
+maximum = 1.0
+
+[critic]
+var_percentile = 0.95         # object when today's VaR is above this share of its own history

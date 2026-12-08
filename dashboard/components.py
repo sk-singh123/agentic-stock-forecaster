@@ -177,6 +177,89 @@ def portfolio_study():
 
 
 def risk(ctx):
+    portfolio, stocks = st.tabs(["Portfolio", "Each stock"])
+    with portfolio:
+        portfolio_risk(ctx.get("portfolio_risk"), (ctx.get("errors") or {}).get("portfolio_risk"))
+    with stocks:
+        stock_risk(ctx)
+
+
+def portfolio_risk(report, error=None):
+    if not report:
+        st.info(f"Portfolio risk unavailable: {error or 'not computed in this run'}")
+        return
+    from risk.ewma_evt_var import METHOD_LABELS
+    from risk.portfolio_risk import portfolio_objections
+
+    light, headline = report["traffic_light"], report["headline"]
+    cols = st.columns(4)
+    cols[0].metric("Traffic light", f"{ {'green': '🟢', 'yellow': '🟡', 'red': '🔴'}[light['colour']]} {light['colour']}")
+    cols[1].metric("1-day 99% VaR", f"{headline['var']:.2%}")
+    cols[2].metric("Expected shortfall", f"{headline['es']:.2%}")
+    cols[3].metric("Volatility, annualized", f"{report['sigma_annual']:.1%}")
+    st.caption(f"As of {report['as_of']}, for the allocation in this run. On about 1 day in 100 the loss should be larger than the VaR; expected shortfall is the average loss on those days. {light['exceptions']} such days in the last {light['days']} (about {light['expected_exceptions']:.1f} expected). Today's VaR is higher than on {light['var_percentile']:.0%} of past days.")
+    for note in portfolio_objections(report):
+        st.warning(f"{note['evidence']}. {note['explanation']}")
+
+    chart, dates = report["chart"], pd.to_datetime(report["chart"]["dates"])
+    fig = go.Figure(go.Bar(x=dates, y=chart["return"], name="Daily return", marker_color="lightgray"))
+    for method, colour in (("historical", "#8c8c8c"), ("ewma_normal", "#ff7f0e"), ("fhs_evt", "#1f77b4")):
+        fig.add_trace(go.Scatter(x=dates, y=[-v for v in chart[method]], name=f"{METHOD_LABELS[method]} VaR", line={"color": colour}))
+    hits = [(d, r) for d, r, v in zip(dates, chart["return"], chart["fhs_evt"]) if r < -v]
+    fig.add_trace(go.Scatter(x=[d for d, _ in hits], y=[r for _, r in hits], mode="markers", name="Exception",
+                             marker={"color": "red", "size": 8, "symbol": "x"}))
+    fig.update_layout(title="Daily returns against 99% VaR", yaxis_tickformat=".1%")
+    st.plotly_chart(fig)
+    vol = go.Figure(go.Scatter(x=dates, y=[v * 252 ** 0.5 for v in chart["sigma"]], name="EWMA volatility"))
+    vol.update_layout(title="EWMA volatility, annualized", yaxis_tickformat=".0%", height=260)
+    st.plotly_chart(vol)
+
+    st.markdown("**Tomorrow's VaR and expected shortfall by method**")
+    st.dataframe(pd.DataFrame([{"Method": METHOD_LABELS[m], **{f"{kind} {1 - float(a):.1%}": f"{e[key]:.2%}"
+                                for a, e in levels.items() for kind, key in (("VaR", "var"), ("ES", "es"))}}
+                               for m, levels in report["var"].items()]), hide_index=True)
+    if report["evt"]["fallback"]:
+        st.caption(f"EVT tail not used: {report['evt']['reason']}.")
+    else:
+        st.caption(f"EVT tail: xi {report['evt']['xi']:.2f}, beta {report['evt']['beta']:.2f}, fitted to {report['evt']['n_exceedances']} standardized losses beyond {report['evt']['u']:.2f}. xi above 0 means fatter tails than normal.")
+    test = report["var_backtest"]
+    st.caption(f"Backtest of the headline VaR: {test['breaches']} exceptions in {test['observations']} days ({test['breach_rate']:.2%}, target {test['nominal']:.0%}); Kupiec p = {test['kupiec_p']:.2f}. A p-value under 0.05 would mean the rate is wrong.")
+    with st.expander("Recent exceptions"):
+        st.dataframe(pd.DataFrame(report["exceptions"]), hide_index=True)
+
+    st.markdown("**Breach model: chance of a large loss tomorrow**")
+    breach = report["breach_model"]
+    if breach["status"] != "ok":
+        st.info(f"Skipped: {breach['reason']}")
+        return
+    exposure = report["exposure"]
+    cols = st.columns(2)
+    cols[0].metric(f"Chance of losing over {breach['loss']:.0%}", f"{breach['p_breach']:.1%}", help=f"Long-run rate {breach['base_rate']:.1%}")
+    cols[1].metric("Suggested exposure", f"{exposure['exposure']:.0%}", help=f"Changes only above a {exposure['threshold']:.0%} chance. The rest would be cash; the stock mix stays the same.")
+    st.caption(f"Trained on {breach['training_breaches']} such days, so treat it as a rough signal. Left out because the data wasn't available: {', '.join(breach['missing_features']) or 'nothing'}.")
+    drivers = breach["drivers"]["latest"] or breach["drivers"]["overall"]
+    if drivers:
+        fig = go.Figure(go.Bar(x=[d["value"] for d in drivers][::-1], y=[d["feature"] for d in drivers][::-1], orientation="h"))
+        fig.update_layout(title=f"What drives today's estimate ({breach['drivers']['method']})", height=300)
+        st.plotly_chart(fig)
+    test = breach["backtest"]
+    if "skipped" in test:
+        st.caption(f"No out-of-sample record: {test['skipped']}")
+        return
+    auc = "not measurable" if test["roc_auc"] is None else f"{test['roc_auc']:.2f}"
+    st.caption(f"Out of sample since {test['from']}: {test['breaches']} breaches in {test['days']} days, ROC-AUC {auc} (0.5 is guessing), Brier score {test['brier']:.4f}.")
+    c = test["confusion"]
+    left, right = st.columns(2)
+    left.dataframe(pd.DataFrame({"Breach": [c["true_positive"], c["false_negative"]], "No breach": [c["false_positive"], c["true_negative"]]},
+                                index=[f"Flagged (over {c['threshold']:.0%})", "Not flagged"]))
+    table = pd.DataFrame(test["reliability"])
+    fig = go.Figure([go.Scatter(x=table["predicted"], y=table["observed"], mode="lines+markers", name="Model"),
+                     go.Scatter(x=[0, table["predicted"].max()], y=[0, table["predicted"].max()], name="Perfect", line={"dash": "dash"})])
+    fig.update_layout(title="Predicted against observed breach rate", height=300, xaxis_tickformat=".0%", yaxis_tickformat=".0%")
+    right.plotly_chart(fig)
+
+
+def stock_risk(ctx):
     result = ctx.get("risk")
     if not result:
         st.info("Risk unavailable: insufficient overlapping observations")

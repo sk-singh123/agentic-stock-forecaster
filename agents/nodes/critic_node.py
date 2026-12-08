@@ -15,11 +15,14 @@ skeptical check is also its most reliable one.
 def make_critic_node(db):
     def critic_node(state: dict) -> dict:
         from critic.engine import CriticEngine
+        from risk.portfolio_risk import portfolio_objections
 
         engine = CriticEngine(db)
         critiques = {}
         for symbol in state["shortlist"]:
             critiques[symbol] = engine.challenge(symbol)
+
+        portfolio_notes = portfolio_objections(state.get("portfolio_risk") or {})
 
         low_confidence = [s for s, c in critiques.items() if c["confidence_level"] == "low"]
 
@@ -28,6 +31,8 @@ def make_critic_node(db):
             f"critic_node: challenged {len(critiques)} symbol(s)"
             + (f" — LOW CONFIDENCE: {low_confidence}" if low_confidence else " — no low-confidence flags")
         )
-        return {"critiques": critiques, "log": log}
+        if portfolio_notes:
+            log.append("critic_node: portfolio — " + "; ".join(o["evidence"] for o in portfolio_notes))
+        return {"critiques": critiques, "portfolio_critique": portfolio_notes, "log": log}
 
     return critic_node

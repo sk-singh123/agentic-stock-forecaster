@@ -9,8 +9,9 @@ Two genuine conditional branches:
      "finalize" directly (skip explanation, keep everything else) vs.
      available -> run the explainer.
 
-The portfolio node (after the critic) builds a capped draft allocation that
-only becomes "recommended" after human approval through the API.
+The portfolio node builds a capped draft allocation that only becomes
+"recommended" after human approval through the API. It runs before risk, which
+measures that draft's VaR, and the critic, which challenges it.
 
 The critic node sits between risk and rag_check, unconditionally — it has
 no LLM/Qdrant dependency (see critic/engine.py), so it always runs and
@@ -66,10 +67,10 @@ def build_pipeline_graph(db, wrap=None):
     g.add_edge("no_candidates", END)
     g.add_edge("correlation", "graph_build")
     g.add_edge("graph_build", "forecasting")
-    g.add_edge("forecasting", "risk")
+    g.add_edge("forecasting", "portfolio")
+    g.add_edge("portfolio", "risk")
     g.add_edge("risk", "critic")
-    g.add_edge("critic", "portfolio")
-    g.add_edge("portfolio", "rag_check")
+    g.add_edge("critic", "rag_check")
     g.add_conditional_edges("rag_check", route_after_rag_check, {"run_rag": "explainer", "skip_rag": "finalize"})
     g.add_edge("explainer", "finalize")
     g.add_edge("finalize", END)

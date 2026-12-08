@@ -115,6 +115,10 @@ def walk_forward_backtest(
             weights = STRATEGIES[method](symbols)
         elif method in ("min_variance", "risk_parity"):
             weights = STRATEGIES[method](cov_matrix, max_weight=max_weight, min_weight=min_weight)
+        elif method == "min_cvar":
+            from risk.ewma_evt_var import filtered_scenarios
+            weights = STRATEGIES[method](filtered_scenarios(simple_ret.iloc[:start_idx]), symbols,
+                                         max_weight=max_weight, min_weight=min_weight)
         else:  # max_sharpe
             momentum_window = log_ret.iloc[start_idx - expected_return_lookback_days:start_idx]
             expected_returns = momentum_window.mean() * TRADING_DAYS_PER_YEAR  # log returns annualize linearly

@@ -60,7 +60,7 @@ from portfolio.metrics import (
     portfolio_volatility,
     weight_concentration_hhi,
 )
-from portfolio.optimizer import STRATEGIES, ledoit_wolf_covariance
+from portfolio.optimizer import STRATEGIES, ledoit_wolf_covariance, min_cvar
 
 logger = logging.getLogger(__name__)
 
@@ -160,6 +160,18 @@ class PortfolioEngine:
             return ledoit_wolf_covariance(returns, TRADING_DAYS_PER_YEAR)
         return returns.cov() * TRADING_DAYS_PER_YEAR
 
+    def _min_cvar(self, symbols: list[str], max_weight: float, min_weight: float) -> pd.Series:
+        """CVaR needs tail days, so it looks back further than the covariance window (up to 1000 sessions)."""
+        from risk.ewma_evt_var import VaRConfig, filtered_scenarios
+        config = VaRConfig.load()
+        prices = pd.DataFrame({s: self._price_series_in_usd(s) if self.normalize_currency else get_price_series(self.db, s)
+                               for s in symbols})
+        returns = prices.dropna().pct_change().dropna()
+        try:
+            return min_cvar(filtered_scenarios(returns, config.decay, config.window), symbols, 0.05, max_weight, min_weight)
+        except ValueError as exc:
+            raise InsufficientDataError(str(exc)) from exc
+
     def _price_series_in_usd(self, symbol: str) -> pd.Series:
         """Symbol's price series, converted to USD if it isn't already.
         Only called when normalize_currency=True."""
@@ -256,6 +268,8 @@ class PortfolioEngine:
             weights = strategy_fn(usable_symbols)
         elif method == "min_variance" or method == "risk_parity":
             weights = strategy_fn(cov_matrix, max_weight=max_weight, min_weight=min_weight)
+        elif method == "min_cvar":
+            weights = self._min_cvar(usable_symbols, max_weight, min_weight)
         else:  # max_sharpe
             weights = strategy_fn(
                 expected_returns, cov_matrix, risk_free_rate=self.risk_free_rate_annual,

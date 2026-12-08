@@ -5,6 +5,8 @@ from analysis.context import AnalysisContext
 from analysis.analytics import technical, correlation, risk_analysis
 from analysis.fundamentals import fetch_fundamentals
 from critic.scoped import assess
+from risk.features import macro_from_snapshot
+from risk.portfolio_risk import portfolio_risk_report
 
 
 class State(TypedDict, total=False):
@@ -20,6 +22,15 @@ def adjusted_frame(frame):
     for key in ("open", "high", "low", "close"):
         frame[key] = frame[key] * ratio
     return frame
+
+
+def macro_series():
+    """Macro inputs for the breach model from the bundled snapshot; {} without one."""
+    from analysis.snapshot import SnapshotMissing
+    try:
+        return macro_from_snapshot()
+    except SnapshotMissing:
+        return {}
 
 
 def analyze(context, frames, benchmark_prices=None, financial_provider=fetch_fundamentals):
@@ -48,6 +59,12 @@ def analyze(context, frames, benchmark_prices=None, financial_provider=fetch_fun
             ctx.put("risk", risk_analysis(prices, ctx.allocations, benchmark_prices, ctx.horizon), ctx.run_id, ctx.symbols)
         except Exception as exc:
             errors["risk"] = type(exc).__name__
+        try:
+            volumes = pd.DataFrame({s: frames[s].volume for s in ctx.symbols if "volume" in frames[s]})
+            ctx.put("portfolio_risk", portfolio_risk_report(prices, ctx.allocations, volumes if len(volumes.columns) else None,
+                                                            benchmark_prices, macro_series()), ctx.run_id, ctx.symbols)
+        except Exception as exc:
+            errors["portfolio_risk"] = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
         return {"context": ctx, "errors": errors}
     def criticize(state):
         ctx = state["context"]

@@ -1,5 +1,5 @@
 # Runtime dependencies for the dashboard and light mode (Python 3.12).
-# NeuralForecast/Torch and graph ML stay optional in requirements.txt.
+# PyTorch, RL, LightGBM and SHAP stay optional in requirements.txt.
 langgraph==1.2.9
 langchain-core==1.4.9
 ollama==0.5.1
@@ -16,6 +16,8 @@ psycopg2-binary==2.9.12
 qdrant-client==1.18.0
 statsmodels==0.14.4
 scipy==1.14.1
+arch==9.0.0
+scikit-learn==1.9.1
 pandas-market-calendars==5.4.0
 streamlit==1.59.2
 plotly==6.9.0

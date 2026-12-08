@@ -22,14 +22,28 @@ alembic==1.14.0
 # === Vector Database ===
 qdrant-client==1.18.0
 
-# === Machine Learning ===
+# === Neural forecasting models ===
 torch==2.13.0
-torch_geometric==2.8.0
+torch_geometric==2.8.0   # optional: the GNN falls back to a plain-torch layer without it
 
-# === Forecasting ===
-neuralforecast==3.2.0
+# === Statistical models ===
 statsmodels==0.14.4
 scipy==1.14.1
+arch==9.0.0
+scikit-learn==1.9.1
+
+# === Breach-probability model ===
+lightgbm==4.7.0          # falls back to scikit-learn without it
+shap==0.49.1             # optional explanations; newer versions need numpy 2
+
+# === Reinforcement learning ===
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+
+# === Study plots ===
+matplotlib==3.11.2
+
+# === Calendars ===
 pandas-market-calendars==5.4.0
 
 # === Dashboard & Visualization ===

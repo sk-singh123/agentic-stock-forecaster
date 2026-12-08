@@ -5,6 +5,8 @@ import pandas as pd
 import pytest
 
 from config.market_universe import MARKET_UNIVERSE
+from research.forecast_study import MAX_H, MIN_TRAIN, STEP, origin_positions, score
+from research.forecast_summary import panel_dm, return_scores
 from research.portfolio_backtest import month_starts, selector_weights, simulate, wilson
 from research.stats import block_bootstrap_ci, diebold_mariano, holm, max_drawdown, sharpe
 
@@ -79,3 +81,97 @@ def test_max_drawdown_of_a_known_path():
 def test_wilson_interval_for_a_coin():
     low, high = wilson(45, 90)
     assert low < 0.5 < high and high - low < 0.22
+
+
+# --- forecast study -------------------------------------------------------------
+
+def test_forecast_windows_never_overlap_and_always_have_outcomes():
+    positions = origin_positions(2200, 48)
+    assert set(np.diff(positions)) == {STEP} and STEP > MAX_H
+    assert positions[-1] + MAX_H == 2199 and positions[0] >= MIN_TRAIN
+    with pytest.raises(ValueError, match="not enough history"):
+        origin_positions(1000, 48)
+
+
+def test_scores_line_up_with_the_right_future_day():
+    from forecasting import registry
+    logp = np.cumsum(np.random.default_rng(0).normal(0, 0.01, 900)) + 5
+    series = pd.Series(np.exp(logp), index=pd.bdate_range("2020-01-01", periods=900))
+    t = 800
+    for name in ("naive", "garch", "mc_gbm"):
+        rows = {r["h"]: r for r in score(registry.create(name).fit(series.iloc[:t + 1]).predict(MAX_H), logp, t)}
+        for h in (1, 20):
+            expected = np.sum(np.diff(logp[t:t + h + 1]) ** 2) if name == "garch" else logp[t + h] - logp[t]
+            assert rows[h]["actual"] == pytest.approx(expected)
+
+
+def _fake_errors(edge, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for k in range(36):
+        for country in ("US", "India"):
+            for symbol in ("A", "B", "C"):
+                actual = rng.normal(0, 0.05)
+                for model, forecast in (("naive", 0.0), ("arima", edge * actual)):
+                    rows.append({"group": "return", "model": model, "h": 10, "origin_id": k, "country": country,
+                                 "symbol": f"{country}{symbol}", "forecast": forecast, "actual": actual, "scale": 0.01, "crps": abs(forecast - actual),
+                                 "loss": abs(forecast - actual) / 0.01, **{f"{s}_{q}": v for s, v in (("lower", -0.1), ("upper", 0.1)) for q in (80, 95)}})
+    return pd.DataFrame(rows)
+
+
+def test_study_calls_a_real_edge_better_and_a_fake_one_no_different():
+    assert panel_dm(_fake_errors(0.3), "loss", ["arima"], ["naive"], [10])[0]["verdict"] == "better"
+    assert panel_dm(_fake_errors(-0.3), "loss", ["arima"], ["naive"], [10])[0]["verdict"] == "worse"
+    noise = _fake_errors(0.0)
+    noise.loc[noise.model == "arima", "forecast"] = np.random.default_rng(2).normal(0, 0.003, (noise.model == "arima").sum())
+    noise["loss"] = (noise.forecast - noise.actual).abs() / 0.01
+    result = panel_dm(noise, "loss", ["arima"], ["naive"], [10])[0]
+    assert result["verdict"] == "no difference" and result["n"] == 36  # one observation per month, not per stock
+
+
+def test_return_scores():
+    table = return_scores(_fake_errors(0.3)).set_index("model")
+    assert table.loc["arima", "vs_naive"] == pytest.approx(0.7) and table.loc["arima", "direction"] == 1
+    assert np.isnan(table.loc["naive", "direction"]) and table.loc["arima", "rank_ic"] == pytest.approx(1)
+
+
+# --- strategies and VaR ----------------------------------------------------------
+
+def test_strategy_weights_use_no_future_prices_and_respect_the_cap():
+    from research.strategy_study import CAP, decision_weights
+    rng = np.random.default_rng(3)
+    prices = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0005, 0.012, (700, 6)), axis=0)),
+                          index=pd.bdate_range("2021-01-01", periods=700), columns=list("ABCDEF"))
+    forecasts = pd.DataFrame({m: rng.normal(0.01, 0.02, 6) for m in ("arima", "cnn_lstm", "gnn_lstm")}, index=list("ABCDEF"))
+    changed = prices.copy()
+    changed.iloc[501:] *= 4
+    a, b = (decision_weights(p, 500, forecasts, 0.04) for p in (prices, changed))
+    assert set(a) == {"equal_weight", "min_variance", "risk_parity", "min_cvar", "max_sharpe_momentum", "max_sharpe_arima",
+                      "max_sharpe_cnn_lstm", "max_sharpe_gnn_lstm"}
+    for name in a:
+        pd.testing.assert_series_equal(a[name], b[name])
+        assert a[name].sum() == pytest.approx(1) and a[name].max() <= CAP + 1e-6
+
+
+def test_var_study_portfolio_weights_use_only_earlier_prices():
+    from research.var_study import portfolio_weights
+    prices = pd.DataFrame(100 * np.exp(np.cumsum(np.random.default_rng(4).normal(0, 0.012, (500, 5)), axis=0)),
+                          index=pd.bdate_range("2021-01-01", periods=500), columns=list("ABCDE"))
+    changed = prices.copy()
+    changed.iloc[400:] *= 3
+    a, b = (portfolio_weights(p, prices.index[400], 0.04) for p in (prices, changed))
+    for name in a:
+        pd.testing.assert_series_equal(a[name], b[name])
+
+
+def test_tick_loss_is_lowest_at_the_true_quantile():
+    from research.var_study import tick_loss
+    r = np.random.default_rng(5).normal(0, 0.01, 50_000)
+    losses = {v: tick_loss(r, v, 0.05) for v in (0.012, 0.01645, 0.021)}
+    assert min(losses, key=losses.get) == 0.01645
+
+
+def test_sharpe_uses_the_risk_free_rate():
+    from research.stats import excess
+    r = np.full(252, 0.04 / 252) + np.random.default_rng(6).normal(0, 0.01, 252)
+    assert sharpe(excess(r, 0.04)) < sharpe(r)

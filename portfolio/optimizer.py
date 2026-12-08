@@ -12,7 +12,7 @@ short position's risk contribution has a different sign), not just
 loosening a constraint, so it's deliberately out of scope here rather
 than half-supported.
 
-All four strategies return a pd.Series of weights indexed by symbol,
+Every strategy returns a pd.Series of weights indexed by symbol,
 summing to 1.0 (up to floating point tolerance), so callers can always
 treat the return value the same way regardless of which method ran.
 """
@@ -145,6 +145,51 @@ def risk_parity(
     return pd.Series(result, index=symbols)
 
 
+def min_cvar(
+    scenarios: np.ndarray,
+    symbols: list[str],
+    alpha: float = 0.05,
+    max_weight: float = DEFAULT_MAX_WEIGHT,
+    min_weight: float = DEFAULT_MIN_WEIGHT,
+    expected_returns: pd.Series | None = None,
+    cvar_limit: float | None = None,
+) -> pd.Series:
+    """The long-only portfolio with the smallest CVaR (average loss in the worst `alpha` of scenarios),
+    as a linear program (Rockafellar & Uryasev, 2000).
+
+    `scenarios` is (days, stocks) one-day returns. risk.ewma_evt_var.filtered_scenarios() gives past days
+    rescaled to today's volatility, so the CVaR here is the filtered historical expected shortfall.
+
+    With `expected_returns` and `cvar_limit`, maximizes expected return subject to CVaR <= cvar_limit instead.
+    """
+    from scipy.optimize import linprog
+
+    scenarios = np.asarray(scenarios, dtype=float)
+    days, n = scenarios.shape
+    if n != len(symbols) or not np.isfinite(scenarios).all():
+        raise ValueError("scenarios must be finite, with one column per symbol")
+    if not 0 < alpha < 1 or days * alpha < 5:
+        raise ValueError(f"{days} scenarios leave fewer than 5 in the worst {alpha:.1%}; too few to estimate CVaR")
+    if (cvar_limit is None) != (expected_returns is None):
+        raise ValueError("give expected_returns and cvar_limit together, or neither")
+    _validate_weight_bounds(n, max_weight, min_weight)
+
+    # Variables: n weights, the VaR level v, and each day's loss beyond v.
+    cvar = np.r_[np.zeros(n), 1.0, np.full(days, 1 / (alpha * days))]
+    a_ub = np.hstack([-scenarios, -np.ones((days, 1)), -np.eye(days)])
+    b_ub = np.zeros(days)
+    objective = cvar
+    if cvar_limit is not None:
+        a_ub, b_ub = np.vstack([a_ub, cvar]), np.r_[b_ub, cvar_limit]
+        objective = np.r_[-expected_returns.reindex(symbols).to_numpy(dtype=float), np.zeros(1 + days)]
+    result = linprog(objective, A_ub=a_ub, b_ub=b_ub, A_eq=np.r_[np.ones(n), np.zeros(1 + days)].reshape(1, -1), b_eq=[1.0],
+                     bounds=[(min_weight, max_weight)] * n + [(None, None)] + [(0, None)] * days, method="highs")
+    if not result.success:
+        raise RuntimeError(f"CVaR optimization failed: {result.message}")
+    weights = np.clip(result.x[:n], min_weight, max_weight)
+    return pd.Series(weights / weights.sum(), index=symbols)
+
+
 def ledoit_wolf_covariance(returns: pd.DataFrame, periods_per_year: int = 252) -> pd.DataFrame:
     """Annualized covariance, shrunk towards a scaled identity matrix (Ledoit & Wolf, 2004).
 
@@ -238,4 +283,5 @@ STRATEGIES = {
     "min_variance": min_variance,
     "max_sharpe": max_sharpe,
     "risk_parity": risk_parity,
+    "min_cvar": min_cvar,
 }

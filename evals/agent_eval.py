@@ -44,7 +44,7 @@ from config.settings import settings  # noqa: E402
 from database.session import Base  # noqa: E402
 
 UNIVERSE = ["AAPL", "MSFT", "JPM", "KO", "XOM"]
-FULL_PATH = ["data", "screening", "correlation", "graph_build", "forecasting", "risk", "critic", "portfolio",
+FULL_PATH = ["data", "screening", "correlation", "graph_build", "forecasting", "portfolio", "risk", "critic",
              "rag_check"]
 
 

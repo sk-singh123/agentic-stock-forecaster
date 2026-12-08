@@ -26,7 +26,7 @@ from config.market_universe import MARKET_UNIVERSE
 from portfolio.significance import deflated_sharpe_ratio, paired_bootstrap_comparison
 from research.data import adjusted_closes
 from research.forecast_study import RESULTS
-from research.stats import METRICS, block_bootstrap_ci
+from research.stats import METRICS, block_bootstrap_ci, excess
 from screening.selection import select
 
 COMMISSION_BPS = 10
@@ -34,6 +34,7 @@ SLIPPAGE_BPS = 5
 EVAL_START = "2019-07-01"
 PERIODS = ["1 year", "6 months"]
 MARKET = {"US": "SPY", "India": "^NSEI"}
+RISK_FREE = {"US": 0.04, "India": 0.065}   # flat assumptions: roughly today's short-term rates, not each year's
 HEADLINE = {"n": 5, "preference": "Balanced", "cap": 0.30}   # the dashboard's defaults, fixed before looking
 GRID = list(product([5, 8], ["Conservative", "Balanced", "Growth"]))
 
@@ -92,9 +93,10 @@ def wilson(successes, trials, z=1.96):
     return centre - half, centre + half
 
 
-def describe(returns: pd.Series, seed: int) -> dict:
+def describe(returns: pd.Series, seed: int, risk_free: float) -> dict:
     out = {}
-    for name, fn in METRICS.items():
+    for name, metric in METRICS.items():
+        fn = (lambda r, m=metric: m(excess(r, risk_free))) if name in ("Sharpe", "Sortino") else metric
         point, lo, hi = block_bootstrap_ci(returns, fn, seed=seed)
         out[name] = {"value": point, "ci95": [lo, hi]}
     return out
@@ -130,9 +132,10 @@ def run_country(country: str) -> dict:
     beat = int((monthly(strat) > monthly(mkt)).sum())
     months = len(monthly(strat))
 
-    sharpes = {k: float(METRICS["Sharpe"](v["sim"]["returns"].loc[common].to_numpy())) for k, v in variants.items()}
+    risk_free = RISK_FREE[country]
+    sharpes = {k: float(METRICS["Sharpe"](excess(v["sim"]["returns"].loc[common], risk_free))) for k, v in variants.items()}
     best = max(sharpes, key=sharpes.get)
-    dsr = deflated_sharpe_ratio(variants[best]["sim"]["returns"].loc[common], n_trials=len(GRID),
+    dsr = deflated_sharpe_ratio(variants[best]["sim"]["returns"].loc[common], n_trials=len(GRID), risk_free_rate_annual=risk_free,
                                 sharpe_std_across_trials=float(np.std(list(sharpes.values()), ddof=1) / np.sqrt(252)))
 
     last_weights = variants[headline_key]["weights"][dates[-1]]
@@ -140,16 +143,16 @@ def run_country(country: str) -> dict:
         "country": country, "benchmark": benchmark, "period": [str(common[0].date()), str(common[-1].date())],
         "universe_size": stocks.shape[1], "excluded_short_history": excluded, "rebalances": head["rebalances"],
         "costs_bps_per_unit_traded": cost,
-        "headline": {"config": headline_key, "cap": HEADLINE["cap"], "metrics": describe(strat, 1),
+        "headline": {"config": headline_key, "cap": HEADLINE["cap"], "metrics": describe(strat, 1, risk_free),
                      "avg_monthly_turnover": head["turnover"], "selector_failures": variants[headline_key]["failures"],
                      "months_without_a_fresh_selection": len(variants[headline_key]["failures"]),
                      "hit_rate_vs_market": {"months_beaten": beat, "months": months,
                                             "rate": beat / months, "ci95": wilson(beat, months)},
                      "latest_weights": last_weights},
-        "market": {"metrics": describe(mkt, 2)},
-        "equal_weight": {"metrics": describe(eqw, 3), "avg_monthly_turnover": ew["turnover"]},
-        "vs_market": paired_bootstrap_comparison(strat, mkt, metric="sharpe", random_state=4),
-        "vs_equal_weight": paired_bootstrap_comparison(strat, eqw, metric="sharpe", random_state=5),
+        "market": {"metrics": describe(mkt, 2, risk_free)},
+        "equal_weight": {"metrics": describe(eqw, 3, risk_free), "avg_monthly_turnover": ew["turnover"]},
+        "vs_market": paired_bootstrap_comparison(strat, mkt, metric="sharpe", risk_free_rate_annual=risk_free, random_state=4),
+        "vs_equal_weight": paired_bootstrap_comparison(strat, eqw, metric="sharpe", risk_free_rate_annual=risk_free, random_state=5),
         "all_variants_sharpe": sharpes, "best_variant": best, "deflated_sharpe_best_of_6": dsr,
         "curves": {"strategy": strat, "market": mkt, "equal_weight": eqw},
     }
@@ -168,7 +171,7 @@ def main() -> int:
               f"vs market {result['market']['metrics']['Sharpe']['value']:.2f}, "
               f"EW {result['equal_weight']['metrics']['Sharpe']['value']:.2f}")
     results["snapshot_end"] = snapshot.manifest()["end"]
-    results["settings"] = {"commission_bps": COMMISSION_BPS, "slippage_bps": SLIPPAGE_BPS, "eval_start": EVAL_START,
+    results["settings"] = {"commission_bps": COMMISSION_BPS, "slippage_bps": SLIPPAGE_BPS, "eval_start": EVAL_START, "risk_free": RISK_FREE,
                            "periods": PERIODS, "headline": HEADLINE, "grid": GRID, "bootstrap": "moving block, 20 days, 2000 draws"}
     (RESULTS / "portfolio_backtest.json").write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
     pd.concat(curves, axis=1).to_parquet(RESULTS / "portfolio_daily_returns.parquet")

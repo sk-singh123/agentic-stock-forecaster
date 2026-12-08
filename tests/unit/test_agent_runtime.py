@@ -114,8 +114,8 @@ def test_offline_run_traces_every_node_and_only_drafts_the_portfolio(threaded_db
 
     assert out["status"] == "completed"
     trace = json.loads((offline / "traces/offline-1.json").read_text())
-    assert trace["path"] == ["data", "screening", "correlation", "graph_build", "forecasting", "risk",
-                             "critic", "portfolio", "rag_check", "finalize"]
+    assert trace["path"] == ["data", "screening", "correlation", "graph_build", "forecasting", "portfolio",
+                             "risk", "critic", "rag_check", "finalize"]
     assert all(n["latency_ms"] >= 0 and "input" in n for n in trace["nodes"])
     assert trace["llm"] == {"calls": 0, "failed": 0, "cost_usd": 0, "budget": 12, "budget_used": 0}
     portfolio = out["result"]["portfolio"]
@@ -123,6 +123,17 @@ def test_offline_run_traces_every_node_and_only_drafts_the_portfolio(threaded_db
     assert max(portfolio["weights"].values()) <= 0.60 + 1e-9
     assert sum(portfolio["weights"].values()) == pytest.approx(1.0)
     assert out["result"]["skipped_steps"]["explainer"].startswith("LLM steps are turned off")
+
+    # The risk block: Method 2 populated, Method 1 skipped with a reason in light mode, same numbers in the trace.
+    risk = out["result"]["portfolio_risk"]
+    assert risk["status"] == "ok" and set(risk["var"]) >= {"ewma_normal", "historical", "fhs", "fhs_evt", "garch_evt"}
+    for levels in risk["var"].values():
+        assert all(e["es"] >= e["var"] > 0 for e in levels.values()) and {"0.01", "0.001"} <= set(levels)
+    assert {"xi", "beta", "u", "n_exceedances", "fallback"} <= set(risk["evt"])
+    assert risk["traffic_light"]["colour"] in ("green", "yellow", "red")
+    assert "light mode" in risk["breach_model"]["reason"] and risk["exposure"]["status"] == "skipped"
+    assert "light mode" in out["result"]["skipped_steps"]["breach_model"]
+    assert trace["portfolio_risk"]["headline"] == risk["headline"]
 
 
 def test_portfolio_refuses_a_cap_that_cannot_sum_to_one():

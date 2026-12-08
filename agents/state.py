@@ -30,6 +30,8 @@ class PipelineState(TypedDict, total=False):
     graph_summary: dict                  # {n_nodes, n_edges}
     forecasts: dict                      # {symbol: {model_name: {...}}}
     selected_models: dict                # {symbol: {target group: model name}}, chosen on held-out data
+    portfolio_risk: dict                 # VaR, ES, traffic light, breach probability for the draft portfolio
+    portfolio_critique: list             # critic objections about the portfolio as a whole
     risk_summary: dict                   # {symbol: {...}}, plus "portfolio_concentration"
     critiques: dict                      # {symbol: {objections, confidence_level, ...}} — see critic/engine.py
     explanations: dict                   # {symbol: str}

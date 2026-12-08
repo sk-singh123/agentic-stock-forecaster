@@ -1,4 +1,4 @@
-.PHONY: install install-dev test lint demo api snapshot study backtest evals loadtest report notebook up up-full down
+.PHONY: install install-dev install-full test lint demo api snapshot snapshot-macro study forecast-study var-study backtest evals loadtest report notebook up up-full down
 
 PY ?= python
 
@@ -7,6 +7,10 @@ install:
 
 install-dev:
 	$(PY) -m pip install -r requirements-dev.txt
+
+# Everything, including PyTorch, RL, LightGBM and SHAP. Needed for `make study` and `make backtest`.
+install-full:
+	$(PY) -m pip install -r requirements.txt -r requirements-dev.txt
 
 test:
 	LLM_PROVIDER=none $(PY) -m pytest -q --cov=. --cov-report=term
@@ -27,13 +31,24 @@ api:
 snapshot:
 	$(PY) scripts/snapshot_market_data.py
 
-# Forecast study with NHITS needs torch + neuralforecast (requirements.txt).
-study:
-	$(PY) -m research.forecast_study --nhits
-	$(PY) -m research.forecast_summary --mlflow
+# Add VIX, India VIX and crude oil to the bundled snapshot for the breach model. Needs Yahoo.
+snapshot-macro:
+	$(PY) scripts/snapshot_macro.py
 
+# Every forecasting and VaR result, from the bundled snapshot with fixed seeds. About 40 minutes on 2 CPUs.
+study: forecast-study var-study
+
+forecast-study:
+	$(PY) -m research.forecast_study
+	$(PY) -m research.forecast_summary
+
+var-study:
+	$(PY) -m research.var_study
+
+# The app's own selector, then portfolio methods and RL on the locked test period (uses forecast-study's output).
 backtest:
 	$(PY) -m research.portfolio_backtest
+	$(PY) -m research.strategy_study
 
 evals:
 	$(PY) evals/agent_eval.py --snapshot real

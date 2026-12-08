@@ -27,6 +27,11 @@ def block_bootstrap_ci(returns: pd.Series, metric, n_boot: int = 2000, block: in
     return float(point), float(np.quantile(draws, alpha)), float(np.quantile(draws, 1 - alpha))
 
 
+def excess(r, risk_free_annual: float):
+    """Daily returns over cash, for Sharpe and Sortino."""
+    return np.asarray(r, dtype=float) - risk_free_annual / TRADING_DAYS
+
+
 def cagr(r):
     growth = np.prod(1 + r)
     return growth ** (TRADING_DAYS / len(r)) - 1 if growth > 0 else -1.0
