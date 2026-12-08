@@ -7,7 +7,7 @@
   "human_checked": 0,
   "embedding": "hash",
   "top_k": 8,
-  "retrieval_recall_at_k": 0.8181818181818182
+  "retrieval_recall_at_k": 1.0
  },
  "rows": [
   {
@@ -20,7 +20,7 @@
    "id": "q02",
    "answerable": true,
    "human_checked": false,
-   "retrieval_hit": false
+   "retrieval_hit": true
   },
   {
    "id": "q03",
@@ -50,7 +50,7 @@
    "id": "q07",
    "answerable": true,
    "human_checked": false,
-   "retrieval_hit": false
+   "retrieval_hit": true
   },
   {
    "id": "q08",
@@ -86,7 +86,7 @@
    "id": "q13",
    "answerable": true,
    "human_checked": false,
-   "retrieval_hit": false
+   "retrieval_hit": true
   },
   {
    "id": "q14",
@@ -116,7 +116,7 @@
    "id": "q18",
    "answerable": true,
    "human_checked": false,
-   "retrieval_hit": false
+   "retrieval_hit": true
   },
   {
    "id": "q19",

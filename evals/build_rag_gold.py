@@ -32,7 +32,7 @@ ANSWERABLE = [
     ("net margin is", "What is {s}'s net margin?"),
     ("return on equity is", "What return on equity does {s} have?"),
     ("debt-to-equity ratio is", "How leveraged is {s}? Give the debt-to-equity ratio."),
-    ("annualized volatility", "How volatile has {s} been?"),
+    ("'s annualized volatility is", "How volatile has {s} been?"),
     ("maximum drawdown", "What was {s}'s worst drawdown in the risk window?"),
     ("14-day RSI", "What is {s}'s RSI right now?"),
 ]

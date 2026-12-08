@@ -27,3 +27,21 @@ def test_refusal_wording_is_recognised():
 
 def test_number_parsing_handles_currency_commas_and_signs():
     assert numbers("₹1,745.20 and -11.7% and $0.55") == {1745.2, -11.7, 0.55}
+
+
+def test_offline_search_matches_word_forms():
+    import numpy as np
+
+    from rag.embeddings import HashEmbeddingClient
+    question, right, wrong = HashEmbeddingClient().embed(
+        ["How volatile has KO been?", "KO's annualized volatility is 18.9%.", "KO's current ratio is 1.46."])
+    assert np.dot(question, right) > np.dot(question, wrong) + 0.1
+
+
+def test_gold_answers_about_past_volatility_are_not_forecasts():
+    import json
+
+    from evals.rag_eval import GOLD
+    items = [json.loads(line) for line in GOLD.read_text(encoding="utf-8").splitlines()]
+    volatile = [i for i in items if i["question"].startswith("How volatile")]
+    assert volatile and not any("forecast" in i["gold_fact"] for i in volatile)
