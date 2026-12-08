@@ -145,12 +145,74 @@ def risk_parity(
     return pd.Series(result, index=symbols)
 
 
-def _solve(objective, n: int, max_weight: float, min_weight: float, x0: np.ndarray | None = None) -> np.ndarray:
-    """Shared SLSQP setup: weights sum to 1, each within [min_weight, max_weight]."""
+def ledoit_wolf_covariance(returns: pd.DataFrame, periods_per_year: int = 252) -> pd.DataFrame:
+    """Annualized covariance, shrunk towards a scaled identity matrix (Ledoit & Wolf, 2004).
+
+    With a year of data on a dozen stocks the sample covariance is noisy, and an optimizer loads up
+    on exactly the pairs it got most wrong. Shrinkage pulls those extremes back, by an amount
+    estimated from the data itself.
+    """
+    from sklearn.covariance import ledoit_wolf
+
+    clean = returns.dropna()
+    if len(clean) < 2:
+        raise ValueError("need at least 2 complete rows of returns to estimate a covariance")
+    cov, shrinkage = ledoit_wolf(clean.to_numpy())
+    out = pd.DataFrame(cov * periods_per_year, index=returns.columns, columns=returns.columns)
+    out.attrs["shrinkage"] = float(shrinkage)
+    return out
+
+
+def efficient_frontier(
+    expected_returns: pd.Series,
+    cov_matrix: pd.DataFrame,
+    n_points: int = 20,
+    risk_free_rate: float = 0.0,
+    max_weight: float = DEFAULT_MAX_WEIGHT,
+    min_weight: float = DEFAULT_MIN_WEIGHT,
+) -> pd.DataFrame:
+    """Lowest-volatility long-only portfolio at each of `n_points` target returns, from the
+    minimum-variance portfolio up to the highest return the weight limits allow.
+
+    Columns: expected_return, volatility, sharpe, then one weight per symbol.
+    """
+    symbols = list(expected_returns.index)
+    if list(cov_matrix.columns) != symbols or list(cov_matrix.index) != symbols:
+        raise ValueError("expected_returns and cov_matrix must share the same symbol order")
+    n = len(symbols)
+    _validate_weight_bounds(n, max_weight, min_weight)
+    mu, cov = expected_returns.to_numpy(dtype=float), cov_matrix.to_numpy(dtype=float)
+
+    start = min_variance(cov_matrix, max_weight, min_weight).to_numpy()
+    # Highest reachable return: fill the best stocks to their cap, the rest at the floor.
+    top, spare = np.full(n, min_weight), 1.0 - n * min_weight
+    for i in np.argsort(-mu):
+        add = min(max_weight - min_weight, spare)
+        top[i] += add
+        spare -= add
+
+    rows, guess = [], start
+    for target in np.linspace(start @ mu, top @ mu, n_points):
+        if abs(target - start @ mu) < 1e-12:
+            w = start
+        elif abs(target - top @ mu) < 1e-12:
+            w = top
+        else:
+            w = _solve(lambda w: w @ cov @ w, n, max_weight, min_weight, x0=guess,
+                       extra={"type": "eq", "fun": lambda w, t=target: w @ mu - t})
+        guess = w
+        vol = float(np.sqrt(w @ cov @ w))
+        rows.append([w @ mu, vol, (w @ mu - risk_free_rate) / vol if vol > 1e-12 else np.nan, *w])
+    return pd.DataFrame(rows, columns=["expected_return", "volatility", "sharpe", *symbols])
+
+
+def _solve(objective, n: int, max_weight: float, min_weight: float, x0: np.ndarray | None = None,
+           extra: dict | None = None) -> np.ndarray:
+    """Shared SLSQP setup: weights sum to 1, each within [min_weight, max_weight], plus an optional constraint."""
     if x0 is None:
         x0 = np.full(n, 1.0 / n)
     bounds = [(min_weight, max_weight)] * n
-    constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}]
+    constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}] + ([extra] if extra else [])
 
     result = minimize(objective, x0, method="SLSQP", bounds=bounds, constraints=constraints, options={"maxiter": 500, "ftol": 1e-10})
     if not result.success:

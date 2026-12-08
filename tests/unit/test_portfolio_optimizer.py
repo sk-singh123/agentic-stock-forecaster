@@ -140,3 +140,58 @@ def test_portfolio_volatility_equal_weight_uncorrelated_assets():
     vol = portfolio_volatility(weights, cov_matrix)
     expected_variance = 0.5**2 * 0.04 + 0.5**2 * 0.04  # cross term is 0, uncorrelated
     assert vol == pytest.approx(np.sqrt(expected_variance))
+
+# --- Ledoit-Wolf covariance and the efficient frontier -----------------
+
+def _returns(n=120, k=10, seed=0):
+    rng = np.random.default_rng(seed)
+    market = rng.normal(0, 0.01, (n, 1))
+    return pd.DataFrame(market + rng.normal(0, 0.012, (n, k)), columns=[f"S{i}" for i in range(k)])
+
+
+def test_ledoit_wolf_is_better_conditioned_and_closer_to_the_truth():
+    from portfolio.optimizer import ledoit_wolf_covariance
+    truth = (np.full((10, 10), 0.01 ** 2) + np.eye(10) * 0.012 ** 2) * 252
+    errors = []
+    for seed in range(40):
+        r = _returns(60, seed=seed)
+        shrunk, sample = ledoit_wolf_covariance(r), r.cov() * 252
+        assert np.linalg.cond(shrunk) < np.linalg.cond(sample) and 0 < shrunk.attrs["shrinkage"] < 1
+        errors.append([np.linalg.norm(shrunk - truth), np.linalg.norm(sample - truth)])
+    shrunk_error, sample_error = np.mean(errors, axis=0)
+    assert shrunk_error < sample_error
+
+
+def test_ledoit_wolf_matches_sample_with_lots_of_data():
+    from portfolio.optimizer import ledoit_wolf_covariance
+    r = _returns(20_000)
+    assert np.allclose(ledoit_wolf_covariance(r), r.cov() * 252, rtol=0.05)
+
+
+def test_efficient_frontier_is_monotone_and_bounded():
+    from portfolio.optimizer import efficient_frontier, ledoit_wolf_covariance
+    cov = ledoit_wolf_covariance(_returns())
+    mu = pd.Series(np.linspace(0.02, 0.20, 10), index=cov.columns)
+    frontier = efficient_frontier(mu, cov, n_points=12, risk_free_rate=0.03, max_weight=0.3)
+    weights = frontier[list(cov.columns)]
+    assert np.allclose(weights.sum(axis=1), 1) and weights.to_numpy().max() <= 0.3 + 1e-9 and weights.to_numpy().min() >= -1e-9
+    assert (frontier["expected_return"].diff().dropna() > 0).all()
+    assert (frontier["volatility"].diff().dropna() > -1e-6).all()
+    assert frontier["volatility"].iloc[0] == pytest.approx(portfolio_volatility(min_variance(cov, max_weight=0.3), cov), rel=1e-4)
+    assert frontier["expected_return"].iloc[-1] == pytest.approx(0.3 * (0.20 + 0.18 + 0.16) + 0.1 * 0.14)
+
+
+def test_max_sharpe_sits_on_the_frontier():
+    from portfolio.optimizer import efficient_frontier, ledoit_wolf_covariance
+    cov = ledoit_wolf_covariance(_returns())
+    mu = pd.Series(np.linspace(0.02, 0.20, 10), index=cov.columns)
+    best = max_sharpe(mu, cov, risk_free_rate=0.03)
+    sharpe = (best @ mu - 0.03) / portfolio_volatility(best, cov)
+    assert sharpe == pytest.approx(efficient_frontier(mu, cov, 60, 0.03)["sharpe"].max(), rel=0.01)
+
+
+def test_frontier_with_equal_expected_returns_collapses_to_min_variance():
+    from portfolio.optimizer import efficient_frontier, ledoit_wolf_covariance
+    cov = ledoit_wolf_covariance(_returns())
+    frontier = efficient_frontier(pd.Series(0.1, index=cov.columns), cov, 5)
+    assert np.allclose(frontier["volatility"], frontier["volatility"].iloc[0])
