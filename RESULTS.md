@@ -62,7 +62,7 @@ The networks' small lead is market drift: their directional accuracy equals "alw
 
 ## Portfolio VaR and breach model (measured)
 
-`make var-study`, 4.6 minutes. Ten portfolios, daily, January 2020 to December 2026. Details: [docs/var_study.md](docs/var_study.md).
+`make var-study`, 5.1 minutes. Ten portfolios, daily, January 2020 to December 2026. Details: [docs/var_study.md](docs/var_study.md).
 
 | Method | 99% VaR breach rate (target 1%) | Failed Kupiec / Christoffersen, of 10 | 99.9% (target 0.1%) |
 |---|---|---|---|
@@ -72,7 +72,22 @@ The networks' small lead is market drift: their directional accuracy equals "alw
 | Filtered historical + EVT | 0.98% | 0 / 0 | 0.20% |
 | GARCH + EVT | 0.86% | 1 / 0 | 0.21% |
 
-**Breach model (a loss over 2% tomorrow): doesn't beat volatility alone** on Brier score in any of five comparisons. On AUC it does in one (US, 2%: 0.78 against 0.35, Holm p = 0.01), on nine breaches, four of them from the April 2025 sell-off. In India it had too few breaches to train until May 2025.
+**Breach model (a loss over 2% tomorrow, now with VIX, India VIX and crude oil): doesn't beat volatility alone** on Brier score in any of five comparisons (smallest Holm p 0.24). On AUC it does in one (US, 2%: 0.76 against 0.35, Holm p = 0.01), on nine breaches, four of them from the April 2025 sell-off. In India it had too few breaches to train until May 2025.
+
+## Market-implied volatility (measured)
+
+`make implied-vol`. VIX and India VIX against the models' 21-session forecasts for the S&P 500 and NIFTY 50; non-overlapping windows, 2020 to 2026. QLIKE, lower is better. Details: [docs/implied_vol_study.md](docs/implied_vol_study.md).
+
+| Forecast | US (82 windows) | India (80 windows) |
+|---|---|---|
+| Implied volatility | -2.497 | -2.669 |
+| GARCH | -2.534 | -2.640 |
+| GJR-GARCH | -2.537 | -2.643 |
+| EGARCH | -2.453 | -2.623 |
+| EWMA | -2.362 | -2.603 |
+| Rolling std | -2.038 | -2.465 |
+
+Implied volatility and GARCH are about equally good; no difference is significant (smallest Holm p 0.33). VIX averaged 3.9 points above what followed, India VIX 2.3.
 
 ## Portfolio strategies and RL (measured)
 
@@ -154,6 +169,5 @@ The first full eval pass (synthetic data) failed one scenario. A stock with ever
 - The Hugging Face Space. It's deployed by you.
 - The RAG gold set: no item has been reviewed by a person yet.
 - Windows. Everything here ran on Linux.
-- Model volatility against option-implied volatility: the snapshot has no option quotes.
-- The breach model with VIX, India VIX and crude oil: not in the snapshot, and Yahoo wasn't reachable from the workspace.
+- Single-stock option chains. `scripts/option_chain_check.py` compares them with GARCH, but it needs Yahoo, which the workspace can't reach.
 - Forecast tool latency and the API load test since the model change.

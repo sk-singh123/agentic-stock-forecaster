@@ -1,4 +1,4 @@
-.PHONY: install install-dev install-full test lint demo api snapshot snapshot-macro study forecast-study var-study backtest evals loadtest report notebook up up-full down
+.PHONY: install install-dev install-full test lint demo api snapshot snapshot-macro study forecast-study var-study implied-vol tune backtest evals loadtest report notebook up up-full down
 
 PY ?= python
 
@@ -31,12 +31,12 @@ api:
 snapshot:
 	$(PY) scripts/snapshot_market_data.py
 
-# Add VIX, India VIX and crude oil to the bundled snapshot for the breach model. Needs Yahoo.
+# Refresh VIX, India VIX and crude oil in the bundled snapshot, from public files on GitHub.
 snapshot-macro:
 	$(PY) scripts/snapshot_macro.py
 
 # Every forecasting and VaR result, from the bundled snapshot with fixed seeds. About 30 minutes on 2 CPUs.
-study: forecast-study var-study
+study: forecast-study var-study implied-vol
 
 forecast-study:
 	$(PY) -m research.forecast_study
@@ -44,6 +44,14 @@ forecast-study:
 
 var-study:
 	$(PY) -m research.var_study
+
+# VIX and India VIX against the GARCH models. Half a minute.
+implied-vol:
+	$(PY) -m research.implied_vol_study
+
+# Hyperparameter search for the networks and RL agents, on data before the test period. About an hour.
+tune:
+	$(PY) -m research.tune
 
 # The app's own selector, then portfolio methods and RL on the locked test period (uses forecast-study's output).
 backtest:
