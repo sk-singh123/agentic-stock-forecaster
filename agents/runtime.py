@@ -170,8 +170,9 @@ def run_agent(request: AgentRequest, db, run_id: str | None = None, trace_dir: P
     finally:
         call_budget.reset(budget_token)
     trace = tracer.finish(status, final, budget)
-    report = final.get("portfolio_risk") or {}
-    trace["portfolio_risk"] = {k: v for k, v in report.items() if k != "chart"}
+    # The chart's daily series are for the dashboard. In an API reply they'd be most of the bytes.
+    report = {k: v for k, v in (final.get("portfolio_risk") or {}).items() if k != "chart"}
+    trace["portfolio_risk"] = final["portfolio_risk"] = report
     result = {key: final.get(key) for key in ("shortlist", "screening_summary", "forecasts", "selected_models", "risk_summary",
                                               "portfolio_risk", "portfolio_critique",
                                               "critiques", "portfolio", "explanations", "skipped_steps",

@@ -134,6 +134,7 @@ def test_offline_run_traces_every_node_and_only_drafts_the_portfolio(threaded_db
     assert "light mode" in risk["breach_model"]["reason"] and risk["exposure"]["status"] == "skipped"
     assert "light mode" in out["result"]["skipped_steps"]["breach_model"]
     assert trace["portfolio_risk"]["headline"] == risk["headline"]
+    assert "chart" not in risk  # 70 KB of daily series that every API poll would carry
 
 
 def test_portfolio_refuses_a_cap_that_cannot_sum_to_one():
