@@ -1,7 +1,8 @@
 """
 ARMA(p, q) with a constant, on daily log returns. This is ARIMA(p, 1, q) with drift on log price.
 
-The order is the lowest-AIC pair on the training window, and nothing after it. Intervals are the
+The order is the lowest-AIC pair on the training window, and nothing after it. The search uses quick
+Hannan-Rissanen estimates; the chosen order is then fitted by maximum likelihood. Intervals are the
 model's own: the variance of an h-step cumulative return is sigma^2 * sum over j<h of
 (psi_0 + ... + psi_j)^2, where psi are the MA(infinity) weights.
 """
@@ -16,7 +17,7 @@ from forecasting.models.base import BaseForecaster, ForecastResult, log_returns,
 class ARIMAForecaster(BaseForecaster):
     name = "arima"
     target = "return"
-    CANDIDATES = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (0, 2)]  # richer orders cost 4x the time for AIC ties
+    CANDIDATES = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (0, 2)]
 
     def __init__(self, order: tuple[int, int] | None = None, seed: int = 7):
         super().__init__(seed)
@@ -30,17 +31,35 @@ class ARIMAForecaster(BaseForecaster):
         self._mean, self._sigma = float(r.mean()), float(r.std())
         if self._sigma < 1e-9:  # a flat series has nothing to estimate
             return
-        best_aic = np.inf
+        self.best_order = self.order if self.order is not None else self._pick_order(r - self._mean)
+        if self.best_order == (0, 0):  # white noise: the sample mean and deviation are the fit
+            return
+        p, q = self.best_order
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            for p, q in [self.order] if self.order is not None else self.CANDIDATES:
-                try:
-                    fitted = ARIMA(r, order=(p, 0, q), trend="c").fit()
-                except Exception:  # noqa: BLE001 - an order that can't be estimated is simply not a candidate
-                    continue
-                if np.isfinite(fitted.aic) and fitted.aic < best_aic:
-                    best_aic, self._fitted, self.best_order = fitted.aic, fitted, (p, q)
-        self.aic = float(best_aic)
+            try:
+                self._fitted = ARIMA(r, order=(p, 0, q), trend="c").fit()
+            except Exception:  # noqa: BLE001 - fall back to the mean, as for white noise
+                self.best_order = (0, 0)
+
+    def _pick_order(self, x: np.ndarray) -> tuple[int, int]:
+        from statsmodels.tsa.arima.estimators.hannan_rissanen import hannan_rissanen
+        from statsmodels.tsa.innovations.arma_innovations import arma_loglike
+
+        n = len(x)
+        aic = {(0, 0): n * (np.log(2 * np.pi * x.var()) + 1) + 4}
+        for p, q in self.CANDIDATES:
+            if p + q == 0:
+                continue
+            try:
+                estimate, _ = hannan_rissanen(x, ar_order=p, ma_order=q, demean=False)
+                if estimate.is_stationary and estimate.is_invertible:
+                    loglike = arma_loglike(x, ar_params=estimate.ar_params if p else None,
+                                           ma_params=estimate.ma_params if q else None, sigma2=estimate.sigma2)
+                    aic[p, q] = -2 * loglike + 2 * (p + q + 2)
+            except Exception:  # noqa: BLE001 - an order that can't be estimated is simply not a candidate
+                continue
+        return min((k for k in aic if np.isfinite(aic[k])), key=aic.get, default=(0, 0))
 
     def _predict(self, horizon, n_paths=None):
         if self._fitted is None:
