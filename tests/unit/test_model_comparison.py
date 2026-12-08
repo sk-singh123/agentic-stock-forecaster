@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from forecasting.model_comparison import compare_forecast_models, diebold_mariano_test, rolling_origin_h_step_errors
+from forecasting.models.base import BaseForecaster, ForecastResult
 
 
 # --- core correctness -----------------------------------------------
@@ -96,17 +97,19 @@ def test_invalid_horizon_raises():
 
 # --- compare_forecast_models orchestration -------------------------------
 
-class _ConstantForecaster:
-    """Tiny fake model: always predicts a fixed offset from the last training value."""
+class _ConstantForecaster(BaseForecaster):
+    """Tiny fake model: always predicts a fixed offset from the last training price."""
+    name, target, min_history = "constant", "return", 1
+
     def __init__(self, offset):
+        super().__init__()
         self.offset = offset
 
-    def fit(self, train):
-        self._last = train.iloc[-1]
-        return self
+    def _fit(self, history):
+        pass
 
-    def predict(self, n):
-        return np.full(n, self._last + self.offset)
+    def _predict(self, horizon, n_paths=None):
+        return ForecastResult(self.name, self.target, np.full(horizon, np.log((self.last_price + self.offset) / self.last_price)))
 
 
 def test_compare_forecast_models_orchestration():

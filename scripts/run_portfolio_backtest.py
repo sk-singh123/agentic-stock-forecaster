@@ -4,7 +4,7 @@ historical price data already in the database, compared honestly against
 the equal_weight baseline over the identical rebalance schedule.
 
 IMPORTANT: for --method max_sharpe, expected returns come from trailing
-momentum, NOT from this project's NHITS/ARIMA/ensemble forecasting
+momentum, NOT from this project's ARIMA/CNN-LSTM/GNN-LSTM forecasting
 pipeline — see portfolio/backtest.py's module docstring for exactly why
 and what that does and doesn't tell you. min_variance and risk_parity
 have no such caveat.
@@ -148,7 +148,7 @@ def main() -> None:
         print(f"Period: {prices.index[0]} to {prices.index[-1]} ({len(prices)} trading days)")
         if args.method == "max_sharpe":
             print("NOTE: max_sharpe here uses a trailing-momentum expected-return proxy, NOT the")
-            print("      project's NHITS/ARIMA/ensemble forecasts — see portfolio/backtest.py docstring.")
+            print("      project's ARIMA/CNN-LSTM/GNN-LSTM forecasts — see portfolio/backtest.py docstring.")
         print(f"{'=' * 64}")
 
         _print_metrics_block(f"{args.method} (strategy)", comparison["strategy"]["metrics"])

@@ -43,7 +43,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--country", default="US")
     parser.add_argument("--n", type=int, default=5)
-    parser.add_argument("--models", default="naive,drift,ets,theta,lag_ridge")
+    parser.add_argument("--models", default="naive,arima,rolling_std,garch,mc_gbm,mc_bootstrap")
     parser.add_argument("--out")
     args = parser.parse_args()
 
@@ -67,7 +67,9 @@ def main() -> int:
     app.multiselect[0].set_value(args.models.split(","))
     timed(summary, "forecasts", lambda: button(app, "Run forecasts and held-out evaluation").click().run())
     forecasts = app.session_state["context"].get("forecasting")
-    summary["forecasts"] = {s: {"selected": r.get("selected_model"), "fitted": sorted(r.get("models", {})),
+    summary["forecasts"] = {s: {"selected": r.get("selected_model"), "volatility": r.get("volatility", {}).get("selected_model"),
+                                "distribution": r.get("distribution", {}).get("selected_model"),
+                                "fitted": sorted(r.get("models", {})), "skipped": r.get("skipped"),
                                 "failed": r.get("failures") or r.get("error"),
                                 "holdout_mase": {m: round(v["mase"], 3) for m, v in r.get("models", {}).items()
                                                  if v.get("mase") is not None}}

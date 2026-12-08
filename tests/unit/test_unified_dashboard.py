@@ -30,7 +30,7 @@ def test_selection_navigation_forecasts_and_reselection(tmp_path, monkeypatch):
             assert not app.error, section
             assert app.session_state["context"].run_id==first_run
         app.sidebar.radio[0].set_value("Forecasting").run()
-        app.multiselect[0].set_value(["naive","drift","lag_ridge"])
+        app.multiselect[0].set_value(["naive","arima","garch","mc_bootstrap"])
         app.button[0].click().run()
         assert not app.exception and not app.error
         assert set(app.session_state["context"].get("forecasting"))==set(ctx.symbols)

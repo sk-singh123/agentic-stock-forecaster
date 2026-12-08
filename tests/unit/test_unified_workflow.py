@@ -12,7 +12,7 @@ from analysis.fundamentals import metric_rows, health_summary
 from analysis.workflow import analyze
 from portfolio.constrained import bounds, round_weights, allocate
 from screening.selection import candidates, select
-from forecasting.workflow import evaluate, future_dates, future_trading_days, LagRidge
+from forecasting.workflow import evaluate, future_dates, future_trading_days
 from news.scoped import curate, score_articles
 from rag.context_assistant import retrieve, compare, ask
 from database.run_store import persist
@@ -135,23 +135,47 @@ def test_joint_risk_respects_dependence(prices):
     assert sum(result["risk_contribution"].values())==pytest.approx(1)
 
 
-def test_forecast_holdout_never_changes_selection_or_calibration(prices):
-    series = prices.AAPL.iloc[-260:]
-    original = evaluate(series,10,["naive","drift","lag_ridge"],6)
+MODELS = ["naive", "arima", "rolling_std", "garch", "mc_gbm", "mc_bootstrap"]
+
+
+def test_forecast_holdout_never_changes_selection(prices):
+    series = prices.AAPL.iloc[-400:]
+    original = evaluate(series,10,MODELS,6)
     changed = series.copy()
     changed.iloc[-10:] *= 2
-    altered = evaluate(changed,10,["naive","drift","lag_ridge"],6)
-    assert original["selected_model"] == altered["selected_model"]
+    altered = evaluate(changed,10,MODELS,6)
+    assert original["failures"] == altered["failures"] == {}
     assert original["cutoffs"] == altered["cutoffs"]
-    for name, model in original["models"].items():
-        other = altered["models"][name]
-        assert model["selection_mae"] == other["selection_mae"]
-        assert model["predicted"] == other["predicted"]
-        assert np.allclose(np.array(model["upper"])-model["future"], np.array(other["upper"])-other["future"])
-        assert len(model["future"])==10
-        assert "Horizon-specific" in model["interval_method"]
-    assert not np.allclose(original["models"]["naive"]["upper"],original["models"]["drift"]["upper"])
     assert pd.Timestamp(original["cutoffs"][-1]) < pd.Timestamp(original["holdout_dates"][0])
+    for a, b, key in ((original, altered, "selection_mae"), (original["volatility"], altered["volatility"], "selection_qlike"),
+                      (original["distribution"], altered["distribution"], "selection_crps")):
+        assert a["selected_model"] == b["selected_model"]
+        for name in a["models"]:
+            assert a["models"][name][key] == b["models"][name][key]
+    for name, model in original["models"].items():
+        assert model["predicted"] == altered["models"][name]["predicted"]
+        assert model["hold_lower"] == altered["models"][name]["hold_lower"]
+        assert len(model["future"])==10
+
+
+def test_evaluate_keeps_target_groups_apart(prices):
+    result = evaluate(prices.AAPL.iloc[-400:],10,MODELS,6)
+    assert set(result["models"]) == {"naive","arima"} and result["selected_model"] in result["models"]
+    assert set(result["volatility"]["models"]) == {"rolling_std","garch"}
+    assert set(result["distribution"]["models"]) == {"mc_gbm","mc_bootstrap"}
+    for model in result["models"].values():
+        assert all(l95<=l80<=f<=u80<=u95 for l95,l80,f,u80,u95 in zip(model["lower"],model["lower_80"],model["future"],model["upper_80"],model["upper"]))
+
+
+def test_evaluate_adds_each_groups_baseline(prices):
+    result = evaluate(prices.AAPL.iloc[-400:],10,["garch"],4)
+    assert set(result["models"]) == {"naive"} and set(result["volatility"]["models"]) == {"garch","rolling_std"}
+    assert result["distribution"] == {"models":{},"selected_model":None}
+
+
+def test_evaluate_reports_heavy_models_as_skipped_in_light_mode(prices):
+    result = evaluate(prices.AAPL.iloc[-400:],10,["naive","cnn_lstm"],4)
+    assert "light mode" in result["skipped"]["cnn_lstm"] and result["failures"] == {}
 
 
 def test_forecast_insufficient_history(prices):
@@ -188,16 +212,9 @@ def test_us_2027_dates_use_nyse_rules_without_warning():
 
 def test_evaluate_reports_calendar_warning_for_2027_india_horizon():
     prices = pd.Series(100 + np.arange(400) * 0.1, index=pd.bdate_range(end="2026-12-24", periods=400))
-    result = evaluate(prices, 10, ["naive", "drift"], 8, country="India")
+    result = evaluate(prices, 10, ["naive", "arima"], 8, country="India")
     assert result["dates"][-1].startswith("2027-")
     assert "verified through 2026" in result["calendar_warning"]
-
-
-def test_lag_model_fits_only_training(prices):
-    model = LagRidge().fit(prices.AAPL.iloc[:150])
-    lags = model.lags.copy()
-    assert np.allclose(model.predict(10),model.predict(10))
-    assert model.lags == lags
 
 
 def test_news_per_stock_dedup_ambiguity():

@@ -55,8 +55,8 @@ def test_construct_excludes_symbol_missing_forecast(db_session):
     last_date, price_a = _seed_prices(db_session, "AAPL", seed=1)
     _, price_b = _seed_prices(db_session, "MSFT", seed=2)
     _seed_prices(db_session, "GOOGL", seed=3)  # no forecast for this one at all
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price_a, predicted_return=0.02)
-    _seed_forecast(db_session, "MSFT", "ensemble", last_date, price_b, predicted_return=0.01)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price_a, predicted_return=0.02)
+    _seed_forecast(db_session, "MSFT", "arima", last_date, price_b, predicted_return=0.01)
 
     engine = PortfolioEngine(db_session)
     result = engine.construct(["AAPL", "MSFT", "GOOGL"], method="equal_weight")
@@ -67,7 +67,7 @@ def test_construct_excludes_symbol_missing_forecast(db_session):
 
 def test_construct_raises_with_fewer_than_two_usable_symbols(db_session):
     last_date, price = _seed_prices(db_session, "AAPL", seed=1)
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price, predicted_return=0.02)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price, predicted_return=0.02)
     # only one symbol has a forecast at all
 
     engine = PortfolioEngine(db_session)
@@ -79,11 +79,11 @@ def test_expected_return_annualization_is_compounded_not_linear(db_session):
     last_date, price = _seed_prices(db_session, "AAPL", seed=1)
     _seed_prices(db_session, "MSFT", seed=2)
     # A clean, hand-checkable case: +2% over a 14-day horizon.
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price, predicted_return=0.02, horizon_days=14)
-    _seed_forecast(db_session, "MSFT", "ensemble", last_date, price, predicted_return=0.001, horizon_days=14)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price, predicted_return=0.02, horizon_days=14)
+    _seed_forecast(db_session, "MSFT", "arima", last_date, price, predicted_return=0.001, horizon_days=14)
 
     engine = PortfolioEngine(db_session)
-    returns = engine._expected_returns(["AAPL", "MSFT"], "ensemble")
+    returns = engine._expected_returns(["AAPL", "MSFT"], "arima")
 
     expected_annualized = (1.02) ** (252 / 14) - 1
     linear_annualized = 0.02 * (252 / 14)  # what a (wrong) naive scaling would give
@@ -94,8 +94,8 @@ def test_expected_return_annualization_is_compounded_not_linear(db_session):
 def test_compute_and_store_upserts_without_duplicating(db_session):
     last_date, price = _seed_prices(db_session, "AAPL", seed=1)
     _seed_prices(db_session, "MSFT", seed=2)
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price, predicted_return=0.02)
-    _seed_forecast(db_session, "MSFT", "ensemble", last_date, price, predicted_return=0.01)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price, predicted_return=0.02)
+    _seed_forecast(db_session, "MSFT", "arima", last_date, price, predicted_return=0.01)
 
     engine = PortfolioEngine(db_session)
     result1 = engine.compute_and_store(["AAPL", "MSFT"], method="equal_weight", as_of_date=last_date)
@@ -112,9 +112,9 @@ def test_weights_sum_to_one_for_every_strategy(db_session):
     last_date, price_a = _seed_prices(db_session, "AAPL", seed=1, vol=0.01)
     _, price_b = _seed_prices(db_session, "MSFT", seed=2, vol=0.03)
     _, price_c = _seed_prices(db_session, "NVDA", seed=3, vol=0.04)
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price_a, predicted_return=0.02)
-    _seed_forecast(db_session, "MSFT", "ensemble", last_date, price_b, predicted_return=0.015)
-    _seed_forecast(db_session, "NVDA", "ensemble", last_date, price_c, predicted_return=0.03)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price_a, predicted_return=0.02)
+    _seed_forecast(db_session, "MSFT", "arima", last_date, price_b, predicted_return=0.015)
+    _seed_forecast(db_session, "NVDA", "arima", last_date, price_c, predicted_return=0.03)
 
     engine = PortfolioEngine(db_session)
     for method in ["equal_weight", "min_variance", "max_sharpe", "risk_parity"]:
@@ -126,9 +126,28 @@ def test_weights_sum_to_one_for_every_strategy(db_session):
 def test_unknown_method_raises(db_session):
     last_date, price = _seed_prices(db_session, "AAPL", seed=1)
     _seed_prices(db_session, "MSFT", seed=2)
-    _seed_forecast(db_session, "AAPL", "ensemble", last_date, price, predicted_return=0.02)
-    _seed_forecast(db_session, "MSFT", "ensemble", last_date, price, predicted_return=0.01)
+    _seed_forecast(db_session, "AAPL", "arima", last_date, price, predicted_return=0.02)
+    _seed_forecast(db_session, "MSFT", "arima", last_date, price, predicted_return=0.01)
 
     engine = PortfolioEngine(db_session)
     with pytest.raises(ValueError, match="Unknown method"):
         engine.construct(["AAPL", "MSFT"], method="not_a_real_strategy")
+
+def test_momentum_needs_no_forecast(db_session):
+    last_date, _ = _seed_prices(db_session, "AAPL", seed=1, n=300, drift=0.002)
+    _seed_prices(db_session, "MSFT", seed=2, n=300, drift=-0.002)
+    _seed_prices(db_session, "NEW", seed=3, n=100)
+    result = PortfolioEngine(db_session).construct(["AAPL", "MSFT", "NEW"], "max_sharpe", forecast_model="momentum")
+    assert result["excluded_symbols"] == ["NEW"]
+    assert result["expected_returns"]["AAPL"] > 0 > result["expected_returns"]["MSFT"]
+    assert result["weights"]["AAPL"] > 0.9
+
+
+def test_covariance_choice_is_respected(db_session):
+    for i, symbol in enumerate(("AAPL", "MSFT")):
+        _seed_prices(db_session, symbol, seed=i)
+    shrunk = PortfolioEngine(db_session)._covariance_matrix(["AAPL", "MSFT"])
+    sample = PortfolioEngine(db_session, covariance="sample")._covariance_matrix(["AAPL", "MSFT"])
+    assert abs(shrunk.iloc[0, 1]) < abs(sample.iloc[0, 1])
+    with pytest.raises(ValueError, match="covariance"):
+        PortfolioEngine(db_session, covariance="magic")

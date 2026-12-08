@@ -4,7 +4,13 @@ RiskEngine: computes per-symbol risk metrics over a trailing window
 window, since tail-risk estimation needs more history to have observed
 enough "bad days" to be meaningful) plus portfolio-level concentration
 risk built on the stored correlations.
+
+Two kinds of number sit side by side. The historical ones describe the window that just ended.
+The model ones look ahead MODEL_HORIZON sessions: GARCH(1,1)-t volatility, and Monte Carlo VaR/CVaR
+using GARCH-simulated shocks. A model that can't be fitted is left out, never replaced by a guess.
 """
+
+import logging
 
 import numpy as np
 import pandas as pd
@@ -16,9 +22,25 @@ from database.models.risk_metric import RiskMetric
 from database.queries import get_price_series
 from risk import metrics
 
-RISK_METRIC_NAMES = {"volatility", "max_drawdown", "var_95", "cvar_95", "sharpe_ratio", "beta"}
+logger = logging.getLogger(__name__)
+
+MODEL_HORIZON = 20
+MODEL_METRIC_NAMES = {"garch_volatility", "mc_prob_loss", "mc_var_95", "mc_cvar_95", "mc_var_99", "mc_cvar_99"}
+RISK_METRIC_NAMES = {"volatility", "max_drawdown", "var_95", "cvar_95", "sharpe_ratio", "beta"} | MODEL_METRIC_NAMES
 
 MIN_OBSERVATIONS = 20  # same "don't trust a statistic from too few points" discipline as the correlation engine
+
+
+def model_risk(prices: pd.Series, horizon: int = MODEL_HORIZON, seed: int = 7) -> dict[str, float]:
+    """Forward-looking risk over `horizon` sessions. {} if the history is too short or the fit fails."""
+    from forecasting import registry
+    try:
+        volatility = registry.create("garch", seed=seed).fit(prices).predict(horizon)
+        simulated = registry.create("mc_gbm_garch", seed=seed).fit(prices).predict(horizon).params["risk"]
+    except Exception as exc:  # noqa: BLE001 - optional numbers; the historical ones still stand
+        logger.warning("model-based risk unavailable: %s", exc)
+        return {}
+    return {"garch_volatility": volatility.annualized_volatility(), **{f"mc_{k}": v for k, v in simulated.items()}}
 
 
 class RiskEngine:
@@ -61,6 +83,8 @@ class RiskEngine:
             "var_95": metrics.historical_var(returns, confidence=0.95),
             "cvar_95": metrics.historical_cvar(returns, confidence=0.95),
         }
+
+        results.update(model_risk(prices))
 
         sharpe = metrics.sharpe_ratio(returns, self.risk_free_rate_annual)
         if sharpe is not None:

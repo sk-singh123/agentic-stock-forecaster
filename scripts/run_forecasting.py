@@ -29,18 +29,24 @@ def main() -> None:
     db = SessionLocal()
     try:
         engine = ForecastingEngine(db, test_size=args.test_size)
+        engine.load_panel(args.symbols)
         for symbol in args.symbols:
             print(f"\n{symbol}:")
             results = engine.run_default_suite(symbol, args.horizon)
             for model_name, r in results.items():
                 if "error" in r:
-                    print(f"  {model_name:<8} FAILED: {r['error']}")
+                    print(f"  {model_name:<13} FAILED: {r['error']}")
+                elif "skipped" in r:
+                    print(f"  {model_name:<13} skipped: {r['skipped']}")
                 elif r["backtest"] is None:
-                    print(f"  {model_name:<8} skipped (insufficient history)")
+                    print(f"  {model_name:<13} skipped (insufficient history)")
+                elif r.get("target") == "volatility":
+                    bt = r["backtest"]
+                    print(f"  {model_name:<13} QLIKE={bt['qlike']:.3f}  volatility forecast {r['annualized_volatility']:.1%} a year")
                 else:
                     bt = r["backtest"]
                     mape_str = f"{bt['mape']:.2f}%" if bt["mape"] is not None else "n/a"
-                    print(f"  {model_name:<8} MAE={bt['mae']:.3f}  RMSE={bt['rmse']:.3f}  MAPE={mape_str}  (forecasted {r['n_forecasted']} days)")
+                    print(f"  {model_name:<13} MAE={bt['mae']:.3f}  RMSE={bt['rmse']:.3f}  MAPE={mape_str}  (forecasted {r['n_forecasted']} days)")
     finally:
         db.close()
 

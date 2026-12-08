@@ -29,6 +29,7 @@ class PipelineState(TypedDict, total=False):
     correlation_pairs: int
     graph_summary: dict                  # {n_nodes, n_edges}
     forecasts: dict                      # {symbol: {model_name: {...}}}
+    selected_models: dict                # {symbol: {target group: model name}}, chosen on held-out data
     risk_summary: dict                   # {symbol: {...}}, plus "portfolio_concentration"
     critiques: dict                      # {symbol: {objections, confidence_level, ...}} — see critic/engine.py
     explanations: dict                   # {symbol: str}

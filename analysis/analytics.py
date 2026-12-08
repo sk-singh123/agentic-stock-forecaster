@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from risk.engine import model_risk
 from technical_indicators.formulas import compute_all_indicators
 
 
@@ -53,6 +54,12 @@ def risk_analysis(prices, weights, benchmark=None, horizon=20, seed=42):
                        "annualized_downside": float(np.sqrt(np.mean(np.minimum(r, 0)**2))*np.sqrt(252)),
                        "max_drawdown": float((path/path.cummax()-1).min()),
                        "daily_VaR_95_loss": -quantile, "daily_CVaR_95_loss": -float(r[r<=quantile].mean()), "beta": beta}
+        # Forward-looking numbers from the same models the forecasting tab evaluates.
+        level = prices[symbol].dropna() if symbol in prices else (1 + (prices.pct_change(fill_method=None).dropna() @ w)).cumprod()
+        model = model_risk(level, horizon)
+        rows[symbol].update(garch_annualized_volatility=model.get("garch_volatility"),
+                            mc_VaR_95_loss=model.get("mc_var_95"), mc_CVaR_95_loss=model.get("mc_cvar_95"),
+                            mc_VaR_99_loss=model.get("mc_var_99"), mc_CVaR_99_loss=model.get("mc_cvar_99"))
     # Joint moving-block bootstrap preserves cross-sectional dependence and short serial patterns.
     rng = np.random.default_rng(seed)
     blocks = rng.integers(0, len(returns)-4, size=(2000, int(np.ceil(horizon/5))))
@@ -68,4 +75,4 @@ def risk_analysis(prices, weights, benchmark=None, horizon=20, seed=42):
     return {"current": rows, "scenarios": scenarios, "risk_contribution": dict(zip(prices.columns, contribution.tolist())),
             "concentration_HHI": float(np.sum(w*w)), "observations": len(returns), "horizon_sessions": horizon,
             "as_of": str(returns.index[-1].date()), "seed": seed,
-            "assumptions": "Daily-close data, not live. Returns and loss measures are fractions; volatility/downside annualized using 252 sessions. VaR/CVaR are historical one-session 95% loss measures; negative losses indicate gains. Drawdown uses the aligned risk window. Forward scenarios use 2,000 joint 5-session block bootstrap paths and daily rebalancing to fixed weights, without costs. Probabilities are conditional on this historical resampling model, not calibrated future event probabilities; regime shifts may be worse."}
+            "assumptions": "Daily-close data, not live. Returns and loss measures are fractions; volatility/downside annualized using 252 sessions. VaR/CVaR are historical one-session 95% loss measures; negative losses indicate gains. Drawdown uses the aligned risk window. garch_annualized_volatility is a GARCH(1,1)-t forecast for the horizon; mc_ losses are 10,000 simulated paths over the horizon with GARCH shocks (blank when the history is under 250 sessions or the fit fails). Forward scenarios use 2,000 joint 5-session block bootstrap paths and daily rebalancing to fixed weights, without costs. Probabilities are conditional on this historical resampling model, not calibrated future event probabilities; regime shifts may be worse."}

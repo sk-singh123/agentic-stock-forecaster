@@ -148,12 +148,15 @@ class ChatSession:
         series = get_price_series(self.db, args.symbol)
         series.index = pd.to_datetime(series.index)
         country = "India" if args.symbol.endswith((".NS", ".BO")) else "US"
-        result = evaluate(series, args.horizon, ("naive", "drift", "theta"), 6, country)
+        result = evaluate(series, args.horizon, ("naive", "arima", "garch"), 6, country)
         best = result["selected_model"]
         model = result["models"][best]
+        volatility = result["volatility"]
         return {"symbol": args.symbol, "horizon": args.horizon, "selected_model": best,
                 "last_close": round(float(series.iloc[-1]), 2), "forecast_end": round(model["future"][-1], 2),
                 "band": [round(model["lower"][-1], 2), round(model["upper"][-1], 2)],
+                "volatility_model": volatility["selected_model"],
+                "forecast_volatility": round(volatility["models"][volatility["selected_model"]]["annualized_volatility"], 4),
                 "holdout_mase": round(model["mase"], 3) if model["mase"] is not None else None,
                 "dates": [result["dates"][0], result["dates"][-1]], "calendar_warning": result["calendar_warning"]}
 
@@ -230,8 +233,9 @@ def describe(tool: str, output: dict) -> str:
     if tool == "forecast":
         warning = f" {output['calendar_warning']}" if output.get("calendar_warning") else ""
         return (f"{output['symbol']}: the {output['selected_model']} model, chosen on held-out data, puts the price "
-                f"near {output['forecast_end']} on {output['dates'][1]} ({output['horizon']} sessions), with a band "
-                f"of {output['band'][0]} to {output['band'][1]}. Last close {output['last_close']}. "
+                f"near {output['forecast_end']} on {output['dates'][1]} ({output['horizon']} sessions), with a 95% "
+                f"interval of {output['band'][0]} to {output['band'][1]}. Volatility forecast: "
+                f"{output['forecast_volatility']:.1%} a year ({output['volatility_model']}). Last close {output['last_close']}. "
                 f"Held-out MASE {output['holdout_mase']}: error relative to a one-day naive step in training, so "
                 f"multi-day forecasts sit above 1 even for good models; compare it across models.{warning}")
     if tool == "risk":

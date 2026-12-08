@@ -18,6 +18,7 @@ from database.models.price import PriceBar
 from database.models.risk_metric import RiskMetric
 from database.models.screening_result import StockScreeningResult
 from database.models.technical_indicator import TechnicalIndicatorValue
+from forecasting import registry
 
 PREFERRED_SOURCE_ORDER = ["yfinance", "alpha_vantage"]
 
@@ -100,9 +101,10 @@ def get_latest_forecasts(db: Session, symbol: str) -> dict[str, dict]:
         return {}
     rows = db.query(PriceForecast).filter_by(symbol=symbol, as_of_date=latest_as_of).all()
 
+    known = set(registry.all_models())  # rows from models this version no longer has are ignored
     by_model: dict[str, PriceForecast] = {}
     for r in rows:
-        if r.model_name not in by_model or r.horizon_days > by_model[r.model_name].horizon_days:
+        if r.model_name in known and (r.model_name not in by_model or r.horizon_days > by_model[r.model_name].horizon_days):
             by_model[r.model_name] = r
 
     return {

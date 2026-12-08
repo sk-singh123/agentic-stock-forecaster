@@ -1,4 +1,7 @@
 """Presentation helpers only: all computations live in services."""
+import json
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -92,35 +95,85 @@ def correlations(ctx, frames):
     st.dataframe(pd.DataFrame(result["counts"]))
 
 
+def _band_chart(frame, dates, centre, entry, name):
+    fig = go.Figure(go.Scatter(x=frame.index[-120:], y=frame.adj_close.iloc[-120:], name="Historical adjusted close"))
+    for level, opacity in ((95, 0.15), (80, 0.30)):
+        low, high = entry[f"lower_{level}"], entry[f"upper_{level}"]
+        fig.add_trace(go.Scatter(x=dates, y=high, line={"width": 0}, showlegend=False, hoverinfo="skip"))
+        fig.add_trace(go.Scatter(x=dates, y=low, name=f"{level}% interval", fill="tonexty", line={"width": 0},
+                                 fillcolor=f"rgba(31,119,180,{opacity})"))
+    fig.add_trace(go.Scatter(x=dates, y=centre, name=name))
+    st.plotly_chart(fig)
+
+
 def forecast_result(ctx, symbol, frame):
     result = (ctx.get("forecasting") or {}).get(symbol)
     if not result or "models" not in result:
         st.info("Forecast not computed for this stock in this run.")
         return
-    st.write(f"Validation-selected model: {result['selected_model']}")
     if result.get("calendar_warning"):
         st.warning(result["calendar_warning"])
-    st.caption(f"Forecast origin: {frame.index[-1].date()}. Dates follow the exchange calendar after that data cutoff; delayed or deliberately historical inputs can produce dates that have already elapsed. Reselect with refreshed history for a current forecast.")
-    st.dataframe(pd.DataFrame({m: {k: v for k, v in r.items() if k in {"selection_mae", "mae", "rmse", "mase", "directional_accuracy", "coverage"}} for m,r in result["models"].items()}).T)
-    st.caption("MAE/RMSE in price currency; MASE relative to in-training one-step naive error. Directional accuracy compares each horizon's change from the cutoff; coverage is the fraction of held-out points in that model's band.")
-    if not result["models"]:
-        st.warning("All final fits failed")
-        return
-    name = st.selectbox("Model and its own interval", list(result["models"]), key=f"model_{ctx.run_id}_{symbol}")
-    model = result["models"][name]
-    fig = go.Figure(go.Scatter(x=frame.index[-120:], y=frame.adj_close.iloc[-120:], name="Historical adjusted close"))
-    fig.add_trace(go.Scatter(x=result["dates"], y=model["upper"], name=f"{name} upper", line={"width":0}))
-    fig.add_trace(go.Scatter(x=result["dates"], y=model["lower"], name=f"{name} lower", fill="tonexty", line={"width":0}))
-    fig.add_trace(go.Scatter(x=result["dates"], y=model["future"], name=name))
-    st.plotly_chart(fig)
-    st.caption(model["interval_method"])
-    st.line_chart(pd.DataFrame({"Actual": model["actual"], "Predicted": model["predicted"]}, index=pd.to_datetime(result["holdout_dates"])))
-    st.bar_chart(pd.DataFrame({"Prediction error":model["errors"]},index=pd.to_datetime(result["holdout_dates"])))
-    st.caption(result["note"])
+    if result.get("skipped"):
+        st.info("Skipped: " + "; ".join(result["skipped"].values()))
     if result["failures"]:
         st.warning(str(result["failures"]))
+    st.caption(f"Forecast origin: {frame.index[-1].date()}. Dates follow the exchange calendar after that data cutoff; delayed or deliberately historical inputs can produce dates that have already elapsed. Reselect with refreshed history for a current forecast.")
+    returns, volatility, distribution = st.tabs(["Return", "Volatility", "Distribution"])
+
+    with returns:
+        st.write(f"Picked on earlier data: {result['selected_model']}")
+        keys = ["selection_mae", "mae", "rmse", "mase", "directional_accuracy", "coverage"]
+        st.dataframe(pd.DataFrame({m: {k: r[k] for k in keys} for m, r in result["models"].items()}).T)
+        st.caption("MAE/RMSE in price currency, on a final block no model was picked on; selection_mae is what they were picked on. MASE is relative to the in-training one-day naive error. Directional accuracy compares each day's change from the cutoff. Coverage is the share of held-out days inside the 95% interval. One block is thin evidence: in this project's full study no return model reliably beat naive.")
+        names = list(result["models"])
+        name = st.selectbox("Model", names, index=names.index(result["selected_model"]), key=f"model_{ctx.run_id}_{symbol}")
+        model = result["models"][name]
+        _band_chart(frame, result["dates"], model["future"], model, name)
+        st.caption(model["interval_method"])
+        st.line_chart(pd.DataFrame({"Actual": model["actual"], "Predicted": model["predicted"]}, index=pd.to_datetime(result["holdout_dates"])))
+
+    with volatility:
+        group = result["volatility"]
+        if not group["models"]:
+            st.info("No volatility model was selected.")
+        else:
+            st.write(f"Picked on earlier data: {group['selected_model']}")
+            keys = ["annualized_volatility", "selection_qlike", "qlike", "holdout_forecast_volatility", "holdout_realized_volatility"]
+            st.dataframe(pd.DataFrame({m: {k: r[k] for k in keys} for m, r in group["models"].items()}).T)
+            st.caption("annualized_volatility is the forecast for the coming horizon. QLIKE scores a variance forecast against what happened (lower is better). These say how much the price may move, not which way.")
+            fig = go.Figure([go.Scatter(x=result["dates"], y=r["path"], name=m) for m, r in group["models"].items()])
+            fig.update_layout(yaxis_title="Annualized volatility", yaxis_tickformat=".0%")
+            st.plotly_chart(fig)
+
+    with distribution:
+        group = result["distribution"]
+        if not group["models"]:
+            st.info("No Monte Carlo model was selected.")
+        else:
+            st.write(f"Picked on earlier data: {group['selected_model']}")
+            st.dataframe(pd.DataFrame({m: {**r["risk"], "selection_crps": r["selection_crps"], "crps": r["crps"]}
+                                       for m, r in group["models"].items()}).T)
+            st.caption("Losses are positive fractions of today's price at the end of the horizon. VaR 95% is the loss exceeded in 5% of simulated paths; CVaR is the average loss in those paths. CRPS scores the whole distribution (lower is better). The median path is the past average drift, not a price prediction.")
+            names = list(group["models"])
+            name = st.selectbox("Simulation", names, index=names.index(group["selected_model"]), key=f"mc_{ctx.run_id}_{symbol}")
+            _band_chart(frame, result["dates"], group["models"][name]["median"], group["models"][name], f"{name} median")
+
+    st.caption(result["note"])
     with st.expander("Reproducible evaluation settings"):
         st.json({"settings": result["settings"], "cutoffs": result["cutoffs"]})
+
+
+def portfolio_study():
+    """The saved walk-forward comparison of portfolio methods and RL policies; nothing is recomputed here."""
+    path = Path(__file__).resolve().parents[1] / "research/results/strategy_comparison.json"
+    if not path.exists():
+        return
+    study = json.loads(path.read_text(encoding="utf-8"))
+    with st.expander("Portfolio methods and RL policies: locked test period"):
+        for market, block in study["markets"].items():
+            st.markdown(f"**{market}**, {block['period'][0]} to {block['period'][1]}, {len(block['stocks'])} stocks")
+            st.dataframe(pd.DataFrame(block["strategies"]).T)
+        st.caption(study["note"])
 
 
 def risk(ctx):

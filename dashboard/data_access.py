@@ -27,6 +27,7 @@ from database.queries import (
     get_price_series,
     get_recent_news,
 )
+from forecasting import registry
 
 
 def get_latest_screening_table(db: Session) -> pd.DataFrame:
@@ -135,7 +136,7 @@ def get_forecast_series_with_anchor(db: Session, symbol: str) -> dict[str, pd.Se
 
 def get_best_model_name(db: Session, symbol: str) -> str | None:
     """
-    The model with the lowest backtest MAE among ALREADY-STORED results for
+    The return model with the lowest backtest MAE among ALREADY-STORED results for
     this symbol's most recent as_of_date — a read-only lookup for the
     dashboard, deliberately NOT re-running ForecastingEngine.best_model()
     (which would recompute and re-fit every model just to render a chart).
@@ -144,6 +145,7 @@ def get_best_model_name(db: Session, symbol: str) -> str | None:
     if latest_as_of is None:
         return None
     rows = db.query(ForecastBacktestResult).filter_by(symbol=symbol, as_of_date=latest_as_of).all()
+    rows = [r for r in rows if r.model_name in registry.models_for("return")]
     if not rows:
         return None
     return min(rows, key=lambda r: r.mae).model_name
@@ -155,10 +157,8 @@ def get_forecast_bounds_with_anchor(db: Session, symbol: str) -> dict[str, pd.Da
     lower_bound, and upper_bound as a DataFrame per model — for plotting
     an honest confidence band, not just a falsely-precise point line.
 
-    Not every model computes a confidence interval (naive, drift, ets,
-    ensemble, nhits currently don't) — for those, lower_bound/upper_bound
-    are NaN, and the caller should skip drawing a band for that model
-    rather than plotting a fake one.
+    A row stored without an interval has NaN bounds, and the caller should
+    skip drawing a band for it rather than plotting a fake one.
 
     The anchor row uses the last historical price for ALL THREE columns,
     so a plotted band visually pinches to a single point at "today"

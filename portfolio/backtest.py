@@ -1,7 +1,7 @@
 """
 Walk-forward backtest of a PORTFOLIO CONSTRUCTION strategy — distinct from
 forecasting/backtesting.py, which backtests individual FORECAST MODELS
-(does NHITS predict AAPL's price accurately). This module backtests the
+(does ARIMA predict AAPL's price accurately). This module backtests the
 ALLOCATION decision itself: if you'd rebalanced using this method every
 N days, historically, what would your equity curve have looked like.
 
@@ -9,20 +9,12 @@ N days, historically, what would your equity curve have looked like.
 IMPORTANT SCOPE LIMITATION — read before trusting max_sharpe results here
 ============================================================================
 max_sharpe needs an expected-return estimate at EVERY historical rebalance
-date. Getting that from the real forecasting pipeline (NHITS training +
-the full 7-model suite) at every rebalance point across a multi-year
-backtest would mean re-training NHITS potentially dozens of times — not
-practical on consumer hardware, and not what this module does.
-
-Instead, expected returns here come from TRAILING MOMENTUM (the mean
+date. Refitting the forecasting models at each one is too slow to do on
+request, so expected returns here come from TRAILING MOMENTUM (the mean
 realized return over `expected_return_lookback_days` before each rebalance
-date) — a standard, honest, always-computable-from-history proxy used
-throughout quant research, but NOT the same thing as "the ensemble
-forecast model." A backtest showing max_sharpe outperforming here is
-evidence that mean-variance optimization on a momentum signal beats naive
-allocation — it is NOT evidence that PortfolioEngine's forecast-driven
-LIVE allocation (portfolio/engine.py, which uses the real NHITS/ARIMA/
-ensemble forecasts) would perform the same way. Don't conflate the two.
+date). That is NOT the same as max_sharpe on this project's own forecasts;
+research/portfolio_backtest.py tests those, using the walk-forward forecasts
+saved by the forecast study.
 
 min_variance and risk_parity have no such caveat — they only need
 covariance, estimated the same way (trailing historical returns) both

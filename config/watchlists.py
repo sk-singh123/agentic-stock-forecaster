@@ -7,7 +7,7 @@ machine (8GB VRAM / 16GB RAM), not as investment recommendations — this projec
 gives no investment advice, and neither does this file. The selection criteria:
 
   - Large, liquid, well-covered names: clean/gap-free price history from
-    yfinance/Alpha Vantage (matters for ARIMA/NHITS, which need decent
+    yfinance/Alpha Vantage (matters for ARIMA and GARCH, which need decent
     unbroken history), complete SEC EDGAR XBRL filings (smaller or less-
     followed companies often have missing/inconsistent XBRL tags, which
     shows up as gaps in financial_metrics), and dense Finnhub news coverage
@@ -20,11 +20,9 @@ gives no investment advice, and neither does this file. The selection criteria:
   - A spread of beta/volatility profiles, so risk/engine.py's beta,
     volatility, and Sharpe numbers show real variation instead of
     clustering near 1.0 for everything.
-  - Kept small (5-8 symbols) because forecasting_node.py runs the full
-    7-model suite sequentially, once per symbol that passes screening —
-    total runtime scales roughly linearly with universe size, and NHITS
-    (even CPU-only, see forecasting/models/neural_model.py) is the slowest
-    of the seven models per symbol.
+  - Kept small (5-8 symbols) because forecasting_node.py runs every
+    enabled model sequentially, once per symbol that passes screening —
+    total runtime scales roughly linearly with universe size.
 
 "demo" is deliberately small and every symbol should comfortably pass most
 screening criteria. "demo_extended" is a slightly larger candidate pool for

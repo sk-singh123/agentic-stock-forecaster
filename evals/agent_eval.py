@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 import tempfile
@@ -90,15 +91,14 @@ def bullish_model_suite():
     """Adds a model that always predicts +15%, so the suite disagrees by far more than the critic's 3% rule."""
     import forecasting.engine as fe
 
-    class Bullish:
-        def fit(self, train):
-            self.last = float(train.iloc[-1])
-            return self
+    from forecasting.models.arima_model import ARIMAForecaster
 
-        def predict(self, horizon):
-            import numpy as np
-            return np.full(horizon, self.last * 1.15)
-    return {**fe.DEFAULT_MODELS, "theta": lambda horizon: Bullish()}
+    class Bullish(ARIMAForecaster):
+        def _predict(self, horizon, n_paths=None):
+            result = super()._predict(horizon, n_paths)
+            result.point[:] = math.log(1.15)
+            return result
+    return {**fe.DEFAULT_MODELS, "arima": lambda horizon: Bullish()}
 
 
 def slow(seconds):

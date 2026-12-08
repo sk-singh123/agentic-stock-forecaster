@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = 4096
     # How long Ollama keeps the model resident in VRAM after a request
     # with no new requests. Shorter means the RAG explainer and any other
-    # GPU-heavy step (e.g. NHITS, if you re-enable GPU for it) aren't
+    # GPU-heavy step aren't
     # fighting the chat model for VRAM at the same time; longer avoids
     # reload latency on the next question. "5m" is Ollama's own default;
     # set to "0" to unload immediately after each response.
@@ -104,16 +104,9 @@ class Settings(BaseSettings):
     api_max_concurrent_runs: int = 1
     api_cache_ttl_s: int = 6 * 3600
 
-    # --- NHITS accelerator (forecasting/models/neural_model.py) ---
-    # "auto" lets PyTorch Lightning pick the GPU when one's available. On
-    # a shared 8GB card that also runs an Ollama chat model, this can
-    # compete for VRAM — but NHITSForecaster.fit() already falls back to
-    # CPU automatically on any GPU failure and frees cached GPU memory
-    # after every fit/predict, so "auto" is safe to leave as the default
-    # rather than a hard requirement to pick one or the other up front.
-    # Set to "cpu" to never touch the GPU for this model at all, or "gpu"
-    # to require it (no auto-fallback to a slower CPU-only mode).
-    nhits_accelerator: str = "auto"
+    # --- Forecasting models (which ones run: config/models.toml) ---
+    # The neural models need PyTorch. auto = run them unless DEMO_MODE is on; on / off = always / never.
+    heavy_models: Literal["auto", "on", "off"] = "auto"
 
     # --- App Settings ---
     environment: str = "development"
@@ -121,30 +114,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # --- Forecasting concurrency ---
-    # Number of models fit concurrently in ForecastingEngine.run_default_suite().
-    # All 7 models are CPU-bound EXCEPT NHITS, which defaults to
-    # accelerator="auto" (see forecasting/models/neural_model.py) — GPU when
-    # available, with automatic fallback to CPU on any GPU failure. On 16GB
-    # total RAM, running this alongside Postgres + Qdrant containers and a
-    # loaded Ollama model leaves less headroom than a dedicated machine would.
-    # Lower to 2 if you see memory pressure; raise if you have more free RAM/cores.
+    # Models fit at the same time for one stock. Neural training takes its own lock, so this
+    # only speeds up the statistical models. Lower it if memory is tight.
     forecasting_max_workers: int = 4
-
-    # Number of SYMBOLS forecast concurrently by agents/nodes/forecasting_node.py
-    # (each symbol still internally runs forecasting_max_workers models
-    # concurrently — total concurrent model fits is roughly the product of
-    # the two settings). Default is 1 (fully sequential, the original,
-    # tested behavior) rather than defaulting to parallel, deliberately:
-    # if NHITS is GPU-capable (the "auto" default above), running MULTIPLE
-    # symbols' NHITS fits concurrently means multiple overlapping GPU
-    # allocations BEFORE any single fit's post-fit torch.cuda.empty_cache()
-    # cleanup has run — on a shared 8GB card also running an Ollama chat
-    # model, this is a real path back to the exact VRAM contention this
-    # project already spent real effort diagnosing and fixing once (see
-    # nhits_accelerator's docstring and forecasting/models/neural_model.py).
-    # Safe to raise if nhits_accelerator="cpu", or if you have a dedicated
-    # GPU with real headroom to spare — just don't raise it blindly on a
-    # memory-constrained shared setup.
+    # Stocks forecast at the same time by agents/nodes/forecasting_node.py; each gets its own
+    # database session. Total concurrent fits is roughly the product of the two settings.
     forecasting_symbol_parallelism: int = 1
 
     @property

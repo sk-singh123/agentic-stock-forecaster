@@ -20,12 +20,14 @@ def test_demo_mode_runs_select_to_ask_with_no_keys_or_services(tmp_path):
            "QDRANT_MODE": "local", "QDRANT_LOCAL_PATH": str(tmp_path / "qdrant"), "EMBEDDING_PROVIDER": "hash",
            "LLM_CALL_LOG": str(tmp_path / "llm.jsonl"), "FINNHUB_API_KEY": "", "GROQ_API_KEY": "", "GEMINI_API_KEY": ""}
     out = tmp_path / "summary.json"
-    done = subprocess.run([sys.executable, "scripts/demo_smoke.py", "--n", "4", "--models", "naive,drift,theta",
+    done = subprocess.run([sys.executable, "scripts/demo_smoke.py", "--n", "4", "--models", "naive,arima,garch,mc_gbm,cnn_lstm",
                            "--out", str(out)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
     summary = json.loads(out.read_text())
     assert summary["source"] == "Bundled snapshot" and len(summary["symbols"]) == 4
-    assert all(f["fitted"] == ["drift", "naive", "theta"] for f in summary["forecasts"].values())
+    for f in summary["forecasts"].values():
+        assert f["fitted"] == ["arima", "naive"] and f["volatility"] in ("garch", "rolling_std") and f["distribution"] == "mc_gbm"
+        assert "light mode" in f["skipped"]["cnn_lstm"]
     assert set(summary["critics"]) == set(summary["symbols"])
     assert summary["skipped_llm_steps"] == ["ask", "news_sentiment"]
     assert "LLM_PROVIDER=none" in summary["ask"]["answer"]

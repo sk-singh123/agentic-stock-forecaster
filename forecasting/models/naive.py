@@ -1,37 +1,29 @@
-"""
-Dependency-free baseline forecasters. Every real model (ARIMA, NHITS) must
-be compared against these — if a fancier model can't beat "predict no
-change," it isn't adding value.
+"""Naive benchmark: the price stays where it is (zero expected log return).
+
+Every return model has to beat this one. The interval is a driftless random walk whose daily
+standard deviation comes from the last `vol_window` returns.
 """
 
 import numpy as np
-import pandas as pd
+
+from forecasting.models.base import BaseForecaster, ForecastResult, log_returns, normal_interval
 
 
-class NaiveForecaster:
-    """Predicts the last observed value repeated for the entire horizon."""
-
+class NaiveForecaster(BaseForecaster):
     name = "naive"
+    target = "return"
+    min_history = 3
 
-    def fit(self, train: pd.Series) -> "NaiveForecaster":
-        self._last_value = float(train.iloc[-1])
-        return self
+    def __init__(self, vol_window: int = 250, seed: int = 7):
+        super().__init__(seed)
+        self.vol_window = vol_window
 
-    def predict(self, horizon: int) -> np.ndarray:
-        return np.full(horizon, self._last_value)
+    def _fit(self, history, **kwargs):
+        r = log_returns(history)[-self.vol_window:]
+        self.sigma = float(np.sqrt(np.mean(r ** 2)))
 
-
-class DriftForecaster:
-    """Extrapolates the average daily change observed in the training series."""
-
-    name = "drift"
-
-    def fit(self, train: pd.Series) -> "DriftForecaster":
-        self._last_value = float(train.iloc[-1])
-        n = len(train)
-        self._drift = float((train.iloc[-1] - train.iloc[0]) / (n - 1)) if n > 1 else 0.0
-        return self
-
-    def predict(self, horizon: int) -> np.ndarray:
-        steps = np.arange(1, horizon + 1)
-        return self._last_value + self._drift * steps
+    def _predict(self, horizon, n_paths=None):
+        point = np.zeros(horizon)
+        sd = self.sigma * np.sqrt(np.arange(1, horizon + 1))
+        lower, upper = normal_interval(point, sd)
+        return ForecastResult(self.name, self.target, point, lower, upper, sd=sd, params={"daily_sigma": self.sigma})

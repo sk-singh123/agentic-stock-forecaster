@@ -37,8 +37,8 @@ def main() -> None:
     parser.add_argument("--watchlist", choices=sorted(WATCHLISTS))
     parser.add_argument("--method", choices=sorted(STRATEGIES), default="max_sharpe")
     parser.add_argument(
-        "--forecast-model", default="ensemble",
-        help="Which stored forecast model to use for expected returns (default: ensemble)",
+        "--forecast-model", default="arima", choices=["arima", "cnn_lstm", "gnn_lstm", "naive", "momentum"],
+        help="Where expected returns come from: a stored return forecast, or momentum (default: arima)",
     )
     parser.add_argument("--max-weight", type=float, default=1.0, help="Cap on any single position (0-1)")
     parser.add_argument("--min-weight", type=float, default=0.0)

@@ -23,8 +23,8 @@ def without_calendar(real_import):
 def test_forecasts_work_without_calendar_package():
     prices = pd.Series(100+np.arange(400)*.1, index=pd.bdate_range(end="2026-09-29",periods=400))
     with patch("builtins.__import__",side_effect=without_calendar(builtins.__import__)):
-        result = evaluate(prices,20,["naive","drift","lag_ridge"],8)
-        assert set(result["models"]) >= {"naive","drift","lag_ridge"}
+        result = evaluate(prices,20,["naive","arima"],8)
+        assert set(result["models"]) >= {"naive","arima"}
         assert result["dates"][0]=="2026-09-30"
         assert future_dates("US","2026-07-02",1)[0]==pd.Timestamp("2026-07-06")
         assert future_dates("India","2026-10-01",1)[0]==pd.Timestamp("2026-10-05")

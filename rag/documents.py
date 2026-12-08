@@ -58,6 +58,12 @@ RISK_DISPLAY: dict[str, tuple[str, str]] = {
     "cvar_95": ("95% Conditional VaR (Expected Shortfall)", "pct"),
     "sharpe_ratio": ("Sharpe ratio", "ratio"),
     "beta": ("beta relative to the benchmark", "ratio"),
+    "garch_volatility": ("GARCH-forecast annualized volatility over the next 20 sessions", "pct"),
+    "mc_prob_loss": ("simulated probability of a loss over the next 20 sessions", "pct"),
+    "mc_var_95": ("simulated 20-session Value at Risk (95%)", "pct"),
+    "mc_cvar_95": ("simulated 20-session Conditional VaR (95%)", "pct"),
+    "mc_var_99": ("simulated 20-session Value at Risk (99%)", "pct"),
+    "mc_cvar_99": ("simulated 20-session Conditional VaR (99%)", "pct"),
 }
 
 

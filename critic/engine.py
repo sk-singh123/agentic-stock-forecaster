@@ -26,7 +26,7 @@ nobody reads.
 
 Each objection criterion, and exactly why it's a legitimate concern:
 
-  forecast_dispersion   — the 7 models' predicted prices for the same
+  forecast_dispersion   — the return models' predicted prices for the same
                            horizon disagree by more than a threshold
                            fraction of the current price. Wide disagreement
                            among independently-fit models is real evidence
@@ -38,7 +38,12 @@ Each objection criterion, and exactly why it's a legitimate concern:
                            statistically indistinguishable from that
                            model just being wrong by its usual amount —
                            a real, checkable objection, not a vague one.
-  high_volatility        — stored annualized volatility exceeds a threshold.
+  high_volatility        — stored annualized volatility, measured or GARCH-forecast,
+                           exceeds a threshold.
+  rising_volatility      — the GARCH forecast is well above the past year's volatility,
+                           so risk numbers based on the past year understate it.
+  tail_risk              — the Monte Carlo 95% CVaR over the next 20 sessions exceeds
+                           a threshold.
   large_drawdown_history — stored max_drawdown exceeds a threshold.
   negative_sentiment     — stored aggregate news sentiment is negative
                            beyond a threshold.
@@ -64,6 +69,7 @@ from database.queries import (
     get_price_series,
     screening_result_to_dict,
 )
+from forecasting import registry
 
 def currency_symbol(symbol: str) -> str:
     # NSE/BSE tickers are priced in rupees; everything else this project covers is in dollars.
@@ -73,6 +79,8 @@ def currency_symbol(symbol: str) -> str:
 DEFAULT_THRESHOLDS = {
     "forecast_dispersion_pct": 0.03,   # models' predicted-price range exceeds 3% of current price
     "high_volatility": 0.40,           # annualized volatility above 40%
+    "rising_volatility_ratio": 1.25,   # GARCH forecast more than 1.25x the past year's volatility
+    "tail_loss": 0.20,                 # average simulated loss in the worst 5% of 20-session outcomes above 20%
     "large_max_drawdown": -0.30,       # max_drawdown more negative than -30%
     "negative_sentiment": -0.15,       # mean_sentiment below -0.15 (on a -1..+1 scale)
     "min_data_completeness": 0.50,     # screening completeness below 50%
@@ -82,6 +90,8 @@ SEVERITY = {
     "forecast_dispersion": "medium",
     "signal_vs_noise": "high",
     "high_volatility": "medium",
+    "rising_volatility": "low",
+    "tail_risk": "medium",
     "large_drawdown_history": "medium",
     "negative_sentiment": "low",
     "incomplete_data": "high",
@@ -103,7 +113,8 @@ class CriticEngine:
         in that same number, not a separate free-form claim)."""
         objections = []
 
-        forecasts = get_latest_forecasts(self.db, symbol)
+        # Monte Carlo medians aren't opinions about direction, so only return models are compared.
+        forecasts = {m: f for m, f in get_latest_forecasts(self.db, symbol).items() if registry.target_of(m) == "return"}
         current_price = self._current_price(symbol)
         if forecasts and current_price is not None:
             objections.extend(self._check_forecast_dispersion(forecasts, current_price, symbol))
@@ -185,14 +196,33 @@ class CriticEngine:
 
     def _check_risk(self, risk: dict) -> list[dict]:
         objections = []
-        vol = risk.get("volatility")
+        measured, forecast = risk.get("volatility"), risk.get("garch_volatility")
+        vol = max((v for v in (measured, forecast) if v is not None), default=None)
         if vol is not None and vol > self.thresholds["high_volatility"]:
             objections.append({
                 "criterion": "high_volatility",
                 "severity": SEVERITY["high_volatility"],
-                "evidence": f"annualized volatility {vol:.1%} exceeds threshold {self.thresholds['high_volatility']:.1%}",
+                "evidence": f"{'GARCH-forecast' if vol == forecast else 'measured'} annualized volatility {vol:.1%} exceeds threshold {self.thresholds['high_volatility']:.1%}",
                 "explanation": "This symbol's price history shows unusually high volatility relative to "
                                "the threshold — any point forecast carries wider real-world uncertainty than usual.",
+            })
+        ratio = self.thresholds["rising_volatility_ratio"]
+        if measured and forecast and forecast > ratio * measured:
+            objections.append({
+                "criterion": "rising_volatility",
+                "severity": SEVERITY["rising_volatility"],
+                "evidence": f"GARCH forecasts {forecast:.1%} annualized volatility against {measured:.1%} measured over "
+                            f"the past year ({forecast / measured:.2f}x, threshold {ratio:.2f}x)",
+                "explanation": "Volatility is rising, so risk figures taken from the past year understate what's ahead.",
+            })
+        tail = risk.get("mc_cvar_95")
+        if tail is not None and tail > self.thresholds["tail_loss"]:
+            objections.append({
+                "criterion": "tail_risk",
+                "severity": SEVERITY["tail_risk"],
+                "evidence": f"Monte Carlo 95% CVaR over 20 sessions is {tail:.1%}, above threshold {self.thresholds['tail_loss']:.1%}",
+                "explanation": "In the worst 5% of simulated outcomes the average loss is larger than the threshold. "
+                               "The simulation assumes the recent past is a fair guide; a real crisis can be worse.",
             })
         mdd = risk.get("max_drawdown")
         if mdd is not None and mdd < self.thresholds["large_max_drawdown"]:

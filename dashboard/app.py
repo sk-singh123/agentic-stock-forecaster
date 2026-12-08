@@ -20,7 +20,8 @@ from analysis.providers import collect_candidates
 from analysis.workflow import analyze
 from analysis.fundamentals import fetch_fundamentals
 from database.run_store import persist
-from forecasting.workflow import evaluate
+from forecasting import registry
+from forecasting.workflow import DEFAULT_MODELS, evaluate
 from news.scoped import fetch_news, score_articles
 from critic.scoped import assess
 from rag.context_assistant import ask, compare, SECTIONS
@@ -62,8 +63,8 @@ def llm_label():
 
 
 @st.cache_data(ttl=86400, max_entries=64, show_spinner=False)
-def cached_evaluation(run_id, series, horizon, names, folds, country):
-    return evaluate(series, horizon, names, folds, country)
+def cached_evaluation(run_id, symbol, history, horizon, names, folds, country, _panel):
+    return evaluate(history, horizon, names, folds, country, panel=_panel, symbol=symbol)
 
 
 def save(ctx):
@@ -148,22 +149,28 @@ def selection_controls():
 
 def forecasting(ctx, frames):
     st.title("Forecasting")
-    st.caption("Models run only when requested. Historical periods and future horizon are separate settings.")
-    names = st.multiselect("Models to compare", ["naive", "drift", "ets", "theta", "arima", "lag_ridge", "nhits"], default=["naive", "drift", "ets", "theta", "lag_ridge"])
+    st.caption("Models run only when requested. Return, volatility and distribution models are scored separately, because they forecast different things.")
+    names = st.multiselect("Models to compare", [n for g in registry.TARGET_GROUPS for n in registry.enabled(g)],
+                           default=list(DEFAULT_MODELS))
     folds = st.slider("Chronological evaluation origins", 4, 20, 8)
     saved = ctx.get("forecast_settings")
     requested = {"names": sorted(names), "folds": folds, "horizon": ctx.horizon}
     if saved and saved != requested:
         st.warning("Displayed forecasts use the previous saved model settings; run evaluation to apply these controls.")
-    if "nhits" in names:
-        st.warning("NHITS is optional and resource-intensive: multiple CPU training fits per stock. Requires NeuralForecast/Torch dependencies.")
+    heavy = [n for n in names if registry.is_heavy(n)]
+    blocked = {n: registry.unavailable_reason(n) for n in heavy if registry.unavailable_reason(n)}
+    if blocked:
+        st.info("; ".join(blocked.values()))
+    elif heavy:
+        st.warning(f"{', '.join(heavy)} retrain a network at every evaluation origin, so this can take a few minutes.")
     if st.button("Run forecasts and held-out evaluation", type="primary"):
         results = {}
         progress = st.progress(0, text="Starting chronological evaluation")
         for i, symbol in enumerate(ctx.symbols):
             progress.progress(i/len(ctx.symbols), text=f"Fitting {symbol} — models and cutoffs")
             try:
-                results[symbol] = cached_evaluation(ctx.run_id, frames[symbol].adj_close, ctx.horizon, tuple(names), folds, ctx.country)
+                results[symbol] = cached_evaluation(ctx.run_id, symbol, frames[symbol][["adj_close", "volume"]], ctx.horizon,
+                                                    tuple(names), folds, ctx.country, frames)
             except Exception as exc:
                 if isinstance(exc, ModuleNotFoundError):
                     message = f"Missing dependency: {exc.name}. Run python -m pip install -r requirements-core.txt in the same environment as Streamlit, then restart the app."
@@ -181,6 +188,7 @@ def forecasting(ctx, frames):
     if error:
         st.warning(error)
     components.forecast_result(ctx, symbol, frames[symbol])
+    components.portfolio_study()
 
 
 def news(ctx):

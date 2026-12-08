@@ -1,52 +1,27 @@
-"""Chronological model selection, separate holdout, horizon-specific calibration."""
+"""
+Per-stock evaluation for the dashboard and chat: fit every requested model at several past dates,
+pick one per target group on those dates, then score the picks on a final block they never saw.
+
+Groups are never ranked against each other. Return models compete on price error, volatility
+models on QLIKE, Monte Carlo models on CRPS.
+"""
+import hashlib
+
 import numpy as np
 import pandas as pd
-import hashlib
-from forecasting.models.naive import NaiveForecaster, DriftForecaster
-from forecasting.models.arima_model import ARIMAForecaster
-from forecasting.models.ets_model import ExponentialSmoothingForecaster
-from forecasting.models.theta_model import ThetaForecaster
+
+from forecasting import backtesting, registry
+from forecasting.models.base import ForecastResult, ModelUnavailable, as_history
+
+DEFAULT_MODELS = ("naive", "arima", "rolling_std", "ewma", "garch", "egarch", "mc_gbm", "mc_bootstrap")
 
 
-class LagRidge:
-    """Recursive ridge regression on 10 lagged log returns; fit-only standardization."""
-    def fit(self, train):
-        r = np.diff(np.log(train.to_numpy()))
-        x = np.array([r[i-10:i] for i in range(10, len(r))])
-        y = r[10:]
-        self.mean, self.std = x.mean(0), np.maximum(x.std(0), 1e-8)
-        z = np.column_stack([np.ones(len(x)), (x-self.mean)/self.std])
-        penalty = np.eye(11) * 10
-        penalty[0, 0] = 0
-        self.coef = np.linalg.solve(z.T @ z + penalty, z.T @ y)
-        self.last, self.lags = float(train.iloc[-1]), list(r[-10:])
-        return self
-
-    def predict(self, horizon):
-        lags, value, result = self.lags.copy(), self.last, []
-        for _ in range(horizon):
-            r = float(np.r_[1, (np.array(lags[-10:])-self.mean)/self.std] @ self.coef)
-            value *= np.exp(np.clip(r, -.3, .3))
-            result.append(value)
-            lags.append(r)
-        return np.array(result)
-
-
-def factories(names, horizon):
-    choices = {"naive": NaiveForecaster, "drift": DriftForecaster, "arima": ARIMAForecaster,
-               "ets": ExponentialSmoothingForecaster, "theta": ThetaForecaster, "lag_ridge": LagRidge}
-    if "nhits" in names:
-        from forecasting.models.neural_model import NHITSForecaster
-        choices["nhits"] = lambda: NHITSForecaster(horizon=horizon, max_steps=100, accelerator="cpu")
-    return {name: choices[name] for name in dict.fromkeys(["naive", *names])}
-
-
-def point(factory, train, horizon):
-    result = factory().fit(train).predict(horizon)
-    result = np.asarray(result[0] if isinstance(result, tuple) else result, dtype=float)
-    if result.shape != (horizon,) or not np.isfinite(result).all():
-        raise ValueError("Model produced invalid forecasts")
-    return result
+def run_model(name: str, history: pd.DataFrame, horizon: int, panel=None, symbol=None) -> ForecastResult:
+    """Fit one registered model on `history` and forecast. `panel` (symbol -> frame) is used by the neural models only."""
+    model = registry.create(name)
+    if registry.is_heavy(name):
+        return model.fit(history, panel=panel, symbol=symbol).predict(horizon)
+    return model.fit(history).predict(horizon)
 
 
 def _weekdays_after(last, horizon):
@@ -108,63 +83,115 @@ def future_dates(country, last, horizon):
     return future_trading_days(country, last, horizon)[0]
 
 
-def evaluate(series, horizon=20, names=("naive", "drift", "lag_ridge"), folds=8, country="US"):
-    s = series.dropna().sort_index()
-    if not 1 <= horizon <= 63 or folds < 4 or len(s) < 100 + (folds+1)*horizon:
-        raise ValueError("Insufficient history: need 100 training observations plus (folds + 1) × horizon")
-    if s.index.has_duplicates or not np.isfinite(s).all() or (s <= 0).any():
+def _requested(names) -> list[str]:
+    """Registered names, with each group's baseline added when the group is used at all."""
+    names = list(dict.fromkeys(["naive", *names]))
+    if any(registry.target_of(n) == "volatility" for n in names) and "rolling_std" not in names:
+        names.append("rolling_std")
+    return names
+
+
+def _return_entry(fold_results, hold, future, truth, hold_actual, origin_price, scale):
+    predicted = hold.prices()
+    error = predicted - hold_actual
+    low, high = hold.price_interval(95)
+    future_bands = {k: future.price_interval(k) for k in (80, 95)}
+    return {
+        "target": "return", "future": future.prices().tolist(),
+        "lower": future_bands[95][0].tolist(), "upper": future_bands[95][1].tolist(),
+        **{f"{side}_{k}": future_bands[k][i].tolist() for k in (80, 95) for i, side in enumerate(("lower", "upper"))},
+        "interval_method": "The model's own 80% and 95% prediction intervals",
+        "selection_mae": float(np.abs(np.array([r.prices() for r in fold_results]) - truth).mean()),
+        "mae": float(np.abs(error).mean()), "rmse": float(np.sqrt(np.mean(error ** 2))),
+        "mase": float(np.abs(error).mean() / scale) if scale > 0 else None,
+        "directional_accuracy": float(np.mean(np.sign(predicted - origin_price) == np.sign(hold_actual - origin_price))),
+        "coverage": float(np.mean((hold_actual >= low) & (hold_actual <= high))),
+        "actual": hold_actual.tolist(), "predicted": predicted.tolist(), "errors": error.tolist(),
+        "hold_lower": low.tolist(), "hold_upper": high.tolist(), "params": future.params}
+
+
+def _volatility_entry(fold_results, hold, future, fold_rv, hold_rv, horizon):
+    annual = np.sqrt(252)
+    entry = {
+        "target": "volatility",
+        "selection_qlike": float(np.mean([backtesting.qlike(rv, r.cumulative_variance()[-1])
+                                          for rv, r in zip(fold_rv, fold_results)])),
+        "qlike": float(backtesting.qlike(hold_rv, hold.cumulative_variance()[-1])),
+        "holdout_forecast_volatility": hold.annualized_volatility(),
+        "holdout_realized_volatility": float(np.sqrt(hold_rv / horizon) * annual),
+        "annualized_volatility": future.annualized_volatility(),
+        "path": (np.sqrt(future.point) * annual).tolist(), "params": future.params}
+    for level in future.lower:
+        entry[f"lower_{level}"] = (np.sqrt(future.lower[level]) * annual).tolist()
+        entry[f"upper_{level}"] = (np.sqrt(future.upper[level]) * annual).tolist()
+    return entry
+
+
+def _distribution_entry(fold_results, hold, future, fold_returns, hold_return, horizon):
+    risk = future.params["risk"]
+    return {
+        "target": "price_paths",
+        "selection_crps": float(np.mean([backtesting.crps(r, horizon, a) for r, a in zip(fold_results, fold_returns)])),
+        "crps": backtesting.crps(hold, horizon, hold_return),
+        "holdout_inside_95": bool(hold.lower[95][-1] <= hold_return <= hold.upper[95][-1]),
+        "median": future.prices().tolist(),
+        **{f"{side}_{k}": future.price_interval(k)[i].tolist() for k in (80, 95) for i, side in enumerate(("lower", "upper"))},
+        "risk": risk, "paths": future.params["paths"]}
+
+
+def evaluate(series, horizon=20, names=DEFAULT_MODELS, folds=8, country="US", panel=None, symbol=None):
+    """`series`: adjusted closes, or a frame with adj_close (and volume, which the neural models use)."""
+    frame = as_history(series.dropna() if isinstance(series, pd.Series) else series)
+    if frame.index.has_duplicates:
         raise ValueError("Forecasts require unique dates and positive finite prices")
+    s = frame["adj_close"]
+    if not 1 <= horizon <= 63 or folds < 4 or len(s) < 100 + (folds + 1) * horizon:
+        raise ValueError("Insufficient history: need 100 training observations plus (folds + 1) × horizon")
     dates, calendar_warning = future_trading_days(country, s.index[-1], horizon)
-    cuts = [len(s)-(folds+1-i)*horizon for i in range(folds)]
-    registry = factories(names, horizon)
-    paths, failures = {}, {}
-    for name, factory in registry.items():
+    cuts = [len(s) - (folds + 1 - i) * horizon for i in range(folds)]
+    hold_cut = len(s) - horizon
+    logp = np.log(s.to_numpy())
+    names = _requested(names)
+
+    fitted, failures, skipped = {}, {}, {}
+    for name in names:
         try:
-            paths[name] = np.array([point(factory, s.iloc[:cut], horizon) for cut in cuts])
-        except Exception as exc:
+            fitted[name] = [run_model(name, frame.iloc[:cut], horizon, panel, symbol) for cut in (*cuts, hold_cut, len(s))]
+        except ModelUnavailable as exc:
+            skipped[name] = str(exc)
+        except Exception as exc:  # noqa: BLE001 - one model failing must not take the others down
             failures[name] = f"Unavailable or failed: {type(exc).__name__}"
-    if "naive" not in paths:
+    if "naive" not in fitted:
         raise ValueError("Naive baseline failed")
-    truth = np.array([s.iloc[cut:cut+horizon].to_numpy() for cut in cuts])
-    selection_count = max(2, folds//2)
-    selection_mae = {name: float(np.abs(pred[:selection_count]-truth[:selection_count]).mean()) for name, pred in paths.items()}
-    top = sorted(selection_mae, key=selection_mae.get)[:2]
-    if len(top) == 2:
-        ensemble = (paths[top[0]] + paths[top[1]]) / 2
-        score = float(np.abs(ensemble[:selection_count]-truth[:selection_count]).mean())
-        if score < min(selection_mae.values()):
-            paths["ensemble"] = ensemble
-            selection_mae["ensemble"] = score
-    winner = min(selection_mae, key=selection_mae.get)
-    hold_cut = len(s)-horizon
+
+    truth = np.array([s.iloc[cut:cut + horizon].to_numpy() for cut in cuts])
     hold_actual = s.iloc[hold_cut:].to_numpy()
-    models = {}
-    for name, predictions in paths.items():
-        try:
-            def predict(train):
-                if name == "ensemble":
-                    return sum(point(registry[x], train, horizon) for x in top)/2
-                return point(registry[name], train, horizon)
-            hold = predict(s.iloc[:hold_cut])
-            future = predict(s)
-            # Later pre-holdout folds calibrate; held-out observations never affect intervals or winner.
-            errors = np.abs(predictions[selection_count:]-truth[selection_count:])
-            # Small samples: use maximum residual, label exploratory; no promised nominal coverage.
-            radius = np.max(errors, axis=0)
-            scale = float(np.abs(np.diff(s.iloc[:hold_cut])).mean())
-            residual = hold-hold_actual
-            models[name] = {"future": future.tolist(), "lower": (future-radius).tolist(), "upper": (future+radius).tolist(),
-                "interval_method": f"Horizon-specific maximum absolute error from {len(errors)} calibration origins; exploratory, no nominal coverage guarantee",
-                "selection_mae": selection_mae[name], "mae": float(np.abs(residual).mean()),
-                "rmse": float(np.sqrt(np.mean(residual**2))), "mase": float(np.abs(residual).mean()/scale) if scale > 0 else None,
-                "directional_accuracy": float(np.mean(np.sign(hold-s.iloc[hold_cut-1]) == np.sign(hold_actual-s.iloc[hold_cut-1]))),
-                "coverage": float(np.mean(np.abs(residual) <= radius)), "actual": hold_actual.tolist(), "predicted": hold.tolist(),
-                "errors": residual.tolist(), "hold_lower": (hold-radius).tolist(), "hold_upper": (hold+radius).tolist()}
-        except Exception as exc:
-            failures[name] = f"Final fitting failed: {type(exc).__name__}"
-    return {"models": models, "failures": failures, "selected_model": winner,
-            "input_sha256": hashlib.sha256(pd.util.hash_pandas_object(s,index=True).values.tobytes()).hexdigest(),
-            "dates": [str(d.date()) for d in dates], "calendar_warning": calendar_warning, "holdout_dates": [str(d.date()) for d in s.index[hold_cut:]],
-            "cutoffs": [str(s.index[c-1].date()) for c in cuts], "settings": {"horizon": horizon, "folds": folds,
-            "names": list(registry), "country": country, "selection_origins": selection_count, "seed": 0},
+    moves = [logp[cut + horizon - 1] - logp[cut - 1] for cut in (*cuts, hold_cut)]
+    realized = [float(np.sum(np.diff(logp[cut - 1:cut + horizon]) ** 2)) for cut in (*cuts, hold_cut)]
+    scale = float(np.abs(np.diff(s.iloc[:hold_cut])).mean())
+
+    groups = {"return": {}, "volatility": {}, "price_paths": {}}
+    for name, results in fitted.items():
+        past, hold, future = results[:folds], results[folds], results[folds + 1]
+        target = registry.target_of(name)
+        if target == "return":
+            entry = _return_entry(past, hold, future, truth, hold_actual, s.iloc[hold_cut - 1], scale)
+        elif target == "volatility":
+            entry = _volatility_entry(past, hold, future, realized[:folds], realized[folds], horizon)
+        else:
+            entry = _distribution_entry(past, hold, future, moves[:folds], moves[folds], horizon)
+        groups[target][name] = entry
+
+    def pick(group, key):
+        return min(groups[group], key=lambda m: groups[group][m][key]) if groups[group] else None
+
+    return {"models": groups["return"], "selected_model": pick("return", "selection_mae"),
+            "volatility": {"models": groups["volatility"], "selected_model": pick("volatility", "selection_qlike")},
+            "distribution": {"models": groups["price_paths"], "selected_model": pick("price_paths", "selection_crps")},
+            "failures": failures, "skipped": skipped,
+            "input_sha256": hashlib.sha256(pd.util.hash_pandas_object(s, index=True).values.tobytes()).hexdigest(),
+            "dates": [str(d.date()) for d in dates], "calendar_warning": calendar_warning,
+            "holdout_dates": [str(d.date()) for d in s.index[hold_cut:]],
+            "cutoffs": [str(s.index[c - 1].date()) for c in cuts],
+            "settings": {"horizon": horizon, "folds": folds, "names": names, "country": country, "seed": 7},
             "note": "Accuracy of adjusted-price forecasts, not strategy returns. Today's curated selection has survivorship and selection bias."}

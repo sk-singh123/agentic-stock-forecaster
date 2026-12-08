@@ -2,8 +2,8 @@
 Diebold-Mariano test + walk-forward forecast validation: is one forecasting
 model's accuracy SIGNIFICANTLY better than another's, or is the observed
 MAE/RMSE difference plausibly noise? Fixes the same gap tonight's
-portfolio significance testing fixed for strategies — "NHITS had lower MAE
-than ARIMA" is currently just one observed backtest, not a tested claim.
+portfolio significance testing fixed for strategies — "model A had lower MAE
+than model B" is just one observed backtest, not a tested claim.
 
 WHY THIS NEEDS ROLLING-ORIGIN FORECASTS, NOT A SINGLE TRAIN/TEST SPLIT —
 a real design correction made while building this, not a footnote: a first
@@ -155,13 +155,8 @@ def rolling_origin_h_step_errors(series, model_factory, horizon: int, initial_tr
     after that origin. Returns (actual_h_step, predicted_h_step) arrays,
     one entry per origin.
 
-    COST WARNING: this refits the model at every origin. For fast
-    statistical models (naive, drift, ARIMA, ETS, Theta) this is cheap. For
-    NHITS specifically, this means retraining the neural network at every
-    single origin — with many origins this can be genuinely slow. Use a
-    larger `step` (e.g. 5-10) to reduce the number of origins if comparing
-    NHITS this way, or restrict rolling-origin DM comparisons to the
-    faster statistical models.
+    COST WARNING: this refits the model at every origin, which is slow for
+    the neural models. Use a larger `step` (e.g. 10) for those.
     """
     if initial_train_size + horizon > len(series):
         raise ValueError(
@@ -172,7 +167,7 @@ def rolling_origin_h_step_errors(series, model_factory, horizon: int, initial_tr
     n_origins_expected = len(range(initial_train_size, len(series) - horizon + 1, step))
     logger.info(
         "rolling_origin_h_step_errors: %d origin(s) to fit (initial_train_size=%d, horizon=%d, step=%d, "
-        "series length=%d) — this refits the model at EVERY origin; for a slow model (e.g. NHITS) this "
+        "series length=%d) — this refits the model at EVERY origin; for a neural model this "
         "can take a while. Progress logs every 10 origins below.",
         n_origins_expected, initial_train_size, horizon, step, len(series),
     )
@@ -183,8 +178,7 @@ def rolling_origin_h_step_errors(series, model_factory, horizon: int, initial_tr
     while origin + horizon <= len(series):
         train = series.iloc[:origin]
         model = model_factory(horizon).fit(train)
-        prediction = model.predict(horizon)
-        predicted_h_step = prediction[0][-1] if isinstance(prediction, tuple) else prediction[-1]
+        predicted_h_step = model.predict(horizon).prices()[-1]
         actual_h_step = series.iloc[origin + horizon - 1]
         actuals.append(actual_h_step)
         predictions.append(predicted_h_step)

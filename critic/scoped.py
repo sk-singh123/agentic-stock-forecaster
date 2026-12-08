@@ -47,12 +47,17 @@ def assess(context):
                 avoid.append("Validation-selected model did not beat naive on held-out MAE; forecast evidence is weak.")
             else:
                 buy.append("Model estimate: validation-selected model beat naive on the final held-out block; one block is limited evidence.")
-            missing.append(f"Model interval held-out coverage {winner['coverage']:.1%}; calibration is exploratory.")
+            missing.append(f"{winner['coverage']:.1%} of one held-out block fell inside the 95% interval; one block can't show calibration.")
         else:
             missing.append("Forecast and held-out accuracy unavailable")
         current = risk.get("current", {}).get(symbol)
         if current:
             avoid.append(f"Measured annualized volatility {current['annualized_volatility']:.1%}; daily 95% historical CVaR loss {current['daily_CVaR_95_loss']:.1%}.")
+            garch, tail = current.get("garch_annualized_volatility"), current.get("mc_CVaR_95_loss")
+            if garch is not None and garch > 1.25 * current["annualized_volatility"]:
+                avoid.append(f"GARCH forecasts volatility of {garch:.1%}, well above the past year's: recent risk measures understate it.")
+            if tail is not None:
+                avoid.append(f"Simulated average loss in the worst 5% of outcomes over the horizon: {tail:.1%} (Monte Carlo CVaR with GARCH shocks).")
             sources.append(f"run:{context.run_id}/risk/{symbol}")
         articles = news.get(symbol, {}).get("articles", [])
         if not articles:

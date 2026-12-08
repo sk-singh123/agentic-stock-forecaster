@@ -45,8 +45,8 @@ def _seed_backtest(db, symbol, model_name, mae, as_of=date(2026, 8, 1)):
 def test_wide_forecast_dispersion_is_flagged():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 205.0)
-    _seed_forecast(db, "AAPL", "nhits", 230.0)  # 25/200 = 12.5% spread, well over 3% threshold
+    _seed_forecast(db, "AAPL", "arima", 205.0)
+    _seed_forecast(db, "AAPL", "cnn_lstm", 230.0)  # 25/200 = 12.5% spread, well over 3% threshold
 
     result = CriticEngine(db).challenge("AAPL")
     criteria = {o["criterion"] for o in result["objections"]}
@@ -56,8 +56,8 @@ def test_wide_forecast_dispersion_is_flagged():
 def test_tight_forecast_agreement_is_not_flagged():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 201.0)
-    _seed_forecast(db, "AAPL", "nhits", 201.5)  # tiny spread
+    _seed_forecast(db, "AAPL", "arima", 201.0)
+    _seed_forecast(db, "AAPL", "cnn_lstm", 201.5)  # tiny spread
 
     result = CriticEngine(db).challenge("AAPL")
     criteria = {o["criterion"] for o in result["objections"]}
@@ -69,8 +69,8 @@ def test_tight_forecast_agreement_is_not_flagged():
 def test_predicted_move_smaller_than_backtested_mae_is_flagged():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 202.0)  # predicted move = $2
-    _seed_backtest(db, "AAPL", "ensemble", mae=14.0)  # historical error $14 >> $2 predicted move
+    _seed_forecast(db, "AAPL", "arima", 202.0)  # predicted move = $2
+    _seed_backtest(db, "AAPL", "arima", mae=14.0)  # historical error $14 >> $2 predicted move
 
     result = CriticEngine(db).challenge("AAPL")
     criteria = {o["criterion"] for o in result["objections"]}
@@ -80,8 +80,8 @@ def test_predicted_move_smaller_than_backtested_mae_is_flagged():
 def test_predicted_move_larger_than_backtested_mae_is_not_flagged():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 230.0)  # predicted move = $30
-    _seed_backtest(db, "AAPL", "ensemble", mae=5.0)  # small historical error vs $30 move
+    _seed_forecast(db, "AAPL", "arima", 230.0)  # predicted move = $30
+    _seed_backtest(db, "AAPL", "arima", mae=5.0)  # small historical error vs $30 move
 
     result = CriticEngine(db).challenge("AAPL")
     criteria = {o["criterion"] for o in result["objections"]}
@@ -208,9 +208,9 @@ def test_single_high_severity_objection_caps_confidence_at_medium():
 def test_many_objections_yields_low_confidence():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 202.0)
-    _seed_forecast(db, "AAPL", "nhits", 240.0)  # wide dispersion
-    _seed_backtest(db, "AAPL", "ensemble", mae=14.0)  # ensemble's move ($2) < its own MAE ($14)
+    _seed_forecast(db, "AAPL", "arima", 202.0)
+    _seed_forecast(db, "AAPL", "cnn_lstm", 240.0)  # wide dispersion
+    _seed_backtest(db, "AAPL", "arima", mae=14.0)  # arima's move ($2) < its own MAE ($14)
     db.add(RiskMetric(symbol="AAPL", as_of_date=date(2026, 8, 1), window_days=252, metric_name="volatility", value=0.60))
     db.add(RiskMetric(symbol="AAPL", as_of_date=date(2026, 8, 1), window_days=252, metric_name="max_drawdown", value=-0.50))
     db.add(StockScreeningResult(run_id="test-run", symbol="AAPL", passed=True, score=0.3, data_completeness=0.1, reasons=""))
@@ -226,9 +226,9 @@ def test_many_objections_yields_low_confidence():
 def test_every_objection_has_concrete_evidence_string():
     db = _db()
     _seed_prices(db, "AAPL", price=200.0)
-    _seed_forecast(db, "AAPL", "ensemble", 202.0)
-    _seed_forecast(db, "AAPL", "nhits", 240.0)
-    _seed_backtest(db, "AAPL", "ensemble", mae=14.0)
+    _seed_forecast(db, "AAPL", "arima", 202.0)
+    _seed_forecast(db, "AAPL", "cnn_lstm", 240.0)
+    _seed_backtest(db, "AAPL", "arima", mae=14.0)
     db.add(RiskMetric(symbol="AAPL", as_of_date=date(2026, 8, 1), window_days=252, metric_name="volatility", value=0.60))
     db.commit()
 
@@ -255,3 +255,51 @@ def test_rupee_prices_are_not_written_as_dollars():
     assert currency_symbol("TCS.NS") == "₹"
     assert currency_symbol("RELIANCE.BO") == "₹"
     assert currency_symbol("AAPL") == "$"
+
+
+# --- GARCH volatility and Monte Carlo tail risk -----------------------------
+
+def _seed_risk(db, **metrics):
+    for name, value in metrics.items():
+        db.add(RiskMetric(symbol="AAPL", as_of_date=date(2026, 8, 1), window_days=252, metric_name=name, value=value))
+    db.commit()
+
+
+def _criteria(db):
+    return {o["criterion"]: o for o in CriticEngine(db).challenge("AAPL")["objections"]}
+
+
+def test_garch_forecast_can_trigger_high_volatility_on_its_own():
+    db = _db()
+    _seed_risk(db, volatility=0.38, garch_volatility=0.55)
+    raised = _criteria(db)
+    assert "GARCH-forecast" in raised["high_volatility"]["evidence"]
+    assert "1.45x" in raised["rising_volatility"]["evidence"]
+
+
+def test_steady_volatility_is_not_called_rising():
+    db = _db()
+    _seed_risk(db, volatility=0.25, garch_volatility=0.27, mc_cvar_95=0.10)
+    assert _criteria(db) == {}
+
+
+def test_large_simulated_tail_loss_is_flagged():
+    db = _db()
+    _seed_risk(db, volatility=0.25, mc_cvar_95=0.27)
+    assert "27.0%" in _criteria(db)["tail_risk"]["evidence"]
+
+
+def test_monte_carlo_medians_do_not_count_as_forecast_disagreement():
+    db = _db()
+    _seed_prices(db, "AAPL")
+    _seed_forecast(db, "AAPL", "arima", 201.0)
+    _seed_forecast(db, "AAPL", "mc_gbm", 240.0)
+    assert "forecast_dispersion" not in _criteria(db)
+
+
+def test_forecasts_stored_by_removed_models_are_ignored():
+    db = _db()
+    _seed_prices(db, "AAPL")
+    _seed_forecast(db, "AAPL", "arima", 201.0)
+    _seed_forecast(db, "AAPL", "theta", 260.0)
+    assert "forecast_dispersion" not in _criteria(db)

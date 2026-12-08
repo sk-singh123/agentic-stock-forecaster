@@ -170,7 +170,7 @@ def run_agent(request: AgentRequest, db, run_id: str | None = None, trace_dir: P
     finally:
         call_budget.reset(budget_token)
     trace = tracer.finish(status, final, budget)
-    result = {key: final.get(key) for key in ("shortlist", "screening_summary", "forecasts", "risk_summary",
+    result = {key: final.get(key) for key in ("shortlist", "screening_summary", "forecasts", "selected_models", "risk_summary",
                                               "critiques", "portfolio", "explanations", "skipped_steps",
                                               "errors", "log")}
     if trace_dir is not None:

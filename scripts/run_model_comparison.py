@@ -1,16 +1,15 @@
 """
-Statistically compare two forecasting models for a symbol via walk-forward
-rolling-origin Diebold-Mariano testing — "is NHITS ACTUALLY more accurate
-than ARIMA for AAPL, or did it just have lower MAE on one backtest window."
+Statistically compare two return-forecasting models for a symbol via walk-forward
+rolling-origin Diebold-Mariano testing: is model A ACTUALLY more accurate than
+model B for AAPL, or did it just have lower MAE on one backtest window?
 
-COST WARNING: this refits BOTH models at every rolling origin. For nhits,
-this means retraining the neural network repeatedly — use --step 5 or
-higher (or avoid comparing nhits this way) unless you're prepared to wait.
+COST WARNING: this refits BOTH models at every rolling origin. For cnn_lstm that
+means retraining a network each time; use --step 10 or higher. gnn_lstm needs a
+panel of stocks, so it's compared in `make study` instead.
 
 Usage:
-    python scripts/run_model_comparison.py AAPL nhits arima
-    python scripts/run_model_comparison.py AAPL ensemble naive --horizon 14 --initial-train-size 200
-    python scripts/run_model_comparison.py MSFT nhits ensemble --step 10
+    python scripts/run_model_comparison.py AAPL arima naive
+    python scripts/run_model_comparison.py AAPL cnn_lstm naive --step 20 --initial-train-size 500
 """
 
 import argparse
@@ -22,33 +21,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from database.queries import get_price_series
 from database.session import SessionLocal
-from forecasting.engine import DEFAULT_MODELS
+from forecasting import registry
 from forecasting.model_comparison import compare_forecast_models
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
+MODELS = {n: (lambda horizon, n=n: registry.create(n)) for n in registry.enabled("return") if n != "gnn_lstm"}
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Diebold-Mariano test: does model A actually beat model B?")
     parser.add_argument("symbol")
-    parser.add_argument("model_a", choices=sorted(DEFAULT_MODELS))
-    parser.add_argument("model_b", choices=sorted(DEFAULT_MODELS))
+    parser.add_argument("model_a", choices=sorted(MODELS))
+    parser.add_argument("model_b", choices=sorted(MODELS))
     parser.add_argument("--horizon", type=int, default=14)
     parser.add_argument("--initial-train-size", type=int, default=252, help="Trading days before the first rolling origin (default: 252, ~1yr)")
-    parser.add_argument("--step", type=int, default=5, help="Days between rolling origins (default: 5 — raise this for nhits to limit retraining cost)")
+    parser.add_argument("--step", type=int, default=5, help="Days between rolling origins (default: 5; raise it for cnn_lstm)")
     parser.add_argument("--loss", choices=["squared", "absolute"], default="squared")
     args = parser.parse_args()
 
     if args.model_a == args.model_b:
         print(f"\nmodel_a and model_b are both '{args.model_a}' — nothing to compare.")
         return
-
-    if "nhits" in (args.model_a, args.model_b) and args.step < 5:
-        logger.warning(
-            "Comparing nhits with --step=%d means retraining a neural network at every %d-day origin — "
-            "this may take a long time. Consider --step 10 or higher.", args.step, args.step,
-        )
 
     db = SessionLocal()
     try:
@@ -58,21 +53,13 @@ def main() -> None:
             return
 
         n_origins_estimate = max(0, (len(series) - args.initial_train_size - args.horizon) // args.step + 1)
-        if "nhits" in (args.model_a, args.model_b):
-            print(
-                f"\nAbout to fit {n_origins_estimate} rolling origin(s) — nhits will be fully retrained at "
-                f"EACH one. This can take a while and will print PyTorch Lightning's training log for every "
-                f"single fit; that's expected, not a hang. Progress is logged every 10 origins.\n"
-                f"(Raise --initial-train-size or --step to reduce this count, or press Ctrl+C to cancel.)\n"
-            )
-        else:
-            print(f"\nFitting {n_origins_estimate} rolling origin(s)...\n")
+        print(f"\nFitting {n_origins_estimate} rolling origin(s)...\n")
 
         try:
             result = compare_forecast_models(
                 series,
-                model_factory_a=DEFAULT_MODELS[args.model_a],
-                model_factory_b=DEFAULT_MODELS[args.model_b],
+                model_factory_a=MODELS[args.model_a],
+                model_factory_b=MODELS[args.model_b],
                 model_name_a=args.model_a, model_name_b=args.model_b,
                 horizon=args.horizon, initial_train_size=args.initial_train_size, step=args.step, loss=args.loss,
             )

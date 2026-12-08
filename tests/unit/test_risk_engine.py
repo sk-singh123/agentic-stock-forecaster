@@ -141,3 +141,16 @@ def test_upsert_rejects_unrecognized_metric_name(db_session):
     engine = RiskEngine(db_session)
     with pytest.raises(ValueError, match="not a recognized risk metric"):
         engine._upsert("AAPL", date(2026, 1, 1), "made_up_metric", 1.0)
+
+def test_model_based_risk_is_added_and_ordered(db_session):
+    _seed_prices(db_session, "AAPL", n=400)
+    results = RiskEngine(db_session).compute_for_symbol("AAPL")
+    assert results["garch_volatility"] == pytest.approx(0.015 * np.sqrt(252), rel=0.25)
+    assert results["mc_var_95"] < results["mc_cvar_95"] < results["mc_cvar_99"] and results["mc_var_95"] < results["mc_var_99"]
+    assert 0.3 < results["mc_prob_loss"] < 0.7
+
+
+def test_short_history_keeps_historical_risk_and_drops_model_risk(db_session):
+    _seed_prices(db_session, "AAPL", n=120)
+    results = RiskEngine(db_session).compute_for_symbol("AAPL")
+    assert "volatility" in results and not any(k.startswith(("garch", "mc_")) for k in results)

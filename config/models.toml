@@ -1,0 +1,15 @@
+# Forecasting models the app runs. Remove a name from `enabled` to switch that model off.
+# naive always runs: it is the benchmark every return model is scored against.
+
+[return]
+enabled = ["naive", "arima", "cnn_lstm", "gnn_lstm"]
+
+[volatility]
+enabled = ["rolling_std", "ewma", "arch", "garch", "egarch", "gjr_garch"]
+
+[price_paths]
+enabled = ["mc_gbm", "mc_gbm_garch", "mc_bootstrap"]
+
+[heavy]
+# Need PyTorch and take seconds to minutes per fit. Skipped, with a message, in light mode.
+models = ["cnn_lstm", "gnn_lstm"]

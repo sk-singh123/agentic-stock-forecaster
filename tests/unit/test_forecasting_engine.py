@@ -9,7 +9,8 @@ from database.models.backtest_result import ForecastBacktestResult
 from database.models.forecast import PriceForecast
 from database.models.price import PriceBar
 from database.session import Base
-from forecasting.engine import DEFAULT_MODELS, ForecastingEngine
+from forecasting import registry
+from forecasting.engine import DEFAULT_MODELS, ForecastingEngine, best_models
 from forecasting.models.naive import NaiveForecaster
 
 
@@ -23,7 +24,7 @@ def db_session():
     session.close()
 
 
-def _seed_prices(db, symbol="AAPL", n=200, seed=0, source="yfinance"):
+def _seed_prices(db, symbol="AAPL", n=320, seed=0, source="yfinance"):
     returns = np.random.RandomState(seed).normal(0.0005, 0.01, n)
     prices = 100 * np.exp(np.cumsum(returns))
     start = date(2026, 1, 1)
@@ -48,7 +49,7 @@ def test_backtest_returns_none_with_insufficient_history(db_session):
 
 
 def test_backtest_computes_and_stores_metrics(db_session):
-    _seed_prices(db_session, n=200)
+    _seed_prices(db_session, n=320)
     engine = ForecastingEngine(db_session, test_size=30)
     result = engine.backtest("AAPL", lambda h: NaiveForecaster(), "naive", horizon=14)
     assert result is not None
@@ -57,7 +58,7 @@ def test_backtest_computes_and_stores_metrics(db_session):
 
 
 def test_forecast_stores_one_row_per_horizon_day(db_session):
-    _seed_prices(db_session, n=200)
+    _seed_prices(db_session, n=320)
     engine = ForecastingEngine(db_session, test_size=30)
     n = engine.forecast("AAPL", lambda h: NaiveForecaster(), "naive", horizon=10)
     assert n == 10
@@ -67,8 +68,13 @@ def test_forecast_stores_one_row_per_horizon_day(db_session):
 # --- batch API: parallel compute, sequential store ---
 
 
-def test_run_default_suite_includes_nhits_in_the_registry():
-    assert set(DEFAULT_MODELS.keys()) == {"naive", "drift", "arima", "ets", "theta", "ensemble", "nhits"}
+LIGHT = [m for m in DEFAULT_MODELS if not registry.is_heavy(m)]
+PRICE_MODELS = [m for m in LIGHT if registry.target_of(m) != "volatility"]
+
+
+def test_default_suite_is_every_enabled_model():
+    assert set(DEFAULT_MODELS) == {n for g in registry.TARGET_GROUPS for n in registry.enabled(g)}
+    assert "naive" in DEFAULT_MODELS
 
 
 def test_run_default_suite_with_insufficient_data_skips_all_models_gracefully(db_session):
@@ -81,26 +87,47 @@ def test_run_default_suite_with_insufficient_data_skips_all_models_gracefully(db
         assert r.get("backtest") is None
 
 
-def test_run_default_suite_classical_models_succeed_even_if_nhits_unavailable(db_session):
-    """naive/drift/arima/ets/theta/ensemble have no heavy optional dependency
-    and must always succeed; nhits needs neuralforecast/torch — if that's not installed in
-    this environment, it should report as an 'error' entry WITHOUT taking
-    down the other three models. (On a machine with neuralforecast
-    installed, this test still passes — nhits just succeeds too.)"""
-    _seed_prices(db_session, n=200)
+def test_run_default_suite_runs_light_models_and_skips_heavy_ones_with_a_reason(db_session):
+    _seed_prices(db_session)
+    results = ForecastingEngine(db_session, test_size=30).run_default_suite("AAPL", horizon=10)
+
+    for name in LIGHT:
+        assert "error" not in results[name], f"{name} failed: {results[name]}"
+        assert results[name]["backtest"] is not None and results[name]["n_forecasted"] == 10
+    for name in ("cnn_lstm", "gnn_lstm"):
+        assert "light mode" in results[name]["skipped"]
+
+
+def test_volatility_models_are_never_stored_as_price_forecasts(db_session):
+    _seed_prices(db_session)
     engine = ForecastingEngine(db_session, test_size=30)
     results = engine.run_default_suite("AAPL", horizon=10)
+    stored = {r.model_name for r in db_session.query(PriceForecast)} | {r.model_name for r in db_session.query(ForecastBacktestResult)}
+    assert stored == set(PRICE_MODELS)
+    assert results["garch"]["target"] == "volatility" and 0.05 < results["garch"]["annualized_volatility"] < 0.4
+    with pytest.raises(ValueError, match="volatility"):
+        engine.forecast("AAPL", lambda h: registry.create("garch"), "garch", 10)
+    with pytest.raises(ValueError, match="volatility"):
+        engine.backtest("AAPL", lambda h: registry.create("garch"), "garch", 10)
 
-    for model_name in ("naive", "drift", "arima", "ets", "theta", "ensemble"):
-        assert "error" not in results[model_name], f"{model_name} failed: {results[model_name]}"
-        assert results[model_name]["backtest"] is not None
-        assert results[model_name]["n_forecasted"] == 10
 
-    assert "nhits" in results  # present either way — succeeded, or a caught, non-fatal error
+def test_stored_intervals_bracket_the_forecast(db_session):
+    _seed_prices(db_session)
+    ForecastingEngine(db_session, test_size=30).run_default_suite("AAPL", horizon=10)
+    for row in db_session.query(PriceForecast):
+        assert row.lower_bound < row.predicted_value < row.upper_bound
+
+
+def test_best_models_picks_one_per_target_group():
+    suite = {"naive": {"backtest": {"mae": 2.0}}, "arima": {"backtest": {"mae": 1.0}}, "mc_gbm": {"backtest": {"mae": 0.5}},
+             "garch": {"backtest": {"qlike": -8.0}}, "ewma": {"backtest": {"qlike": -8.5}}, "cnn_lstm": {"skipped": "x"},
+             "theta": {"backtest": {"mae": 0.1}}}
+    assert best_models(suite) == {"return": "arima", "price_paths": "mc_gbm", "volatility": "ewma"}
+    assert best_models({"naive": {"error": "x"}}) == {"return": None, "price_paths": None, "volatility": None}
 
 
 def test_run_default_suite_is_idempotent(db_session):
-    _seed_prices(db_session, n=200)
+    _seed_prices(db_session, n=320)
     engine = ForecastingEngine(db_session, test_size=30)
     engine.run_default_suite("AAPL", horizon=10)
     n_backtests_1 = db_session.query(ForecastBacktestResult).count()
@@ -115,12 +142,11 @@ def test_run_default_suite_is_idempotent(db_session):
 
 
 def test_best_model_picks_lowest_backtest_mae(db_session):
-    _seed_prices(db_session, n=200)
+    _seed_prices(db_session, n=320)
     engine = ForecastingEngine(db_session, test_size=30)
     results = engine.run_default_suite("AAPL", horizon=10)
 
-    successful = {name: r["backtest"]["mae"] for name, r in results.items() if "error" not in r and r["backtest"]}
-    expected_best = min(successful, key=successful.get)
+    expected_best = min(("naive", "arima"), key=lambda m: results[m]["backtest"]["mae"])
 
     assert engine.best_model("AAPL", horizon=10) == expected_best
 
@@ -143,19 +169,15 @@ def test_compute_model_suite_catches_backtest_and_forecast_failures_independentl
     # counter would never see both calls.
     call_tracker = {"count": 0}
 
-    class FlakyModel:
+    class FlakyModel(NaiveForecaster):
         def fit(self, series):
             call_tracker["count"] += 1
             if call_tracker["count"] == 2:  # the SECOND fit call overall fails
                 raise RuntimeError("simulated failure on the second fit")
-            return self
-
-        def predict(self, horizon):
-            import numpy as np
-            return np.full(horizon, 100.0)
+            return super().fit(series)
 
     engine = ForecastingEngine(db_session, test_size=5)
-    series = pd.Series(range(100, 130), index=pd.date_range("2026-01-01", periods=30))
+    series = pd.Series([100.0 + i for i in range(30)], index=pd.date_range("2026-01-01", periods=30))
     train, test = series.iloc[:-5], series.iloc[-5:]
 
     backtest_outcome, forecast_outcome = engine._compute_model_suite(
@@ -180,11 +202,12 @@ def test_rolling_backtest_returns_none_with_insufficient_history(db_session):
 
 def test_rolling_backtest_computes_multiple_windows(db_session):
     # Need enough history for 3 non-overlapping-ish windows of test_size=30 each, plus training data
-    _seed_prices(db_session, n=250)
+    _seed_prices(db_session, n=400)
     engine = ForecastingEngine(db_session, test_size=30)
     results = engine.run_rolling_backtest_suite("AAPL", horizon=10, n_windows=3)
 
-    for model_name in ("naive", "drift", "arima", "ets", "theta", "ensemble"):
+    assert "garch" not in results  # measured in QLIKE, not price error
+    for model_name in PRICE_MODELS:
         result = results[model_name]
         assert result is not None, f"{model_name} produced no rolling result"
         assert result["n_windows"] >= 1
@@ -236,12 +259,11 @@ def test_rolling_backtest_never_lets_a_window_see_more_recent_data_than_its_own_
 
 
 def test_best_model_rolling_picks_lowest_mean_mae(db_session):
-    _seed_prices(db_session, n=250)
+    _seed_prices(db_session, n=400)
     engine = ForecastingEngine(db_session, test_size=30)
     results = engine.run_rolling_backtest_suite("AAPL", horizon=10, n_windows=3)
 
-    successful = {name: r["mean_mae"] for name, r in results.items() if r is not None}
-    expected_best = min(successful, key=successful.get)
+    expected_best = min(("naive", "arima"), key=lambda m: results[m]["mean_mae"])
 
     assert engine.best_model_rolling("AAPL", horizon=10, n_windows=3) == expected_best
 

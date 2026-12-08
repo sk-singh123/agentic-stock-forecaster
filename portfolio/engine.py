@@ -3,14 +3,14 @@ PortfolioEngine: the bridge between "data already in the database" and
 "a portfolio allocation." Two inputs the optimizer needs, both derived
 from data this project already collects rather than anything new:
 
-  1. Expected returns — from the most recent PriceForecast for each
-     symbol, using ONE named model (default: "ensemble", the
-     inverse-error-weighted combination README.md recommends as the
-     project's best single forecast). A symbol without a stored forecast
-     for that model is SKIPPED with a warning, not silently defaulted to
-     zero or excluded without explanation — an allocation is only as
-     honest as its inputs, and a fabricated "0% expected return" for a
-     missing forecast would quietly bias the optimizer against that symbol.
+  1. Expected returns — from the most recent PriceForecast for each symbol,
+     using ONE named return model ("arima", "cnn_lstm" or "gnn_lstm"), or
+     "momentum" (the past year's average return, skipping the last month),
+     which needs no forecast. A symbol without one is SKIPPED with a warning,
+     not silently defaulted to zero: a fabricated "0% expected return" would
+     quietly bias the optimizer against that symbol. No return model in this
+     project beats naive (see RESULTS.md), so max_sharpe on any of them is a
+     comparison, not a recommendation.
 
   2. Covariance — from realized historical daily returns over a trailing
      window (reusing CorrelationEngine.build_returns_matrix rather than
@@ -18,7 +18,8 @@ from data this project already collects rather than anything new:
      anything forecasted. This is deliberate: covariance is comparatively
      stable and well-estimated from history, while APPLYING a forecast
      model's own uncertainty to build a forecasted covariance would
-     compound one model's errors into another.
+     compound one model's errors into another. Ledoit-Wolf shrinkage by
+     default; covariance="sample" gives the plain estimate.
 
 Both are annualized (252 trading days) before being handed to the
 optimizer, matching the convention risk/metrics.py already uses for
@@ -43,6 +44,7 @@ before multi-currency support existed — nothing changes unless you ask for it.
 import logging
 from datetime import date as date_type
 
+import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
@@ -58,11 +60,13 @@ from portfolio.metrics import (
     portfolio_volatility,
     weight_concentration_hhi,
 )
-from portfolio.optimizer import STRATEGIES
+from portfolio.optimizer import STRATEGIES, ledoit_wolf_covariance
 
 logger = logging.getLogger(__name__)
 
 TRADING_DAYS_PER_YEAR = 252
+DEFAULT_FORECAST_MODEL = "arima"
+MOMENTUM_WINDOW = (252, 21)  # from a year ago to a month ago
 
 
 class InsufficientDataError(Exception):
@@ -77,7 +81,11 @@ class PortfolioEngine:
         risk_free_rate_annual: float = 0.0,
         correlation_window_days: int = 90,
         normalize_currency: bool = False,
+        covariance: str = "ledoit_wolf",
     ):
+        if covariance not in ("ledoit_wolf", "sample"):
+            raise ValueError("covariance must be 'ledoit_wolf' or 'sample'")
+        self.covariance = covariance
         self.db = db
         self.risk_free_rate_annual = risk_free_rate_annual
         self.correlation_window_days = correlation_window_days
@@ -89,6 +97,8 @@ class PortfolioEngine:
         that forecast (or missing a price to compute a return against) are
         left out of the returned Series entirely — callers decide what to
         do about a partial universe, this method never guesses."""
+        if forecast_model == "momentum":
+            return self._momentum_returns(symbols)
         values = {}
         for symbol in symbols:
             latest_as_of = (
@@ -133,6 +143,23 @@ class PortfolioEngine:
 
         return pd.Series(values, dtype=float)
 
+    def _momentum_returns(self, symbols: list[str]) -> pd.Series:
+        """Annualized average log return from a year ago to a month ago. Symbols with under a year of prices are left out."""
+        far, near = MOMENTUM_WINDOW
+        values = {}
+        for symbol in symbols:
+            prices = get_price_series(self.db, symbol)
+            if len(prices) <= far:
+                logger.warning("PortfolioEngine: under a year of prices for %s — excluded from momentum", symbol)
+                continue
+            values[symbol] = float(np.log(prices.iloc[-near - 1] / prices.iloc[-far - 1]) / (far - near) * TRADING_DAYS_PER_YEAR)
+        return pd.Series(values, dtype=float)
+
+    def _cov(self, returns: pd.DataFrame) -> pd.DataFrame:
+        if self.covariance == "ledoit_wolf" and len(returns.dropna()) >= 30:
+            return ledoit_wolf_covariance(returns, TRADING_DAYS_PER_YEAR)
+        return returns.cov() * TRADING_DAYS_PER_YEAR
+
     def _price_series_in_usd(self, symbol: str) -> pd.Series:
         """Symbol's price series, converted to USD if it isn't already.
         Only called when normalize_currency=True."""
@@ -155,7 +182,7 @@ class PortfolioEngine:
             returns_df = corr_engine.build_returns_matrix(symbols)
             if returns_df.empty:
                 return pd.DataFrame()
-            return returns_df.cov() * TRADING_DAYS_PER_YEAR
+            return self._cov(returns_df)
 
         # Currency-aware path: same alignment logic as
         # CorrelationEngine.build_returns_matrix (log returns, union of
@@ -179,13 +206,13 @@ class PortfolioEngine:
         if not series_dict:
             return pd.DataFrame()
         returns_df = pd.DataFrame(series_dict).sort_index().tail(self.correlation_window_days)
-        return returns_df.cov() * TRADING_DAYS_PER_YEAR
+        return self._cov(returns_df)
 
     def construct(
         self,
         symbols: list[str],
         method: str = "max_sharpe",
-        forecast_model: str = "ensemble",
+        forecast_model: str = DEFAULT_FORECAST_MODEL,
         max_weight: float = 1.0,
         min_weight: float = 0.0,
     ) -> dict:
@@ -251,7 +278,7 @@ class PortfolioEngine:
         self,
         symbols: list[str],
         method: str = "max_sharpe",
-        forecast_model: str = "ensemble",
+        forecast_model: str = DEFAULT_FORECAST_MODEL,
         max_weight: float = 1.0,
         min_weight: float = 0.0,
         as_of_date: date_type | None = None,

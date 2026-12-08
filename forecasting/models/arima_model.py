@@ -1,104 +1,58 @@
 """
-Classical statistical forecaster: ARIMA via statsmodels, with automatic
-order selection.
+ARMA(p, q) with a constant, on daily log returns. This is ARIMA(p, 1, q) with drift on log price.
 
-Fine-tuning applied here, two layers:
-  1. Differencing order `d` is chosen via the Augmented Dickey-Fuller
-     stationarity test, not assumed to always be 1. Blindly differencing
-     once is a common shortcut, but a series that's already stationary
-     (d=0) gets needlessly distorted by it, and a strongly trending one
-     may need d=2 to actually stabilize — testing for it directly is more
-     principled than guessing.
-  2. With d fixed by the test above, a small (p, q) grid is searched and
-     the lowest-AIC combination is kept — the same idea as before, just
-     no longer wasting search budget on differencing orders that a quick
-     statistical test already tells us are wrong.
+The order is the lowest-AIC pair on the training window, and nothing after it. Intervals are the
+model's own: the variance of an h-step cumulative return is sigma^2 * sum over j<h of
+(psi_0 + ... + psi_j)^2, where psi are the MA(infinity) weights.
 """
 
+import warnings
+
 import numpy as np
-import pandas as pd
+
+from forecasting.models.base import BaseForecaster, ForecastResult, log_returns, normal_interval
 
 
-class ARIMAForecaster:
+class ARIMAForecaster(BaseForecaster):
     name = "arima"
+    target = "return"
+    CANDIDATES = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (0, 2)]  # richer orders cost 4x the time for AIC ties
 
-    #: (p, q) pairs searched at whatever differencing order the ADF test selects.
-    CANDIDATE_PQ: list[tuple[int, int]] = [(1, 1), (2, 2), (0, 1), (1, 0), (2, 1), (1, 2)]
-
-    def __init__(self, order: tuple[int, int, int] | None = None):
-        """
-        order=None (the default, and what DEFAULT_MODELS uses) auto-selects
-        d via a stationarity test and (p, q) via AIC. Pass an explicit
-        order to skip all of that — useful for tests needing a
-        deterministic single fit, or a known-good order for a series.
-        """
+    def __init__(self, order: tuple[int, int] | None = None, seed: int = 7):
+        super().__init__(seed)
         self.order = order
-        self.best_order: tuple[int, int, int] | None = order
-        self.differencing_order: int | None = None
-        self._fitted = None
 
-    @staticmethod
-    def select_differencing_order(values: np.ndarray, max_d: int = 2, alpha: float = 0.05) -> int:
-        """
-        Augmented Dickey-Fuller test: keep differencing until the null
-        hypothesis of a unit root (non-stationarity) is rejected at the
-        given significance level, or max_d is reached. Returns the
-        smallest d that achieves stationarity.
-        """
-        from statsmodels.tsa.stattools import adfuller
-
-        series = values.copy()
-        for d in range(max_d + 1):
-            if len(series) < 10:
-                return d  # too few points left to test meaningfully — stop here
-            try:
-                p_value = adfuller(series, autolag="AIC")[1]
-            except Exception:
-                return d  # ADF itself failed (e.g. a degenerate series) — stop here, don't crash the fit
-            if p_value < alpha:
-                return d
-            series = np.diff(series)
-        return max_d
-
-    def fit(self, train: pd.Series) -> "ARIMAForecaster":
+    def _fit(self, history, **kwargs):
         from statsmodels.tsa.arima.model import ARIMA
 
-        if self.order is not None:
-            self._fitted = ARIMA(train.to_numpy(), order=self.order).fit()
-            self.best_order = self.order
-            self.differencing_order = self.order[1]
-            return self
+        r = log_returns(history) * 100  # percent returns keep the optimizer well scaled
+        self.best_order, self._fitted = (0, 0), None
+        self._mean, self._sigma = float(r.mean()), float(r.std())
+        if self._sigma < 1e-9:  # a flat series has nothing to estimate
+            return
+        best_aic = np.inf
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            for p, q in [self.order] if self.order is not None else self.CANDIDATES:
+                try:
+                    fitted = ARIMA(r, order=(p, 0, q), trend="c").fit()
+                except Exception:  # noqa: BLE001 - an order that can't be estimated is simply not a candidate
+                    continue
+                if np.isfinite(fitted.aic) and fitted.aic < best_aic:
+                    best_aic, self._fitted, self.best_order = fitted.aic, fitted, (p, q)
+        self.aic = float(best_aic)
 
-        d = self.select_differencing_order(train.to_numpy())
-        self.differencing_order = d
-
-        best_aic = float("inf")
-        best_fitted = None
-        best_order = None
-        for p, q in self.CANDIDATE_PQ:
-            candidate = (p, d, q)
-            try:
-                fitted = ARIMA(train.to_numpy(), order=candidate).fit()
-            except Exception:
-                continue  # some (p, q) combinations fail to converge — skip, don't crash the whole fit
-            if fitted.aic < best_aic:
-                best_aic, best_fitted, best_order = fitted.aic, fitted, candidate
-
-        if best_fitted is None:
-            # Every candidate failed to converge — fall back to the simplest
-            # possible order at the chosen d, rather than raising.
-            best_fitted = ARIMA(train.to_numpy(), order=(0, d, 0)).fit()
-            best_order = (0, d, 0)
-
-        self._fitted = best_fitted
-        self.best_order = best_order
-        return self
-
-    def predict(self, horizon: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Returns (point_forecast, lower_95, upper_95)."""
+    def _predict(self, horizon, n_paths=None):
         if self._fitted is None:
-            raise RuntimeError("call fit() before predict()")
-        forecast_result = self._fitted.get_forecast(steps=horizon)
-        mean = np.asarray(forecast_result.predicted_mean)
-        ci = np.asarray(forecast_result.conf_int(alpha=0.05))
-        return mean, ci[:, 0], ci[:, 1]
+            steps = np.full(horizon, self._mean)
+            psi, sigma = np.r_[1.0, np.zeros(horizon - 1)], self._sigma
+        else:
+            from statsmodels.tsa.arima_process import arma2ma
+            steps = np.asarray(self._fitted.forecast(horizon))
+            psi = arma2ma(np.r_[1, -self._fitted.arparams], np.r_[1, self._fitted.maparams], lags=horizon)
+            sigma = float(np.sqrt(self._fitted.params[-1]))
+        point = np.cumsum(steps) / 100
+        sd = sigma / 100 * np.sqrt(np.cumsum(np.cumsum(psi) ** 2))
+        lower, upper = normal_interval(point, sd)
+        return ForecastResult(self.name, self.target, point, lower, upper, sd=sd,
+                              params={"order": [self.best_order[0], 1, self.best_order[1]]})

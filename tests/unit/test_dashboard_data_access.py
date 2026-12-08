@@ -262,7 +262,7 @@ def test_get_forecast_bounds_with_anchor_anchor_row_pinches_to_a_point(db_sessio
 
 
 def test_get_forecast_bounds_with_anchor_nan_bounds_for_models_without_ci(db_session):
-    """naive/drift/ets/ensemble/nhits don't compute a CI — bounds should be
+    """a model with no stored CI — bounds should be
     NaN (missing), not silently zero or some other misleading placeholder."""
     _seed_prices(db_session, "AAPL", n=10, start=date(2026, 1, 1))
     as_of = date(2026, 1, 10)
@@ -312,7 +312,7 @@ def test_get_portfolio_snapshot_returns_real_weights_when_data_exists(db_session
 
     last_date = start + timedelta(days=299)
     for symbol in ["AAPL", "MSFT"]:
-        db_session.add(PriceForecast(symbol=symbol, model_name="ensemble", as_of_date=last_date,
+        db_session.add(PriceForecast(symbol=symbol, model_name="arima", as_of_date=last_date,
                                       target_date=last_date + timedelta(days=14), horizon_days=14, predicted_value=105.0))
     db_session.commit()
 
