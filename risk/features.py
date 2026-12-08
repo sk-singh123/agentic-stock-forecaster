@@ -22,6 +22,7 @@ from risk.metrics import average_pairwise_correlation
 MACRO_SERIES = {"india_vix": "^INDIAVIX", "vix": "^VIX", "usd_inr": "USDINR=X", "crude_oil": "CL=F"}
 LEVEL_SERIES = ("india_vix", "vix")  # the level matters as well as the change
 CORRELATION_WINDOW = 60
+MACRO_STALE_DAYS = 14  # an older VIX isn't today's VIX, so it's left out
 
 
 @dataclass
@@ -40,9 +41,13 @@ def portfolio_returns(prices: pd.DataFrame, weights: dict[str, float] | pd.Serie
 
 
 def macro_from_snapshot() -> dict[str, pd.Series]:
-    """Whichever macro series the bundled snapshot has (scripts/snapshot_macro.py adds the rest)."""
+    """Whichever macro series the bundled snapshot has. scripts/snapshot_macro.py writes macro.parquet."""
     from analysis import snapshot
     out = {}
+    path = snapshot.snapshot_dir() / "macro.parquet"
+    if path.exists():
+        table = pd.read_parquet(path)
+        out = {name: part.set_index("date")["close"] for name, part in table.groupby("series")}
     for name, ticker in MACRO_SERIES.items():
         try:
             out[name] = snapshot.price_frame(ticker)["adj_close"]
@@ -126,7 +131,11 @@ def build_features(prices: pd.DataFrame, weights, volumes: pd.DataFrame | None =
         if series is None or series.dropna().empty:
             missing[name] = f"{ticker} is not in this data source"
             continue
-        known = series.dropna().sort_index().reindex(dates, method="ffill").shift(1)
+        if (dates[-1] - series.dropna().index.max()).days > MACRO_STALE_DAYS:
+            missing[name] = f"{ticker} data ends on {series.dropna().index.max().date()}"
+            continue
+        # Oil closed below zero on 20 April 2020; a percentage change through zero means nothing.
+        known = series[series > 0].sort_index().reindex(dates, method="ffill").shift(1)
         x[f"{name}_change"] = known.pct_change(fill_method=None)
         if name in LEVEL_SERIES:
             x[f"{name}_level"] = known

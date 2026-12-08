@@ -5,7 +5,7 @@
 - **Use filtered historical VaR, with or without the EVT tail.** Its 99% VaR was breached on 0.98% of days on average (1% expected), and it passed every coverage test on all ten portfolios.
 - **Don't use a normal tail.** EWMA VaR with normal losses was breached on 2.08% of days at 99%, twice what it promises, and failed on all ten.
 - **Plain historical simulation gets the count right and the timing wrong.** Its breaches come in clusters, which is when you least want them.
-- **The breach model doesn't beat volatility alone** on the accuracy of its probabilities, in either market. It ranked days better in one comparison out of five, resting on nine days. I wouldn't act on it.
+- **The breach model doesn't beat volatility alone** on the accuracy of its probabilities, in either market. It ranked days better in one comparison out of five, resting on nine days. Adding VIX, India VIX and crude oil didn't change that. I wouldn't act on it.
 
 All tables: [results/var_tables.md](results/var_tables.md).
 
@@ -16,7 +16,7 @@ All tables: [results/var_tables.md](results/var_tables.md).
 - **Settings:** EWMA decay 0.94, the last 1,000 days (or as many as there are), and an EVT threshold at the 95th percentile. All fixed beforehand in `config/risk.toml`.
 - **Breach model:** equal-weight portfolio, refitted quarterly on the past. The headline is the forecast study's locked test period.
 
-Run on 8–9 December 2026 (Linux, 2 CPUs, Python 3.12.3): 4.6 minutes.
+Run on 9 December 2026 (Linux, 2 CPUs, Python 3.12.3): 5.1 minutes.
 
 ```bash
 make var-study
@@ -87,20 +87,36 @@ Test period, full model against a model that sees only EWMA volatility:
 
 | Market | Loss over | Breaches | AUC: full / volatility | Difference [95% CI] | Brier: full / volatility | Better? (Holm p: AUC, Brier) |
 |---|---|---|---|---|---|---|
-| US | 1.0% | 55 | 0.58 / 0.52 | +0.07 [-0.05, +0.16] | 0.0735 / 0.0679 | No (1.00, 1.00) |
-| US | 1.5% | 15 | 0.65 / 0.45 | +0.20 [-0.08, +0.41] | 0.0193 / 0.0198 | No (1.00, 1.00) |
-| US | 2.0% | 9 | 0.78 / 0.35 | +0.43 [+0.28, +0.63] | 0.0133 / 0.0119 | **AUC only** (0.01, 1.00) |
-| India | 1.0% | 58 | 0.50 / 0.42 | +0.08 [-0.01, +0.17] | 0.0737 / 0.0725 | No (0.70, 1.00) |
-| India | 1.5% | 17 | 0.67 / 0.56 | +0.11 [-0.15, +0.28] | 0.0216 / 0.0223 | No (1.00, 0.77) |
+| US | 1.0% | 55 | 0.59 / 0.52 | +0.08 [-0.03, +0.17] | 0.0672 / 0.0679 | No (1.00, 1.00) |
+| US | 1.5% | 15 | 0.62 / 0.45 | +0.17 [-0.12, +0.38] | 0.0195 / 0.0198 | No (1.00, 1.00) |
+| US | 2.0% | 9 | 0.76 / 0.35 | +0.42 [+0.29, +0.54] | 0.0130 / 0.0119 | **AUC only** (0.01, 1.00) |
+| India | 1.0% | 58 | 0.55 / 0.42 | +0.13 [+0.03, +0.21] | 0.0723 / 0.0725 | No (0.10, 1.00) |
+| India | 1.5% | 17 | 0.65 / 0.56 | +0.09 [-0.20, +0.28] | 0.0216 / 0.0223 | No (1.00, 0.24) |
 
 **AUC** is how well it ranks risky days (0.5 is guessing, higher is better). **Brier** is how accurate its probabilities are (lower is better).
 
 The US 2% row is significant, and I still don't believe it, for four reasons:
 
-1. **It's nine days, and four of them are one episode.** The April 2025 sell-off supplied four of the nine breaches. On the first of those, the day a warning would have been worth something, the model ranked the risk in its lowest fifth. It spotted the later ones after the fall had begun.
+1. **It's nine days, and four of them are one episode.** The April 2025 sell-off supplied four of the nine breaches. On the first of those, the day a warning would have been worth something, the model saw an ordinary day: its risk ranked 50th out of 100. It spotted the later ones after the fall had begun.
 2. **The comparison flatters it.** Volatility alone scored 0.35, worse than guessing.
-3. **Its probabilities were no better.** Flagging days above 10%, it caught 3 of 9 breaches with 26 false alarms, and returns on flagged days were no worse than on others.
+3. **Its probabilities were no better.** Flagging days above 10%, it caught 2 of 9 breaches with 14 false alarms, and returns on flagged days were no worse than on others.
 4. **It doesn't replicate** at 1% or 1.5%, or in India.
+
+### Did VIX, India VIX and oil help?
+
+I first ran this without them (they weren't in the snapshot), then added them and re-ran. Same days, full model:
+
+| Market | Loss over | AUC: without / with | Brier: without / with |
+|---|---|---|---|
+| US | 1.0% | 0.58 / 0.59 | 0.0735 / 0.0672 |
+| US | 1.5% | 0.65 / 0.62 | 0.0193 / 0.0195 |
+| US | 2.0% | 0.78 / 0.76 | 0.0133 / 0.0130 |
+| India | 1.0% | 0.50 / 0.55 | 0.0737 / 0.0723 |
+| India | 1.5% | 0.67 / 0.65 | 0.0216 / 0.0216 |
+
+A little better calibrated, no better at ranking, and the conclusion is the same. The model does use them: VIX is now its second most important input in the US. Volatility estimated from the portfolio's own returns already carries most of what VIX knows.
+
+### Calibration
 
 Calibration did work. It cut the US Brier score from 0.135 to 0.013, because the raw scores are far too high by design (the training weights breaches up).
 
@@ -111,14 +127,15 @@ Calibration did work. It cut the US Brier score from 0.135 to 0.013, because the
 | Method | US breach rate (Kupiec p) | India breach rate (Kupiec p) |
 |---|---|---|
 | Filtered historical + EVT | 1.32% (0.39) | 1.32% (0.39) |
-| Gradient-boosted quantile | 1.19% (0.61) | 1.32% (0.39) |
-| Classifiers at several thresholds | 2.71% (0.00), with no answer on 92 of 755 days | 2.11% (0.06), with no answer on 376 of 755 days |
+| Gradient-boosted quantile | 1.46% (0.24) | 1.06% (0.87) |
+| Classifiers at several thresholds | 2.62% (0.00), with no answer on 106 of 755 days | 1.74% (0.18), with no answer on 353 of 755 days |
 
 The quantile model matches Method 2, and is more complicated. The classifier version isn't usable.
 
 ## Limits
 
-- **Missing inputs.** VIX, India VIX and crude oil aren't in the bundled snapshot, so those features were left out, not filled in. Only USD/INR was available, from January 2018. `make snapshot-macro` downloads the rest; then re-run `make var-study`. VIX is the one most likely to help.
+- **Where the macro data comes from.** VIX (Cboe) and crude oil (EIA spot WTI, not the future) come from public datasets on GitHub. India VIX is Yahoo's series from a public research repository; a second, independent copy matched it on all 4,155 shared days. Sources and hashes are in the snapshot's manifest. The oil price of 20 April 2020, which was negative, is skipped.
+- **I'd seen the test results** when I added these series. They were in the plan from the start, and nothing else changed.
 - **Volume is relative to each stock's own average,** because there are no point-in-time share counts. Three Indian sessions have missing volume for some stocks.
 - **Survivorship:** today's large caps. Stocks that collapsed and were dropped aren't here, so true tail risk is worse.
 - **Few big losses,** which no amount of modelling fixes.

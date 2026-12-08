@@ -213,34 +213,34 @@ Written by `python -m research.var_study`; don't edit by hand. The discussion is
 
 ## Breach model, US equal weight
 
-23 features. Not available: india_vix, vix, crude_oil.
+28 features. Not available: none.
 
 | Loss over | Period | Days | Breaches | Model | ROC-AUC | PR-AUC | Precision at 50% recall | Brier | Calibration error |
 |---|---|---|---|---|---|---|---|---|---|
-| 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | full | 0.58 | 0.10 | 0.10 | 0.0735 | 3.36% |
+| 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | full | 0.59 | 0.11 | 0.09 | 0.0672 | 1.22% |
 | 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | volatility_only | 0.52 | 0.08 | 0.09 | 0.0679 | 2.65% |
 | 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | base_rate | 0.45 | 0.07 | 0.07 | 0.0701 | 4.79% |
-| 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | full_uncalibrated | 0.64 | 0.12 | 0.12 | 0.2388 | 41.22% |
-| 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | full | 0.59 | 0.13 | 0.14 | 0.0917 | 2.95% |
+| 1.0% | 2023-11-30 to 2026-12-03 | 755 | 55 | full_uncalibrated | 0.64 | 0.12 | 0.12 | 0.2201 | 38.76% |
+| 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | full | 0.60 | 0.13 | 0.14 | 0.0995 | 3.23% |
 | 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | volatility_only | 0.57 | 0.13 | 0.13 | 0.0915 | 2.19% |
 | 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | base_rate | 0.53 | 0.11 | 0.12 | 0.0918 | 2.59% |
-| 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | full_uncalibrated | 0.56 | 0.12 | 0.14 | 0.2438 | 38.81% |
-| 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | full | 0.65 | 0.05 | 0.04 | 0.0193 | 0.27% |
+| 1.0% | 2021-01-04 to 2026-12-03 | 1487 | 151 | full_uncalibrated | 0.55 | 0.12 | 0.11 | 0.2234 | 35.68% |
+| 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | full | 0.62 | 0.05 | 0.04 | 0.0195 | 0.58% |
 | 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | volatility_only | 0.45 | 0.03 | 0.02 | 0.0198 | 1.41% |
 | 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | base_rate | 0.47 | 0.02 | 0.02 | 0.0215 | 4.42% |
-| 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | full_uncalibrated | 0.69 | 0.18 | 0.07 | 0.2031 | 40.08% |
-| 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | full | 0.71 | 0.10 | 0.11 | 0.0420 | 2.34% |
+| 1.5% | 2023-11-30 to 2026-12-03 | 755 | 15 | full_uncalibrated | 0.69 | 0.09 | 0.08 | 0.1788 | 36.95% |
+| 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | full | 0.69 | 0.08 | 0.11 | 0.0411 | 2.07% |
 | 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | volatility_only | 0.66 | 0.07 | 0.09 | 0.0405 | 2.46% |
 | 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | base_rate | 0.60 | 0.06 | 0.06 | 0.0414 | 3.07% |
-| 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | full_uncalibrated | 0.64 | 0.11 | 0.09 | 0.2144 | 39.32% |
-| 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | full | 0.78 | 0.17 | 0.09 | 0.0133 | 0.98% |
+| 1.5% | 2021-01-04 to 2026-12-03 | 1487 | 63 | full_uncalibrated | 0.54 | 0.08 | 0.05 | 0.1916 | 35.45% |
+| 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | full | 0.76 | 0.17 | 0.05 | 0.0130 | 0.94% |
 | 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | volatility_only | 0.35 | 0.01 | 0.01 | 0.0119 | 1.52% |
 | 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | base_rate | 0.39 | 0.01 | 0.01 | 0.0124 | 2.46% |
-| 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | full_uncalibrated | 0.82 | 0.18 | 0.08 | 0.1348 | 30.11% |
-| 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | full | 0.73 | 0.06 | 0.04 | 0.0225 | 2.02% |
+| 2.0% | 2023-11-30 to 2026-12-03 | 755 | 9 | full_uncalibrated | 0.69 | 0.16 | 0.02 | 0.1349 | 29.00% |
+| 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | full | 0.66 | 0.07 | 0.04 | 0.0212 | 1.85% |
 | 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | volatility_only | 0.57 | 0.03 | 0.03 | 0.0212 | 1.78% |
 | 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | base_rate | 0.54 | 0.02 | 0.03 | 0.0211 | 2.20% |
-| 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | full_uncalibrated | 0.62 | 0.05 | 0.03 | 0.1563 | 32.66% |
+| 2.0% | 2021-04-06 to 2026-12-03 | 1424 | 30 | full_uncalibrated | 0.49 | 0.06 | 0.02 | 0.1390 | 28.84% |
 | 3.0% | test | – | – | not trained: never reached 30 breaches to train on | – | – | – | – | – |
 | 3.0% | since_2021 | – | – | not trained: never reached 30 breaches to train on | – | – | – | – | – |
 
@@ -248,62 +248,62 @@ Full model minus baseline, with 95% block-bootstrap intervals (higher AUC and lo
 
 | Loss over | Period | Comparison | Difference | 95% interval |
 |---|---|---|---|---|
-| 1.0% | test | roc_auc vs volatility_only | +0.0681 | [-0.0484, +0.1645] |
-| 1.0% | test | roc_auc vs base_rate | +0.1315 | [-0.0224, +0.2613] |
-| 1.0% | test | pr_auc vs volatility_only | +0.0268 | [-0.0058, +0.0646] |
-| 1.0% | test | pr_auc vs base_rate | +0.0375 | [-0.0012, +0.0832] |
-| 1.0% | test | brier vs volatility_only | +0.0056 | [-0.0011, +0.0177] |
-| 1.0% | test | brier vs base_rate | +0.0034 | [-0.0039, +0.0160] |
-| 1.0% | since_2021 | roc_auc vs volatility_only | +0.0128 | [-0.0209, +0.0480] |
-| 1.0% | since_2021 | roc_auc vs base_rate | +0.0563 | [+0.0016, +0.1095] |
-| 1.0% | since_2021 | pr_auc vs volatility_only | -0.0018 | [-0.0154, +0.0164] |
-| 1.0% | since_2021 | pr_auc vs base_rate | +0.0214 | [+0.0044, +0.0401] |
-| 1.0% | since_2021 | brier vs volatility_only | +0.0002 | [-0.0013, +0.0016] |
-| 1.0% | since_2021 | brier vs base_rate | -0.0001 | [-0.0021, +0.0019] |
-| 1.5% | test | roc_auc vs volatility_only | +0.1977 | [-0.0788, +0.4080] |
-| 1.5% | test | roc_auc vs base_rate | +0.1806 | [-0.1096, +0.3685] |
-| 1.5% | test | pr_auc vs volatility_only | +0.0244 | [-0.0172, +0.1263] |
-| 1.5% | test | pr_auc vs base_rate | +0.0293 | [-0.0010, +0.1356] |
-| 1.5% | test | brier vs volatility_only | -0.0004 | [-0.0012, +0.0003] |
-| 1.5% | test | brier vs base_rate | -0.0022 | [-0.0031, -0.0011] |
-| 1.5% | since_2021 | roc_auc vs volatility_only | +0.0521 | [-0.0066, +0.1113] |
-| 1.5% | since_2021 | roc_auc vs base_rate | +0.1145 | [+0.0457, +0.1782] |
-| 1.5% | since_2021 | pr_auc vs volatility_only | +0.0226 | [-0.0015, +0.0513] |
-| 1.5% | since_2021 | pr_auc vs base_rate | +0.0408 | [+0.0147, +0.0744] |
-| 1.5% | since_2021 | brier vs volatility_only | +0.0016 | [-0.0007, +0.0041] |
-| 1.5% | since_2021 | brier vs base_rate | +0.0007 | [-0.0018, +0.0032] |
-| 2.0% | test | roc_auc vs volatility_only | +0.4309 | [+0.2850, +0.6339] |
-| 2.0% | test | roc_auc vs base_rate | +0.3853 | [+0.0966, +0.6513] |
-| 2.0% | test | pr_auc vs volatility_only | +0.1651 | [+0.0107, +0.3232] |
-| 2.0% | test | pr_auc vs base_rate | +0.1635 | [+0.0085, +0.3170] |
-| 2.0% | test | brier vs volatility_only | +0.0014 | [-0.0005, +0.0045] |
-| 2.0% | test | brier vs base_rate | +0.0009 | [-0.0011, +0.0042] |
-| 2.0% | since_2021 | roc_auc vs volatility_only | +0.1599 | [+0.0553, +0.3023] |
-| 2.0% | since_2021 | roc_auc vs base_rate | +0.1816 | [+0.0568, +0.3219] |
-| 2.0% | since_2021 | pr_auc vs volatility_only | +0.0280 | [-0.0019, +0.0739] |
-| 2.0% | since_2021 | pr_auc vs base_rate | +0.0335 | [+0.0037, +0.0816] |
-| 2.0% | since_2021 | brier vs volatility_only | +0.0012 | [-0.0005, +0.0038] |
-| 2.0% | since_2021 | brier vs base_rate | +0.0014 | [-0.0005, +0.0041] |
+| 1.0% | test | roc_auc vs volatility_only | +0.0777 | [-0.0267, +0.1742] |
+| 1.0% | test | roc_auc vs base_rate | +0.1411 | [-0.0140, +0.2722] |
+| 1.0% | test | pr_auc vs volatility_only | +0.0291 | [-0.0036, +0.0618] |
+| 1.0% | test | pr_auc vs base_rate | +0.0398 | [-0.0002, +0.0815] |
+| 1.0% | test | brier vs volatility_only | -0.0007 | [-0.0026, +0.0009] |
+| 1.0% | test | brier vs base_rate | -0.0028 | [-0.0049, -0.0007] |
+| 1.0% | since_2021 | roc_auc vs volatility_only | +0.0232 | [-0.0149, +0.0672] |
+| 1.0% | since_2021 | roc_auc vs base_rate | +0.0667 | [+0.0120, +0.1235] |
+| 1.0% | since_2021 | pr_auc vs volatility_only | -0.0028 | [-0.0146, +0.0104] |
+| 1.0% | since_2021 | pr_auc vs base_rate | +0.0203 | [+0.0056, +0.0341] |
+| 1.0% | since_2021 | brier vs volatility_only | +0.0079 | [+0.0014, +0.0175] |
+| 1.0% | since_2021 | brier vs base_rate | +0.0076 | [+0.0007, +0.0178] |
+| 1.5% | test | roc_auc vs volatility_only | +0.1705 | [-0.1180, +0.3806] |
+| 1.5% | test | roc_auc vs base_rate | +0.1534 | [-0.2117, +0.3584] |
+| 1.5% | test | pr_auc vs volatility_only | +0.0216 | [-0.0209, +0.0941] |
+| 1.5% | test | pr_auc vs base_rate | +0.0264 | [-0.0037, +0.1006] |
+| 1.5% | test | brier vs volatility_only | -0.0002 | [-0.0011, +0.0005] |
+| 1.5% | test | brier vs base_rate | -0.0020 | [-0.0030, -0.0008] |
+| 1.5% | since_2021 | roc_auc vs volatility_only | +0.0286 | [-0.0311, +0.0864] |
+| 1.5% | since_2021 | roc_auc vs base_rate | +0.0910 | [+0.0257, +0.1524] |
+| 1.5% | since_2021 | pr_auc vs volatility_only | +0.0063 | [-0.0120, +0.0232] |
+| 1.5% | since_2021 | pr_auc vs base_rate | +0.0246 | [+0.0076, +0.0469] |
+| 1.5% | since_2021 | brier vs volatility_only | +0.0007 | [-0.0003, +0.0018] |
+| 1.5% | since_2021 | brier vs base_rate | -0.0003 | [-0.0015, +0.0011] |
+| 2.0% | test | roc_auc vs volatility_only | +0.4180 | [+0.2869, +0.5384] |
+| 2.0% | test | roc_auc vs base_rate | +0.3724 | [-0.0000, +0.6217] |
+| 2.0% | test | pr_auc vs volatility_only | +0.1558 | [+0.0047, +0.3227] |
+| 2.0% | test | pr_auc vs base_rate | +0.1542 | [+0.0016, +0.3180] |
+| 2.0% | test | brier vs volatility_only | +0.0011 | [-0.0001, +0.0035] |
+| 2.0% | test | brier vs base_rate | +0.0006 | [-0.0010, +0.0035] |
+| 2.0% | since_2021 | roc_auc vs volatility_only | +0.0978 | [-0.0190, +0.2502] |
+| 2.0% | since_2021 | roc_auc vs base_rate | +0.1195 | [-0.0109, +0.2637] |
+| 2.0% | since_2021 | pr_auc vs volatility_only | +0.0434 | [-0.0150, +0.1307] |
+| 2.0% | since_2021 | pr_auc vs base_rate | +0.0490 | [-0.0034, +0.1362] |
+| 2.0% | since_2021 | brier vs volatility_only | -0.0000 | [-0.0009, +0.0008] |
+| 2.0% | since_2021 | brier vs base_rate | +0.0001 | [-0.0008, +0.0010] |
 
-Losses over 2%, 2023-11-30 to 2026-12-03, flagging above 10%: 3 breaches flagged, 6 missed, 26 false alarms, 720 quiet days. Mean return on flagged days 0.10%, on other days 0.08%.
-
-| Group | Predicted | Observed | Days | Breaches |
-|---|---|---|---|---|
-| 1 | 0.18% | 0.66% | 151 | 1 |
-| 2 | 0.29% | 0.00% | 151 | 0 |
-| 3 | 0.41% | 0.66% | 151 | 1 |
-| 4 | 0.73% | 0.66% | 151 | 1 |
-| 5 | 7.78% | 3.97% | 151 | 6 |
-
-Losses over 2%, 2021-04-06 to 2026-12-03, flagging above 10%: 7 breaches flagged, 23 missed, 100 false alarms, 1294 quiet days. Mean return on flagged days 0.13%, on other days 0.06%.
+Losses over 2%, 2023-11-30 to 2026-12-03, flagging above 10%: 2 breaches flagged, 7 missed, 14 false alarms, 732 quiet days. Mean return on flagged days 0.29%, on other days 0.08%.
 
 | Group | Predicted | Observed | Days | Breaches |
 |---|---|---|---|---|
-| 1 | 0.16% | 0.00% | 285 | 0 |
-| 2 | 0.29% | 0.70% | 285 | 2 |
-| 3 | 0.69% | 1.41% | 284 | 4 |
-| 4 | 1.77% | 4.21% | 285 | 12 |
-| 5 | 10.57% | 4.21% | 285 | 12 |
+| 1 | 0.15% | 0.00% | 151 | 0 |
+| 2 | 0.29% | 0.66% | 151 | 1 |
+| 3 | 0.46% | 1.32% | 151 | 2 |
+| 4 | 0.90% | 0.66% | 151 | 1 |
+| 5 | 6.37% | 3.31% | 151 | 5 |
+
+Losses over 2%, 2021-04-06 to 2026-12-03, flagging above 10%: 2 breaches flagged, 28 missed, 30 false alarms, 1364 quiet days. Mean return on flagged days 0.25%, on other days 0.06%.
+
+| Group | Predicted | Observed | Days | Breaches |
+|---|---|---|---|---|
+| 1 | 0.17% | 0.00% | 285 | 0 |
+| 2 | 0.32% | 1.05% | 285 | 3 |
+| 3 | 0.76% | 3.87% | 284 | 11 |
+| 4 | 2.16% | 2.11% | 285 | 6 |
+| 5 | 8.71% | 3.51% | 285 | 10 |
 
 Cross-validation before the test period (TimeSeriesSplit, 5-day gap, losses over 2%):
 
@@ -311,48 +311,48 @@ Cross-validation before the test period (TimeSeriesSplit, 5-day gap, losses over
 |---|---|---|---|---|
 | 2020-01-09 | – | – | not trained: only 4 days with a loss over 2.0% in 191; at least 30 needed to train | – |
 | 2020-10-19 | – | – | not trained: only 27 days with a loss over 2.0% in 387; at least 30 needed to train | – |
-| 2021-07-30 | 196 | 8 | 0.64 | 0.0395 |
-| 2022-05-10 | 196 | 12 | 0.42 | 0.0583 |
-| 2023-02-21 | 196 | 1 | 0.78 | 0.0070 |
+| 2021-07-30 | 196 | 8 | 0.57 | 0.0396 |
+| 2022-05-10 | 196 | 12 | 0.38 | 0.0588 |
+| 2023-02-21 | 196 | 1 | 0.64 | 0.0079 |
 
 ### 99% VaR from Method 1 against Method 2, US, test period
 
 | Method | Days | Breaches | Rate | Kupiec p | Tick loss (bp) | Mean VaR | Days without an answer |
 |---|---|---|---|---|---|---|---|
 | fhs_evt | 755 | 10 | 1.32% | 0.39 | 3.02 | 2.05% | 0 |
-| quantile_trees | 755 | 9 | 1.19% | 0.61 | 2.97 | 2.04% | 0 |
-| classifier_grid | 663 | 18 | 2.71% | 0.00 | 2.77 | 1.59% | 92 |
+| quantile_trees | 755 | 11 | 1.46% | 0.24 | 2.99 | 2.04% | 0 |
+| classifier_grid | 649 | 17 | 2.62% | 0.00 | 2.79 | 1.59% | 106 |
 
 ## Breach model, India equal weight
 
-23 features. Not available: india_vix, vix, crude_oil.
+28 features. Not available: none.
 
 | Loss over | Period | Days | Breaches | Model | ROC-AUC | PR-AUC | Precision at 50% recall | Brier | Calibration error |
 |---|---|---|---|---|---|---|---|---|---|
-| 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | full | 0.50 | 0.09 | 0.09 | 0.0737 | 5.05% |
+| 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | full | 0.55 | 0.10 | 0.09 | 0.0723 | 3.41% |
 | 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | volatility_only | 0.42 | 0.07 | 0.08 | 0.0725 | 4.71% |
 | 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | base_rate | 0.40 | 0.06 | 0.08 | 0.0717 | 4.34% |
-| 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | full_uncalibrated | 0.58 | 0.17 | 0.09 | 0.2118 | 37.08% |
-| 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | full | 0.54 | 0.11 | 0.11 | 0.0802 | 4.00% |
+| 1.0% | 2023-11-10 to 2026-12-03 | 755 | 58 | full_uncalibrated | 0.60 | 0.15 | 0.11 | 0.2044 | 36.11% |
+| 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | full | 0.52 | 0.12 | 0.09 | 0.0797 | 5.09% |
 | 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | volatility_only | 0.49 | 0.08 | 0.09 | 0.0808 | 3.87% |
 | 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | base_rate | 0.52 | 0.10 | 0.11 | 0.0789 | 2.73% |
-| 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | full_uncalibrated | 0.57 | 0.15 | 0.11 | 0.2091 | 35.72% |
-| 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | full | 0.67 | 0.14 | 0.05 | 0.0216 | 1.10% |
+| 1.0% | 2021-01-01 to 2026-12-03 | 1463 | 125 | full_uncalibrated | 0.60 | 0.13 | 0.12 | 0.2016 | 34.75% |
+| 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | full | 0.65 | 0.14 | 0.06 | 0.0216 | 1.34% |
 | 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | volatility_only | 0.56 | 0.03 | 0.04 | 0.0223 | 1.95% |
 | 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | base_rate | 0.33 | 0.02 | 0.02 | 0.0225 | 2.82% |
-| 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | full_uncalibrated | 0.75 | 0.16 | 0.07 | 0.1323 | 30.76% |
-| 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | full | 0.62 | 0.05 | 0.04 | 0.0279 | 1.08% |
+| 1.5% | 2023-11-10 to 2026-12-03 | 755 | 17 | full_uncalibrated | 0.80 | 0.18 | 0.19 | 0.0979 | 25.63% |
+| 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | full | 0.65 | 0.05 | 0.05 | 0.0278 | 1.15% |
 | 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | volatility_only | 0.59 | 0.04 | 0.04 | 0.0283 | 1.36% |
 | 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | base_rate | 0.55 | 0.04 | 0.05 | 0.0284 | 2.30% |
-| 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | full_uncalibrated | 0.68 | 0.09 | 0.06 | 0.1517 | 32.88% |
-| 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | full | 0.29 | 0.00 | 0.00 | 0.0029 | 1.19% |
+| 1.5% | 2021-01-01 to 2026-12-03 | 1463 | 42 | full_uncalibrated | 0.71 | 0.10 | 0.06 | 0.1317 | 30.05% |
+| 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | full | 0.72 | 0.01 | 0.01 | 0.0029 | 1.03% |
 | 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | volatility_only | 0.23 | 0.00 | 0.00 | 0.0027 | 1.01% |
 | 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | base_rate | 0.41 | 0.00 | 0.00 | 0.0029 | 1.68% |
-| 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | full_uncalibrated | 0.30 | 0.00 | 0.00 | 0.0361 | 11.66% |
-| 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | full | 0.39 | 0.00 | 0.00 | 0.0028 | 1.24% |
+| 2.0% | 2025-05-28 to 2026-12-03 | 377 | 1 | full_uncalibrated | 0.46 | 0.00 | 0.00 | 0.0326 | 11.20% |
+| 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | full | 0.74 | 0.01 | 0.01 | 0.0028 | 1.14% |
 | 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | volatility_only | 0.48 | 0.00 | 0.00 | 0.0027 | 1.01% |
 | 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | base_rate | 0.44 | 0.00 | 0.00 | 0.0028 | 1.70% |
-| 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | full_uncalibrated | 0.23 | 0.00 | 0.00 | 0.0378 | 12.19% |
+| 2.0% | 2025-05-07 to 2026-12-03 | 392 | 1 | full_uncalibrated | 0.40 | 0.00 | 0.00 | 0.0279 | 9.93% |
 | 3.0% | test | – | – | not trained: never reached 30 breaches to train on | – | – | – | – | – |
 | 3.0% | since_2021 | – | – | not trained: never reached 30 breaches to train on | – | – | – | – | – |
 
@@ -360,50 +360,50 @@ Full model minus baseline, with 95% block-bootstrap intervals (higher AUC and lo
 
 | Loss over | Period | Comparison | Difference | 95% interval |
 |---|---|---|---|---|
-| 1.0% | test | roc_auc vs volatility_only | +0.0793 | [-0.0109, +0.1673] |
-| 1.0% | test | roc_auc vs base_rate | +0.1025 | [-0.0480, +0.2392] |
-| 1.0% | test | pr_auc vs volatility_only | +0.0222 | [-0.0064, +0.0547] |
-| 1.0% | test | pr_auc vs base_rate | +0.0254 | [-0.0067, +0.0668] |
-| 1.0% | test | brier vs volatility_only | +0.0013 | [-0.0020, +0.0053] |
-| 1.0% | test | brier vs base_rate | +0.0021 | [-0.0012, +0.0062] |
-| 1.0% | since_2021 | roc_auc vs volatility_only | +0.0549 | [+0.0014, +0.1101] |
-| 1.0% | since_2021 | roc_auc vs base_rate | +0.0220 | [-0.0605, +0.1119] |
-| 1.0% | since_2021 | pr_auc vs volatility_only | +0.0315 | [+0.0052, +0.0613] |
-| 1.0% | since_2021 | pr_auc vs base_rate | +0.0178 | [-0.0115, +0.0529] |
-| 1.0% | since_2021 | brier vs volatility_only | -0.0006 | [-0.0032, +0.0020] |
-| 1.0% | since_2021 | brier vs base_rate | +0.0013 | [-0.0008, +0.0035] |
-| 1.5% | test | roc_auc vs volatility_only | +0.1086 | [-0.1500, +0.2828] |
-| 1.5% | test | roc_auc vs base_rate | +0.3396 | [-0.0505, +0.6190] |
-| 1.5% | test | pr_auc vs volatility_only | +0.1118 | [-0.0036, +0.2945] |
-| 1.5% | test | pr_auc vs base_rate | +0.1155 | [-0.0092, +0.3015] |
-| 1.5% | test | brier vs volatility_only | -0.0007 | [-0.0018, +0.0000] |
-| 1.5% | test | brier vs base_rate | -0.0009 | [-0.0018, -0.0001] |
-| 1.5% | since_2021 | roc_auc vs volatility_only | +0.0239 | [-0.0561, +0.1059] |
-| 1.5% | since_2021 | roc_auc vs base_rate | +0.0628 | [-0.0584, +0.2059] |
-| 1.5% | since_2021 | pr_auc vs volatility_only | +0.0076 | [-0.0165, +0.0676] |
-| 1.5% | since_2021 | pr_auc vs base_rate | +0.0076 | [-0.0143, +0.0712] |
-| 1.5% | since_2021 | brier vs volatility_only | -0.0004 | [-0.0009, +0.0001] |
-| 1.5% | since_2021 | brier vs base_rate | -0.0005 | [-0.0009, +0.0000] |
+| 1.0% | test | roc_auc vs volatility_only | +0.1256 | [+0.0308, +0.2081] |
+| 1.0% | test | roc_auc vs base_rate | +0.1489 | [-0.0269, +0.3062] |
+| 1.0% | test | pr_auc vs volatility_only | +0.0336 | [+0.0012, +0.0755] |
+| 1.0% | test | pr_auc vs base_rate | +0.0369 | [-0.0025, +0.0867] |
+| 1.0% | test | brier vs volatility_only | -0.0001 | [-0.0032, +0.0033] |
+| 1.0% | test | brier vs base_rate | +0.0007 | [-0.0022, +0.0039] |
+| 1.0% | since_2021 | roc_auc vs volatility_only | +0.0304 | [-0.0286, +0.0957] |
+| 1.0% | since_2021 | roc_auc vs base_rate | -0.0025 | [-0.0995, +0.1102] |
+| 1.0% | since_2021 | pr_auc vs volatility_only | +0.0386 | [+0.0073, +0.0723] |
+| 1.0% | since_2021 | pr_auc vs base_rate | +0.0249 | [-0.0129, +0.0690] |
+| 1.0% | since_2021 | brier vs volatility_only | -0.0010 | [-0.0037, +0.0014] |
+| 1.0% | since_2021 | brier vs base_rate | +0.0009 | [-0.0014, +0.0031] |
+| 1.5% | test | roc_auc vs volatility_only | +0.0872 | [-0.1965, +0.2776] |
+| 1.5% | test | roc_auc vs base_rate | +0.3181 | [-0.1289, +0.6345] |
+| 1.5% | test | pr_auc vs volatility_only | +0.1158 | [-0.0012, +0.2571] |
+| 1.5% | test | pr_auc vs base_rate | +0.1195 | [-0.0053, +0.2665] |
+| 1.5% | test | brier vs volatility_only | -0.0007 | [-0.0016, -0.0000] |
+| 1.5% | test | brier vs base_rate | -0.0009 | [-0.0016, -0.0002] |
+| 1.5% | since_2021 | roc_auc vs volatility_only | +0.0555 | [-0.0372, +0.1455] |
+| 1.5% | since_2021 | roc_auc vs base_rate | +0.0944 | [-0.0304, +0.2419] |
+| 1.5% | since_2021 | pr_auc vs volatility_only | +0.0080 | [-0.0117, +0.0322] |
+| 1.5% | since_2021 | pr_auc vs base_rate | +0.0080 | [-0.0091, +0.0357] |
+| 1.5% | since_2021 | brier vs volatility_only | -0.0004 | [-0.0010, +0.0001] |
+| 1.5% | since_2021 | brier vs base_rate | -0.0005 | [-0.0010, -0.0000] |
 
 Losses over 2%, 2025-05-28 to 2026-12-03, flagging above 10%: 0 breaches flagged, 1 missed, 0 false alarms, 376 quiet days. Mean return on flagged days –, on other days 0.00%.
 
 | Group | Predicted | Observed | Days | Breaches |
 |---|---|---|---|---|
-| 1 | 0.43% | 0.00% | 76 | 0 |
-| 2 | 0.63% | 1.33% | 75 | 1 |
-| 3 | 0.86% | 0.00% | 75 | 0 |
-| 4 | 1.21% | 0.00% | 75 | 0 |
-| 5 | 2.73% | 0.00% | 76 | 0 |
+| 1 | 0.44% | 0.00% | 76 | 0 |
+| 2 | 0.60% | 0.00% | 75 | 0 |
+| 3 | 0.88% | 0.00% | 75 | 0 |
+| 4 | 1.31% | 1.33% | 75 | 1 |
+| 5 | 3.18% | 0.00% | 76 | 0 |
 
-Losses over 2%, 2025-05-07 to 2026-12-03, flagging above 10%: 0 breaches flagged, 1 missed, 1 false alarms, 390 quiet days. Mean return on flagged days -0.71%, on other days 0.01%.
+Losses over 2%, 2025-05-07 to 2026-12-03, flagging above 10%: 0 breaches flagged, 1 missed, 0 false alarms, 391 quiet days. Mean return on flagged days –, on other days 0.01%.
 
 | Group | Predicted | Observed | Days | Breaches |
 |---|---|---|---|---|
-| 1 | 0.59% | 0.00% | 79 | 0 |
-| 2 | 0.76% | 1.28% | 78 | 1 |
+| 1 | 0.53% | 0.00% | 79 | 0 |
+| 2 | 0.70% | 0.00% | 78 | 0 |
 | 3 | 0.96% | 0.00% | 78 | 0 |
-| 4 | 1.28% | 0.00% | 78 | 0 |
-| 5 | 2.82% | 0.00% | 79 | 0 |
+| 4 | 1.45% | 1.28% | 78 | 1 |
+| 5 | 3.32% | 0.00% | 79 | 0 |
 
 Cross-validation before the test period (TimeSeriesSplit, 5-day gap, losses over 2%):
 
@@ -420,8 +420,8 @@ Cross-validation before the test period (TimeSeriesSplit, 5-day gap, losses over
 | Method | Days | Breaches | Rate | Kupiec p | Tick loss (bp) | Mean VaR | Days without an answer |
 |---|---|---|---|---|---|---|---|
 | fhs_evt | 755 | 10 | 1.32% | 0.39 | 2.47 | 2.03% | 0 |
-| quantile_trees | 755 | 10 | 1.32% | 0.39 | 2.36 | 1.91% | 0 |
-| classifier_grid | 379 | 8 | 2.11% | 0.06 | 2.59 | 1.44% | 376 |
+| quantile_trees | 755 | 8 | 1.06% | 0.87 | 2.44 | 1.95% | 0 |
+| classifier_grid | 402 | 7 | 1.74% | 0.18 | 2.79 | 1.41% | 353 |
 
 ## Does the breach model beat volatility alone?
 
@@ -429,16 +429,16 @@ Test period, Holm-adjusted over every row. For AUC higher is better; for Brier l
 
 | Market | Loss over | Measure | Difference | 95% interval | Holm p |
 |---|---|---|---|---|---|
-| US | 1.0% | roc_auc | +0.0681 | [-0.0484, +0.1645] | 1.000 |
-| US | 1.0% | brier | +0.0056 | [-0.0011, +0.0177] | 1.000 |
-| US | 1.5% | roc_auc | +0.1977 | [-0.0788, +0.4080] | 1.000 |
-| US | 1.5% | brier | -0.0004 | [-0.0012, +0.0003] | 1.000 |
-| US | 2.0% | roc_auc | +0.4309 | [+0.2850, +0.6339] | 0.010 |
-| US | 2.0% | brier | +0.0014 | [-0.0005, +0.0045] | 1.000 |
-| India | 1.0% | roc_auc | +0.0793 | [-0.0109, +0.1673] | 0.702 |
-| India | 1.0% | brier | +0.0013 | [-0.0020, +0.0053] | 1.000 |
-| India | 1.5% | roc_auc | +0.1086 | [-0.1500, +0.2828] | 1.000 |
-| India | 1.5% | brier | -0.0007 | [-0.0018, +0.0000] | 0.768 |
+| US | 1.0% | roc_auc | +0.0777 | [-0.0267, +0.1742] | 1.000 |
+| US | 1.0% | brier | -0.0007 | [-0.0026, +0.0009] | 1.000 |
+| US | 1.5% | roc_auc | +0.1705 | [-0.1180, +0.3806] | 1.000 |
+| US | 1.5% | brier | -0.0002 | [-0.0011, +0.0005] | 1.000 |
+| US | 2.0% | roc_auc | +0.4180 | [+0.2869, +0.5384] | 0.010 |
+| US | 2.0% | brier | +0.0011 | [-0.0001, +0.0035] | 1.000 |
+| India | 1.0% | roc_auc | +0.1256 | [+0.0308, +0.2081] | 0.099 |
+| India | 1.0% | brier | -0.0001 | [-0.0032, +0.0033] | 1.000 |
+| India | 1.5% | roc_auc | +0.0872 | [-0.1965, +0.2776] | 1.000 |
+| India | 1.5% | brier | -0.0007 | [-0.0016, -0.0000] | 0.240 |
 
 ![US VaR](var_us.png)
 

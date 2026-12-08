@@ -74,6 +74,21 @@ def test_missing_series_are_listed_not_invented():
     assert not any("vix" in c or "oil" in c for c in out.x)
 
 
+def test_macro_data_that_stopped_updating_is_left_out():
+    prices, *_ = market()
+    vix = pd.Series(20.0, index=prices.index[:-30])
+    out = build_features(prices, WEIGHTS, macro={"vix": vix})
+    assert "data ends on" in out.missing["vix"] and "vix_level" not in out.x
+
+
+def test_a_negative_oil_price_is_skipped():
+    prices, *_ = market()
+    oil = pd.Series(70.0, index=prices.index)
+    oil.iloc[600] = -37.0
+    x = build_features(prices, WEIGHTS, macro={"crude_oil": oil}).x
+    assert (x["crude_oil_change"].dropna() == 0).all()
+
+
 def test_one_day_without_volume_does_not_blank_the_following_months():
     prices, volumes, *_ = market()
     volumes = volumes.astype(float)

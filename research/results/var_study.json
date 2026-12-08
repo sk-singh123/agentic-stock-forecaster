@@ -3603,12 +3603,8 @@
  ],
  "breach": {
   "US": {
-   "missing_features": {
-    "india_vix": "^INDIAVIX is not in this data source",
-    "vix": "^VIX is not in this data source",
-    "crude_oil": "CL=F is not in this data source"
-   },
-   "features": 23,
+   "missing_features": {},
+   "features": 28,
    "by_loss": {
     "0.01": {
      "breaches_before_test": 158,
@@ -3623,24 +3619,24 @@
         "days": 755,
         "breaches": 55,
         "base_rate": 0.0728476821192053,
-        "brier": 0.07349033627190783,
-        "calibration_error": 0.033572620197384,
+        "brier": 0.06721210702496279,
+        "calibration_error": 0.012153351633915906,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 14,
-         "false_positive": 121,
+         "false_positive": 115,
          "false_negative": 41,
-         "true_negative": 579,
+         "true_negative": 585,
          "hit_ratio": 0.2545454545454545,
-         "precision": 0.1037037037037037
+         "precision": 0.10852713178294573
         },
-        "roc_auc": 0.5842467532467532,
-        "pr_auc": 0.10402851929014169,
-        "precision_at_recall": 0.10491803278688525,
+        "roc_auc": 0.5938701298701299,
+        "pr_auc": 0.1062945538262465,
+        "precision_at_recall": 0.0945945945945946,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0018028476525313352,
+        "mean_return_flagged": 0.001900247279369447,
         "worst_return_flagged": -0.025843128170824514,
-        "mean_return_unflagged": 0.0005812262319404201,
+        "mean_return_unflagged": 0.000572863894338869,
         "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
@@ -3695,8 +3691,8 @@
         "days": 755,
         "breaches": 55,
         "base_rate": 0.0728476821192053,
-        "brier": 0.23881965250451845,
-        "calibration_error": 0.4121624528589487,
+        "brier": 0.22013331615823653,
+        "calibration_error": 0.38756394426635243,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 55,
@@ -3706,9 +3702,9 @@
          "hit_ratio": 1.0,
          "precision": 0.0728476821192053
         },
-        "roc_auc": 0.6424155844155844,
-        "pr_auc": 0.11878821319283435,
-        "precision_at_recall": 0.11904761904761904,
+        "roc_auc": 0.6379220779220779,
+        "pr_auc": 0.12418798170192676,
+        "precision_at_recall": 0.12244897959183673,
         "recall_target": 0.5,
         "mean_return_flagged": 0.0007996618501917758,
         "worst_return_flagged": -0.05239892213959083,
@@ -3718,122 +3714,122 @@
       },
       "reliability": [
        {
-        "predicted": 0.032101770728023116,
-        "observed": 0.06622516556291391,
+        "predicted": 0.03403323782086421,
+        "observed": 0.046357615894039736,
         "days": 151,
-        "breaches": 10.0
+        "breaches": 7.0
        },
        {
-        "predicted": 0.05666451784691447,
-        "observed": 0.026490066225165563,
+        "predicted": 0.06505342936872274,
+        "observed": 0.052980132450331126,
         "days": 151,
-        "breaches": 4.0
+        "breaches": 8.0
        },
        {
-        "predicted": 0.06839542743166259,
+        "predicted": 0.0699881016738889,
+        "observed": 0.07947019867549669,
+        "days": 151,
+        "breaches": 12.0
+       },
+       {
+        "predicted": 0.07899571915068902,
         "observed": 0.0728476821192053,
         "days": 151,
         "breaches": 11.0
        },
        {
-        "predicted": 0.08837965760092215,
-        "observed": 0.09933774834437085,
+        "predicted": 0.13332173060187452,
+        "observed": 0.11258278145695365,
         "days": 151,
-        "breaches": 15.0
-       },
-       {
-        "predicted": 0.18749265744365975,
-        "observed": 0.09933774834437085,
-        "days": 151,
-        "breaches": 15.0
+        "breaches": 17.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.3797365215157906,
-        "observed": 0.033112582781456956,
+        "predicted": 0.324811121472305,
+        "observed": 0.046357615894039736,
         "days": 151,
-        "breaches": 5.0
+        "breaches": 7.0
        },
        {
-        "predicted": 0.4540337381518977,
+        "predicted": 0.43042852051893793,
         "observed": 0.039735099337748346,
         "days": 151,
         "breaches": 6.0
        },
        {
-        "predicted": 0.48531054291943493,
-        "observed": 0.059602649006622516,
+        "predicted": 0.48201515163878644,
+        "observed": 0.06622516556291391,
         "days": 151,
-        "breaches": 9.0
+        "breaches": 10.0
        },
        {
-        "predicted": 0.513212190714356,
-        "observed": 0.09933774834437085,
+        "predicted": 0.5029691998154207,
+        "observed": 0.06622516556291391,
         "days": 151,
-        "breaches": 15.0
+        "breaches": 10.0
        },
        {
-        "predicted": 0.5927576815892909,
-        "observed": 0.13245033112582782,
+        "predicted": 0.5618341384823388,
+        "observed": 0.1456953642384106,
         "days": 151,
-        "breaches": 20.0
+        "breaches": 22.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.06807792207792207,
+        "difference": 0.07770129870129872,
         "ci95": [
-         -0.04836215932914059,
-         0.16451693393690453
+         -0.026734190695319855,
+         0.17418974991778774
         ],
-        "p_value": 0.241
+        "p_value": 0.167
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.13150649350649352,
+        "difference": 0.14112987012987016,
         "ci95": [
-         -0.022370228949454236,
-         0.26131436210847964
+         -0.014001283183728076,
+         0.2722164244173129
         ],
-        "p_value": 0.1
+        "p_value": 0.075
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.026838056556111545,
+        "difference": 0.029104091092216358,
         "ci95": [
-         -0.00583677052131238,
-         0.06456186447340448
+         -0.0035761086945935087,
+         0.06179555039090799
         ],
-        "p_value": 0.102
+        "p_value": 0.084
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.03749620014923907,
+        "difference": 0.039762234685343886,
         "ci95": [
-         -0.001201814926973116,
-         0.0832311608926169
+         -0.00015390019146140372,
+         0.08153204635865016
         ],
-        "p_value": 0.056
+        "p_value": 0.052
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.005566344830264747,
+        "difference": -0.0007118844166802973,
         "ci95": [
-         -0.0010856268116265896,
-         0.017658556508435758
+         -0.0025761973026837866,
+         0.0009002546399915578
         ],
-        "p_value": 0.247
+        "p_value": 0.448
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.0034401293512244524,
+        "difference": -0.0028380998957205916,
         "ci95": [
-         -0.003864748054577252,
-         0.016032888381632242
+         -0.004901768084861933,
+         -0.0007492603357527258
         ],
-        "p_value": 0.635
+        "p_value": 0.01
        }
       }
      },
@@ -3847,24 +3843,24 @@
         "days": 1487,
         "breaches": 151,
         "base_rate": 0.101546738399462,
-        "brier": 0.09173409796129359,
-        "calibration_error": 0.029480617678151896,
+        "brier": 0.09948814141582878,
+        "calibration_error": 0.03230179224639711,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 78,
-         "false_positive": 504,
-         "false_negative": 73,
-         "true_negative": 832,
-         "hit_ratio": 0.5165562913907285,
-         "precision": 0.13402061855670103
+         "true_positive": 84,
+         "false_positive": 526,
+         "false_negative": 67,
+         "true_negative": 810,
+         "hit_ratio": 0.5562913907284768,
+         "precision": 0.1377049180327869
         },
-        "roc_auc": 0.5856069318317009,
-        "pr_auc": 0.13156655455615782,
-        "precision_at_recall": 0.1397459165154265,
+        "roc_auc": 0.5960413609866361,
+        "pr_auc": 0.13051047465324614,
+        "precision_at_recall": 0.14365671641791045,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0011700351404964591,
+        "mean_return_flagged": 0.000811818731918836,
         "worst_return_flagged": -0.04118329702374482,
-        "mean_return_unflagged": 0.00040419008068295887,
+        "mean_return_unflagged": 0.0006288974325159944,
         "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
@@ -3919,8 +3915,8 @@
         "days": 1487,
         "breaches": 151,
         "base_rate": 0.101546738399462,
-        "brier": 0.24380360065407225,
-        "calibration_error": 0.38809701978592326,
+        "brier": 0.22337027050356753,
+        "calibration_error": 0.35684587982999605,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 151,
@@ -3930,9 +3926,9 @@
          "hit_ratio": 1.0,
          "precision": 0.101546738399462
         },
-        "roc_auc": 0.5616672284569934,
-        "pr_auc": 0.1183206438793081,
-        "precision_at_recall": 0.13747954173486088,
+        "roc_auc": 0.5512030574612365,
+        "pr_auc": 0.11953040360210823,
+        "precision_at_recall": 0.11284046692607004,
         "recall_target": 0.5,
         "mean_return_flagged": 0.0007039357597760706,
         "worst_return_flagged": -0.05239892213959083,
@@ -3942,122 +3938,122 @@
       },
       "reliability": [
        {
-        "predicted": 0.03935794644860729,
-        "observed": 0.06711409395973154,
+        "predicted": 0.03182797492393688,
+        "observed": 0.06375838926174497,
         "days": 298,
-        "breaches": 20.0
+        "breaches": 19.0
        },
        {
-        "predicted": 0.07094867951516413,
-        "observed": 0.09764309764309764,
+        "predicted": 0.06919705701281334,
+        "observed": 0.06060606060606061,
         "days": 297,
-        "breaches": 29.0
+        "breaches": 18.0
        },
        {
-        "predicted": 0.08914280156740094,
-        "observed": 0.07744107744107744,
+        "predicted": 0.0924178451286745,
+        "observed": 0.1111111111111111,
         "days": 297,
-        "breaches": 23.0
+        "breaches": 33.0
        },
        {
-        "predicted": 0.13678991744142105,
-        "observed": 0.12457912457912458,
+        "predicted": 0.13625229176443304,
+        "observed": 0.12794612794612795,
         "days": 297,
-        "breaches": 37.0
+        "breaches": 38.0
        },
        {
-        "predicted": 0.20985264026671294,
-        "observed": 0.14093959731543623,
+        "predicted": 0.23807766783254983,
+        "observed": 0.14429530201342283,
         "days": 298,
-        "breaches": 42.0
+        "breaches": 43.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.4002661644277928,
-        "observed": 0.09060402684563758,
+        "predicted": 0.32594365085536403,
+        "observed": 0.08053691275167785,
         "days": 298,
-        "breaches": 27.0
+        "breaches": 24.0
        },
        {
-        "predicted": 0.46392996229027017,
-        "observed": 0.0707070707070707,
+        "predicted": 0.4230586803336779,
+        "observed": 0.09427609427609428,
         "days": 297,
-        "breaches": 21.0
+        "breaches": 28.0
        },
        {
-        "predicted": 0.4932359877333914,
-        "observed": 0.07744107744107744,
+        "predicted": 0.4747376016546856,
+        "observed": 0.10101010101010101,
         "days": 297,
-        "breaches": 23.0
+        "breaches": 30.0
        },
        {
-        "predicted": 0.5203069287936907,
-        "observed": 0.1414141414141414,
+        "predicted": 0.5033541315951339,
+        "observed": 0.09427609427609428,
         "days": 297,
-        "breaches": 42.0
+        "breaches": 28.0
        },
        {
-        "predicted": 0.5705084107833294,
-        "observed": 0.12751677852348994,
+        "predicted": 0.5649561829463319,
+        "observed": 0.13758389261744966,
         "days": 298,
-        "breaches": 38.0
+        "breaches": 41.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.012761728199230715,
+        "difference": 0.023196157354165914,
         "ci95": [
-         -0.020891200945090435,
-         0.048005110384150354
+         -0.014914170862196843,
+         0.06722894502437719
         ],
-        "p_value": 0.476
+        "p_value": 0.268
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.05627404132133096,
+        "difference": 0.06670847047626616,
         "ci95": [
-         0.0016036817171115132,
-         0.10954595261459989
+         0.01198639366730446,
+         0.12349812007301143
         ],
-        "p_value": 0.042
+        "p_value": 0.013
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": -0.0017897506870109547,
+        "difference": -0.002845830589922632,
         "ci95": [
-         -0.01543256530123867,
-         0.016391372386845033
+         -0.014624902642309255,
+         0.010391493961573166
         ],
-        "p_value": 0.864
+        "p_value": 0.755
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.021398968278098132,
+        "difference": 0.020342888375186455,
         "ci95": [
-         0.004400001238434782,
-         0.04014475974552381
+         0.005624210759457112,
+         0.034067275032292905
         ],
-        "p_value": 0.008
+        "p_value": 0.003
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.0001956943908721781,
+        "difference": 0.007949737845407367,
         "ci95": [
-         -0.0012519831988042612,
-         0.001580158614479228
+         0.001411110754922868,
+         0.01748941871028591
         ],
-        "p_value": 0.756
+        "p_value": 0.004
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": -0.00011574399342004216,
+        "difference": 0.007638299461115147,
         "ci95": [
-         -0.0021071303992378425,
-         0.001866808579504146
+         0.0007150155283827099,
+         0.017787076615744753
         ],
-        "p_value": 0.907
+        "p_value": 0.022
        }
       }
      }
@@ -4075,8 +4071,8 @@
         "days": 755,
         "breaches": 15,
         "base_rate": 0.019867549668874173,
-        "brier": 0.019343434049262878,
-        "calibration_error": 0.0027179352229500906,
+        "brier": 0.01953232389132931,
+        "calibration_error": 0.0057890748724151115,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 0,
@@ -4086,13 +4082,13 @@
          "hit_ratio": 0.0,
          "precision": 0.0
         },
-        "roc_auc": 0.6488288288288289,
-        "pr_auc": 0.04974367210303897,
-        "precision_at_recall": 0.037037037037037035,
+        "roc_auc": 0.6216666666666667,
+        "pr_auc": 0.04688518923432034,
+        "precision_at_recall": 0.04060913705583756,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.00439820093117897,
-        "worst_return_flagged": 0.000426607206835128,
-        "mean_return_unflagged": 0.0007756715896518611,
+        "mean_return_flagged": -0.0022527158304970246,
+        "worst_return_flagged": -0.01004260327122188,
+        "mean_return_unflagged": 0.000820011034729701,
         "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
@@ -4147,86 +4143,86 @@
         "days": 755,
         "breaches": 15,
         "base_rate": 0.019867549668874173,
-        "brier": 0.2031010605532552,
-        "calibration_error": 0.40079546604741856,
+        "brier": 0.1788461840578022,
+        "calibration_error": 0.36945680033460515,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 14,
-         "false_positive": 716,
-         "false_negative": 1,
-         "true_negative": 24,
-         "hit_ratio": 0.9333333333333333,
-         "precision": 0.019178082191780823
+         "true_positive": 13,
+         "false_positive": 689,
+         "false_negative": 2,
+         "true_negative": 51,
+         "hit_ratio": 0.8666666666666667,
+         "precision": 0.018518518518518517
         },
-        "roc_auc": 0.6922072072072072,
-        "pr_auc": 0.18237935222687535,
-        "precision_at_recall": 0.06557377049180328,
+        "roc_auc": 0.6897297297297297,
+        "pr_auc": 0.09476471937805828,
+        "precision_at_recall": 0.07766990291262135,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0007923288618283443,
+        "mean_return_flagged": 0.0008177132882925541,
         "worst_return_flagged": -0.05239892213959083,
-        "mean_return_unflagged": 0.0010137851104039717,
+        "mean_return_unflagged": 0.000560565443649391,
         "worst_return_unflagged": -0.019662615212531792
        }
       },
       "reliability": [
        {
-        "predicted": 0.0040530101463167175,
-        "observed": 0.013245033112582781,
-        "days": 151,
-        "breaches": 2.0
-       },
-       {
-        "predicted": 0.009818104085850952,
-        "observed": 0.013245033112582781,
-        "days": 151,
-        "breaches": 2.0
-       },
-       {
-        "predicted": 0.013052514158200957,
-        "observed": 0.013245033112582781,
-        "days": 151,
-        "breaches": 2.0
-       },
-       {
-        "predicted": 0.01932305742948041,
+        "predicted": 0.005146261181173997,
         "observed": 0.019867549668874173,
         "days": 151,
         "breaches": 3.0
        },
        {
-        "predicted": 0.039968812265725316,
-        "observed": 0.039735099337748346,
-        "days": 151,
-        "breaches": 6.0
-       }
-      ],
-      "reliability_uncalibrated": [
-       {
-        "predicted": 0.17979517139079937,
-        "observed": 0.019867549668874173,
-        "days": 151,
-        "breaches": 3.0
-       },
-       {
-        "predicted": 0.3251054629002898,
-        "observed": 0.0,
-        "days": 151,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.43910868320769075,
+        "predicted": 0.011179901117641168,
         "observed": 0.006622516556291391,
         "days": 151,
         "breaches": 1.0
        },
        {
-        "predicted": 0.5083019498282291,
-        "observed": 0.019867549668874173,
+        "predicted": 0.012453958177548333,
+        "observed": 0.013245033112582781,
         "days": 151,
-        "breaches": 3.0
+        "breaches": 2.0
        },
        {
-        "predicted": 0.651003811254455,
+        "predicted": 0.017209747666346663,
+        "observed": 0.013245033112582781,
+        "days": 151,
+        "breaches": 2.0
+       },
+       {
+        "predicted": 0.04144670406981246,
+        "observed": 0.046357615894039736,
+        "days": 151,
+        "breaches": 7.0
+       }
+      ],
+      "reliability_uncalibrated": [
+       {
+        "predicted": 0.13470968669734926,
+        "observed": 0.013245033112582781,
+        "days": 151,
+        "breaches": 2.0
+       },
+       {
+        "predicted": 0.3106799475947603,
+        "observed": 0.006622516556291391,
+        "days": 151,
+        "breaches": 1.0
+       },
+       {
+        "predicted": 0.4172651371040093,
+        "observed": 0.013245033112582781,
+        "days": 151,
+        "breaches": 2.0
+       },
+       {
+        "predicted": 0.4930818722554748,
+        "observed": 0.013245033112582781,
+        "days": 151,
+        "breaches": 2.0
+       },
+       {
+        "predicted": 0.5908851063658028,
         "observed": 0.052980132450331126,
         "days": 151,
         "breaches": 8.0
@@ -4235,57 +4231,57 @@
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.19770270270270274,
+        "difference": 0.17054054054054057,
         "ci95": [
-         -0.07876682885356596,
-         0.40797440707802396
+         -0.11803131759832296,
+         0.3805540165457201
         ],
-        "p_value": 0.154
+        "p_value": 0.228
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.18058558558558557,
+        "difference": 0.1534234234234234,
         "ci95": [
-         -0.10962768313355675,
-         0.3684758211851444
+         -0.2117180390313571,
+         0.35840125415999013
         ],
-        "p_value": 0.176
+        "p_value": 0.306
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.024429277878289787,
+        "difference": 0.02157079500957116,
         "ci95": [
-         -0.01716881005863888,
-         0.1262792975448038
+         -0.020895067879723006,
+         0.09411711194670329
         ],
-        "p_value": 0.212
+        "p_value": 0.281
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.029302538082592436,
+        "difference": 0.02644405521387381,
         "ci95": [
-         -0.0010073127434594136,
-         0.13555343532144426
+         -0.0036780007001142615,
+         0.10058795612246173
         ],
-        "p_value": 0.06
+        "p_value": 0.086
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": -0.00042493098255622086,
+        "difference": -0.00023604114048978928,
         "ci95": [
-         -0.001213642586733774,
-         0.0002854773207112998
+         -0.0010856942925466051,
+         0.0004951300199516792
         ],
-        "p_value": 0.226
+        "p_value": 0.548
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": -0.002158295284506489,
+        "difference": -0.0019694054424400573,
         "ci95": [
-         -0.0031216915710216802,
-         -0.0010615491316500296
+         -0.0029958632122994537,
+         -0.0007880259229535642
         ],
-        "p_value": 0.001
+        "p_value": 0.003
        }
       }
      },
@@ -4299,24 +4295,24 @@
         "days": 1487,
         "breaches": 63,
         "base_rate": 0.04236718224613315,
-        "brier": 0.04203866377268989,
-        "calibration_error": 0.02337732887509522,
+        "brier": 0.04111018613316717,
+        "calibration_error": 0.02074690816529434,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 33,
-         "false_positive": 285,
-         "false_negative": 30,
-         "true_negative": 1139,
-         "hit_ratio": 0.5238095238095238,
-         "precision": 0.10377358490566038
+         "true_positive": 23,
+         "false_positive": 248,
+         "false_negative": 40,
+         "true_negative": 1176,
+         "hit_ratio": 0.36507936507936506,
+         "precision": 0.08487084870848709
         },
-        "roc_auc": 0.7125245229177812,
-        "pr_auc": 0.09629296393226584,
-        "precision_at_recall": 0.10764872521246459,
+        "roc_auc": 0.6890159621901195,
+        "pr_auc": 0.08005785973379102,
+        "precision_at_recall": 0.10736196319018405,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.00041210512653901235,
-        "worst_return_flagged": -0.04118329702374482,
-        "mean_return_unflagged": 0.0007833216805368787,
+        "mean_return_flagged": 0.0012341379594716425,
+        "worst_return_flagged": -0.04092755820298709,
+        "mean_return_unflagged": 0.0005857739208636531,
         "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
@@ -4371,145 +4367,145 @@
         "days": 1487,
         "breaches": 63,
         "base_rate": 0.04236718224613315,
-        "brier": 0.21436032885526202,
-        "calibration_error": 0.39319954624584197,
+        "brier": 0.1916098753809131,
+        "calibration_error": 0.35447119469486066,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 62,
-         "false_positive": 1392,
-         "false_negative": 1,
-         "true_negative": 32,
-         "hit_ratio": 0.9841269841269841,
-         "precision": 0.04264099037138927
+         "true_positive": 60,
+         "false_positive": 1362,
+         "false_negative": 3,
+         "true_negative": 62,
+         "hit_ratio": 0.9523809523809523,
+         "precision": 0.04219409282700422
         },
-        "roc_auc": 0.6383204030675941,
-        "pr_auc": 0.10908147586451089,
-        "precision_at_recall": 0.08564231738035265,
+        "roc_auc": 0.5412542357767077,
+        "pr_auc": 0.07921148247802814,
+        "precision_at_recall": 0.045060658578856154,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0006959298561634449,
+        "mean_return_flagged": 0.0007350488976933854,
         "worst_return_flagged": -0.05239892213959083,
-        "mean_return_unflagged": 0.0010566807250111606,
+        "mean_return_unflagged": 2.3276034877277948e-05,
         "worst_return_unflagged": -0.019662615212531792
        }
       },
       "reliability": [
        {
-        "predicted": 0.005117491163490115,
-        "observed": 0.010067114093959731,
+        "predicted": 0.006482983457640864,
+        "observed": 0.013422818791946308,
         "days": 298,
-        "breaches": 3.0
+        "breaches": 4.0
        },
        {
-        "predicted": 0.014374447050857933,
-        "observed": 0.020202020202020204,
+        "predicted": 0.015277660563974376,
+        "observed": 0.013468013468013467,
         "days": 297,
-        "breaches": 6.0
+        "breaches": 4.0
        },
        {
-        "predicted": 0.02799392087511781,
-        "observed": 0.037037037037037035,
+        "predicted": 0.027006315059132976,
+        "observed": 0.04377104377104377,
         "days": 297,
-        "breaches": 11.0
+        "breaches": 13.0
        },
        {
-        "predicted": 0.0597461741110663,
-        "observed": 0.04040404040404041,
+        "predicted": 0.07388106176566046,
+        "observed": 0.04713804713804714,
         "days": 297,
-        "breaches": 12.0
+        "breaches": 14.0
        },
        {
-        "predicted": 0.18163050995642535,
-        "observed": 0.1040268456375839,
+        "predicted": 0.1453802568886933,
+        "observed": 0.09395973154362416,
         "days": 298,
-        "breaches": 31.0
+        "breaches": 28.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.2000647452028887,
-        "observed": 0.026845637583892617,
+        "predicted": 0.14411608811561652,
+        "observed": 0.03691275167785235,
         "days": 298,
-        "breaches": 8.0
-       },
-       {
-        "predicted": 0.35144140333284624,
-        "observed": 0.026936026936026935,
-        "days": 297,
-        "breaches": 8.0
-       },
-       {
-        "predicted": 0.46291888615457566,
-        "observed": 0.037037037037037035,
-        "days": 297,
         "breaches": 11.0
        },
        {
-        "predicted": 0.5150014874704717,
-        "observed": 0.03367003367003367,
+        "predicted": 0.3110425507723311,
+        "observed": 0.05387205387205387,
         "days": 297,
-        "breaches": 10.0
+        "breaches": 16.0
        },
        {
-        "predicted": 0.648483165908093,
-        "observed": 0.087248322147651,
+        "predicted": 0.4323369443585652,
+        "observed": 0.030303030303030304,
+        "days": 297,
+        "breaches": 9.0
+       },
+       {
+        "predicted": 0.4926814995139783,
+        "observed": 0.016835016835016835,
+        "days": 297,
+        "breaches": 5.0
+       },
+       {
+        "predicted": 0.6041676404136788,
+        "observed": 0.0738255033557047,
         "days": 298,
-        "breaches": 26.0
+        "breaches": 22.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.052127920456572,
+        "difference": 0.028619359728910276,
         "ci95": [
-         -0.006573015561162005,
-         0.11131417406789068
+         -0.03107705972540061,
+         0.08642645040657854
         ],
-        "p_value": 0.077
+        "p_value": 0.371
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.11449415908685556,
+        "difference": 0.09098559835919384,
         "ci95": [
-         0.04573141576274781,
-         0.1782361555214951
+         0.02573732339606328,
+         0.15241688279891127
         ],
-        "p_value": 0.001
+        "p_value": 0.012
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.02255808615712636,
+        "difference": 0.0063229819586515384,
         "ci95": [
-         -0.0014738035837066408,
-         0.05126923596905669
+         -0.011968247350553319,
+         0.023168373729048026
         ],
-        "p_value": 0.068
+        "p_value": 0.484
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.04083214305089833,
+        "difference": 0.02459703885242351,
         "ci95": [
-         0.014747499962668073,
-         0.07437833051954719
+         0.007555183351850198,
+         0.0469048579187391
         ],
         "p_value": 0.001
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.00158585521964838,
+        "difference": 0.0006573775801256634,
         "ci95": [
-         -0.0006760559567893134,
-         0.004112626044788875
+         -0.00032816157400263003,
+         0.0018163167234843548
         ],
-        "p_value": 0.18
+        "p_value": 0.206
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.0006761465828808919,
+        "difference": -0.00025233105664182465,
         "ci95": [
-         -0.0017823314345221,
-         0.0031568304843756804
+         -0.0014594398916992076,
+         0.001069495686161862
         ],
-        "p_value": 0.624
+        "p_value": 0.68
        }
       }
      }
@@ -4527,25 +4523,25 @@
         "days": 755,
         "breaches": 9,
         "base_rate": 0.011920529801324504,
-        "brier": 0.013334672555863,
-        "calibration_error": 0.00979856901222361,
+        "brier": 0.013046291548966407,
+        "calibration_error": 0.009376968697248633,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 3,
-         "false_positive": 26,
-         "false_negative": 6,
-         "true_negative": 720,
-         "hit_ratio": 0.3333333333333333,
-         "precision": 0.10344827586206896
+         "true_positive": 2,
+         "false_positive": 14,
+         "false_negative": 7,
+         "true_negative": 732,
+         "hit_ratio": 0.2222222222222222,
+         "precision": 0.125
         },
-        "roc_auc": 0.7768841227286267,
-        "pr_auc": 0.17450608672973228,
-        "precision_at_recall": 0.09259259259259259,
+        "roc_auc": 0.7640005957700328,
+        "pr_auc": 0.165197865130512,
+        "precision_at_recall": 0.04504504504504504,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.000964927933416818,
-        "worst_return_flagged": -0.05239892213959083,
-        "mean_return_unflagged": 0.0007930603124320978,
-        "worst_return_unflagged": -0.03839455491458141
+        "mean_return_flagged": 0.002900399869654625,
+        "worst_return_flagged": -0.023642180858631262,
+        "mean_return_unflagged": 0.0007541790243306045,
+        "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
         "days": 755,
@@ -4599,145 +4595,145 @@
         "days": 755,
         "breaches": 9,
         "base_rate": 0.011920529801324504,
-        "brier": 0.134750908718802,
-        "calibration_error": 0.30107508571069386,
+        "brier": 0.1349286602264263,
+        "calibration_error": 0.29001636552063237,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 9,
-         "false_positive": 595,
+         "false_positive": 513,
          "false_negative": 0,
-         "true_negative": 151,
+         "true_negative": 233,
          "hit_ratio": 1.0,
-         "precision": 0.014900662251655629
+         "precision": 0.017241379310344827
         },
-        "roc_auc": 0.8243967828418229,
-        "pr_auc": 0.18073332081564103,
-        "precision_at_recall": 0.0759493670886076,
+        "roc_auc": 0.689380399165922,
+        "pr_auc": 0.16001195351380074,
+        "precision_at_recall": 0.02,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0007754684884848816,
+        "mean_return_flagged": 0.0008806820711229707,
         "worst_return_flagged": -0.05239892213959083,
-        "mean_return_unflagged": 0.0008964352970193527,
+        "mean_return_unflagged": 0.0006181487372042913,
         "worst_return_unflagged": -0.019662615212531792
        }
       },
       "reliability": [
        {
-        "predicted": 0.0017765432914657855,
-        "observed": 0.006622516556291391,
-        "days": 151,
-        "breaches": 1.0
-       },
-       {
-        "predicted": 0.002906484501894982,
+        "predicted": 0.0015487179388803186,
         "observed": 0.0,
         "days": 151,
         "breaches": 0.0
        },
        {
-        "predicted": 0.004140102322949628,
+        "predicted": 0.002919654639822131,
         "observed": 0.006622516556291391,
         "days": 151,
         "breaches": 1.0
        },
        {
-        "predicted": 0.007338183577955372,
+        "predicted": 0.004588819072996761,
+        "observed": 0.013245033112582781,
+        "days": 151,
+        "breaches": 2.0
+       },
+       {
+        "predicted": 0.009012320439360275,
         "observed": 0.006622516556291391,
         "days": 151,
         "breaches": 1.0
        },
        {
-        "predicted": 0.07777740537714006,
-        "observed": 0.039735099337748346,
+        "predicted": 0.06369982848969563,
+        "observed": 0.033112582781456956,
         "days": 151,
-        "breaches": 6.0
+        "breaches": 5.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.05579021764582075,
+        "predicted": 0.03481841556757836,
         "observed": 0.0,
         "days": 151,
         "breaches": 0.0
        },
        {
-        "predicted": 0.1674117336658183,
-        "observed": 0.006622516556291391,
-        "days": 151,
-        "breaches": 1.0
-       },
-       {
-        "predicted": 0.32021174861805674,
-        "observed": 0.006622516556291391,
-        "days": 151,
-        "breaches": 1.0
-       },
-       {
-        "predicted": 0.4468847858408395,
+        "predicted": 0.10528405095542091,
         "observed": 0.0,
         "days": 151,
         "breaches": 0.0
        },
        {
-        "predicted": 0.5746795917895564,
-        "observed": 0.046357615894039736,
+        "predicted": 0.3528613310445794,
+        "observed": 0.033112582781456956,
         "days": 151,
-        "breaches": 7.0
+        "breaches": 5.0
+       },
+       {
+        "predicted": 0.47917679897986826,
+        "observed": 0.0,
+        "days": 151,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.5375438800623372,
+        "observed": 0.026490066225165563,
+        "days": 151,
+        "breaches": 4.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.43089067619898724,
+        "difference": 0.4180071492403933,
         "ci95": [
-         0.2849993103667516,
-         0.633930191366266
+         0.2868881225033288,
+         0.5384457053849574
         ],
         "p_value": 0.0010025062656641604
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.3853142686922848,
+        "difference": 0.37243074173369084,
         "ci95": [
-         0.09657320872274144,
-         0.6513305895299581
+         -3.169744457586117e-05,
+         0.6217054330244236
         ],
-        "p_value": 0.016040100250626566
+        "p_value": 0.05012531328320802
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.1651152087310207,
+        "difference": 0.1558069871318004,
         "ci95": [
-         0.010720108074068768,
-         0.32321315569779
+         0.004711610088809141,
+         0.32270734670104695
         ],
         "p_value": 0.0010025062656641604
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.16350904953696294,
+        "difference": 0.15420082793774265,
         "ci95": [
-         0.008515897633125375,
-         0.3170103283746789
+         0.0016195663854254136,
+         0.3180180489828077
         ],
-        "p_value": 0.010025062656641603
+        "p_value": 0.02606516290726817
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.0014245700429064128,
+        "difference": 0.0011361890360098194,
         "ci95": [
-         -0.0004699967675336751,
-         0.004473167365622925
+         -0.00012075746200283801,
+         0.003512651535564881
         ],
-        "p_value": 0.3067669172932331
+        "p_value": 0.27669172932330827
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.0009059259393645481,
+        "difference": 0.0006175449324679547,
         "ci95": [
-         -0.0011269566711155123,
-         0.004240704443314395
+         -0.0010109907214764244,
+         0.0035331168206033403
         ],
-        "p_value": 0.612531328320802
+        "p_value": 0.6977443609022557
        }
       }
      },
@@ -4751,24 +4747,24 @@
         "days": 1424,
         "breaches": 30,
         "base_rate": 0.021067415730337078,
-        "brier": 0.02248780521921268,
-        "calibration_error": 0.020206332500930298,
+        "brier": 0.02120231903876567,
+        "calibration_error": 0.018531647835644233,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 7,
-         "false_positive": 100,
-         "false_negative": 23,
-         "true_negative": 1294,
-         "hit_ratio": 0.23333333333333334,
-         "precision": 0.06542056074766354
+         "true_positive": 2,
+         "false_positive": 30,
+         "false_negative": 28,
+         "true_negative": 1364,
+         "hit_ratio": 0.06666666666666667,
+         "precision": 0.0625
         },
-        "roc_auc": 0.7259803921568628,
-        "pr_auc": 0.058495252009814154,
-        "precision_at_recall": 0.042704626334519574,
+        "roc_auc": 0.6638330942132951,
+        "pr_auc": 0.07393893143424687,
+        "precision_at_recall": 0.0364963503649635,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0013008300065482272,
-        "worst_return_flagged": -0.04092755820298709,
-        "mean_return_unflagged": 0.0005856209675041078,
+        "mean_return_flagged": 0.002483400910881217,
+        "worst_return_flagged": -0.023642180858631262,
+        "mean_return_unflagged": 0.0005969703992495483,
         "worst_return_unflagged": -0.05239892213959083
        },
        "volatility_only": {
@@ -4823,145 +4819,145 @@
         "days": 1424,
         "breaches": 30,
         "base_rate": 0.021067415730337078,
-        "brier": 0.1563067052847512,
-        "calibration_error": 0.32658932170369903,
+        "brier": 0.13900164131496434,
+        "calibration_error": 0.28838644117727563,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 30,
-         "false_positive": 1211,
-         "false_negative": 0,
-         "true_negative": 183,
-         "hit_ratio": 1.0,
-         "precision": 0.024174053182917002
+         "true_positive": 25,
+         "false_positive": 1084,
+         "false_negative": 5,
+         "true_negative": 310,
+         "hit_ratio": 0.8333333333333334,
+         "precision": 0.02254283137962128
         },
-        "roc_auc": 0.6170851267336203,
-        "pr_auc": 0.049357739165440034,
-        "precision_at_recall": 0.030303030303030304,
+        "roc_auc": 0.48628646580583457,
+        "pr_auc": 0.06257659567145149,
+        "precision_at_recall": 0.024416135881104035,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0007018310250974355,
+        "mean_return_flagged": 0.0006545275415068267,
         "worst_return_flagged": -0.05239892213959083,
-        "mean_return_unflagged": 0.000215734004140179,
-        "worst_return_unflagged": -0.019662615212531792
+        "mean_return_unflagged": 0.0005859700995952364,
+        "worst_return_unflagged": -0.04092755820298709
        }
       },
       "reliability": [
        {
-        "predicted": 0.0016035523163041817,
+        "predicted": 0.0016897480585984022,
         "observed": 0.0,
         "days": 285,
         "breaches": 0.0
        },
        {
-        "predicted": 0.0028628675526817726,
-        "observed": 0.007017543859649123,
-        "days": 285,
-        "breaches": 2.0
-       },
-       {
-        "predicted": 0.006876010806382574,
-        "observed": 0.014084507042253521,
-        "days": 284,
-        "breaches": 4.0
-       },
-       {
-        "predicted": 0.01770451722051056,
-        "observed": 0.042105263157894736,
-        "days": 285,
-        "breaches": 12.0
-       },
-       {
-        "predicted": 0.10572384842298428,
-        "observed": 0.042105263157894736,
-        "days": 285,
-        "breaches": 12.0
-       }
-      ],
-      "reliability_uncalibrated": [
-       {
-        "predicted": 0.08463399210669272,
+        "predicted": 0.003199173552527033,
         "observed": 0.010526315789473684,
         "days": 285,
         "breaches": 3.0
        },
        {
-        "predicted": 0.2531663152907894,
+        "predicted": 0.00759528566621699,
+        "observed": 0.03873239436619718,
+        "days": 284,
+        "breaches": 11.0
+       },
+       {
+        "predicted": 0.021638135041777813,
         "observed": 0.021052631578947368,
         "days": 285,
         "breaches": 6.0
        },
        {
-        "predicted": 0.3658415870840473,
-        "observed": 0.017605633802816902,
-        "days": 284,
+        "predicted": 0.08705068570535437,
+        "observed": 0.03508771929824561,
+        "days": 285,
+        "breaches": 10.0
+       }
+      ],
+      "reliability_uncalibrated": [
+       {
+        "predicted": 0.046664784379288296,
+        "observed": 0.017543859649122806,
+        "days": 285,
         "breaches": 5.0
        },
        {
-        "predicted": 0.4458888665485933,
+        "predicted": 0.1677001673034346,
+        "observed": 0.028070175438596492,
+        "days": 285,
+        "breaches": 8.0
+       },
+       {
+        "predicted": 0.34092057638541706,
+        "observed": 0.03169014084507042,
+        "days": 284,
+        "breaches": 9.0
+       },
+       {
+        "predicted": 0.44491015447581356,
         "observed": 0.010526315789473684,
         "days": 285,
         "breaches": 3.0
        },
        {
-        "predicted": 0.588816732630058,
-        "observed": 0.0456140350877193,
+        "predicted": 0.5471840115361374,
+        "observed": 0.017543859649122806,
         "days": 285,
-        "breaches": 13.0
+        "breaches": 5.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.1599115255858442,
+        "difference": 0.09776422764227644,
         "ci95": [
-         0.05531644130372976,
-         0.3023386022445265
+         -0.019001051131834926,
+         0.2502257018306371
         ],
-        "p_value": 0.001
+        "p_value": 0.097
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.18162362505978014,
+        "difference": 0.11947632711621237,
         "ci95": [
-         0.05681097447887379,
-         0.3218620384223458
+         -0.010943757042623731,
+         0.26370096685276906
         ],
-        "p_value": 0.002
+        "p_value": 0.076
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.027990085672732964,
+        "difference": 0.043433765097165684,
         "ci95": [
-         -0.001864969767301248,
-         0.07388588910695401
+         -0.014968407605567044,
+         0.13070960313801278
         ],
-        "p_value": 0.071
+        "p_value": 0.393
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.033511439374410826,
+        "difference": 0.04895511879884354,
         "ci95": [
-         0.0037389164639514702,
-         0.08164377469107155
+         -0.0033511772130955615,
+         0.13617497426909284
         ],
-        "p_value": 0.012
+        "p_value": 0.146
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.0012435562543425087,
+        "difference": -4.192992610450169e-05,
         "ci95": [
-         -0.0005097830717039325,
-         0.003815949189287963
+         -0.0009354731085936658,
+         0.0007904694656338567
         ],
-        "p_value": 0.262
+        "p_value": 0.889
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.001358798556664955,
+        "difference": 7.331237621794467e-05,
         "ci95": [
-         -0.0005170658292062954,
-         0.004145809432455859
+         -0.0007792438237225318,
+         0.0009893423755453924
         ],
-        "p_value": 0.237
+        "p_value": 0.925
        }
       }
      }
@@ -4993,37 +4989,33 @@
      "test_start": "2021-07-30",
      "days": 196,
      "breaches": 8,
-     "roc_auc": 0.6359707446808511,
-     "pr_auc": 0.06849070024304112,
-     "brier": 0.03947793268537886
+     "roc_auc": 0.5731382978723404,
+     "pr_auc": 0.06271559712832349,
+     "brier": 0.039573877190476295
     },
     {
      "fold": 3,
      "test_start": "2022-05-10",
      "days": 196,
      "breaches": 12,
-     "roc_auc": 0.4202898550724638,
-     "pr_auc": 0.055143609627154554,
-     "brier": 0.058327176996840126
+     "roc_auc": 0.379981884057971,
+     "pr_auc": 0.04965864367681409,
+     "brier": 0.05875070356619856
     },
     {
      "fold": 4,
      "test_start": "2023-02-21",
      "days": 196,
      "breaches": 1,
-     "roc_auc": 0.7794871794871795,
-     "pr_auc": 0.017857142857142856,
-     "brier": 0.006987870425895035
+     "roc_auc": 0.6358974358974359,
+     "pr_auc": 0.007246376811594203,
+     "brier": 0.007880164747957386
     }
    ]
   },
   "India": {
-   "missing_features": {
-    "india_vix": "^INDIAVIX is not in this data source",
-    "vix": "^VIX is not in this data source",
-    "crude_oil": "CL=F is not in this data source"
-   },
-   "features": 23,
+   "missing_features": {},
+   "features": 28,
    "by_loss": {
     "0.01": {
      "breaches_before_test": 123,
@@ -5038,24 +5030,24 @@
         "days": 755,
         "breaches": 58,
         "base_rate": 0.07682119205298013,
-        "brier": 0.07373380578315755,
-        "calibration_error": 0.05052720384440664,
+        "brier": 0.07233703666620916,
+        "calibration_error": 0.034078844549557806,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 8,
-         "false_positive": 94,
-         "false_negative": 50,
-         "true_negative": 603,
-         "hit_ratio": 0.13793103448275862,
-         "precision": 0.0784313725490196
+         "true_positive": 17,
+         "false_positive": 145,
+         "false_negative": 41,
+         "true_negative": 552,
+         "hit_ratio": 0.29310344827586204,
+         "precision": 0.10493827160493827
         },
-        "roc_auc": 0.5041310047988917,
-        "pr_auc": 0.08944392268418143,
-        "precision_at_recall": 0.08560311284046693,
+        "roc_auc": 0.5504749418690942,
+        "pr_auc": 0.10087613593057665,
+        "precision_at_recall": 0.08626760563380281,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.00042276639166654684,
+        "mean_return_flagged": 0.0005144400871339725,
         "worst_return_flagged": -0.019770233228593427,
-        "mean_return_unflagged": 0.0003954423236655258,
+        "mean_return_unflagged": 0.0003676335837906788,
         "worst_return_unflagged": -0.03430252372862361
        },
        "volatility_only": {
@@ -5110,145 +5102,145 @@
         "days": 755,
         "breaches": 58,
         "base_rate": 0.07682119205298013,
-        "brier": 0.21183198472548123,
-        "calibration_error": 0.37084120205075394,
+        "brier": 0.20436864612879435,
+        "calibration_error": 0.36105852860629434,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 58,
-         "false_positive": 697,
+         "false_positive": 695,
          "false_negative": 0,
-         "true_negative": 0,
+         "true_negative": 2,
          "hit_ratio": 1.0,
-         "precision": 0.07682119205298013
+         "precision": 0.07702523240371846
         },
-        "roc_auc": 0.5759783307772226,
-        "pr_auc": 0.16941633620019497,
-        "precision_at_recall": 0.09090909090909091,
+        "roc_auc": 0.5954954732103102,
+        "pr_auc": 0.15398081308482606,
+        "precision_at_recall": 0.10820895522388059,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0003991337871570544,
+        "mean_return_flagged": 0.00039645639187564765,
         "worst_return_flagged": -0.03430252372862361,
-        "mean_return_unflagged": null,
-        "worst_return_unflagged": null
+        "mean_return_unflagged": 0.0014071731106067064,
+        "worst_return_unflagged": -0.0019961877547851614
        }
       },
       "reliability": [
        {
-        "predicted": 0.015401923006200524,
-        "observed": 0.0728476821192053,
+        "predicted": 0.028256250086116454,
+        "observed": 0.052980132450331126,
         "days": 151,
-        "breaches": 11.0
+        "breaches": 8.0
        },
        {
-        "predicted": 0.046561743020775335,
-        "observed": 0.07947019867549669,
+        "predicted": 0.05036522738665774,
+        "observed": 0.09933774834437085,
         "days": 151,
-        "breaches": 12.0
+        "breaches": 15.0
        },
        {
-        "predicted": 0.06809936070720657,
+        "predicted": 0.06519731967736601,
+        "observed": 0.06622516556291391,
+        "days": 151,
+        "breaches": 10.0
+       },
+       {
+        "predicted": 0.0891250069750116,
+        "observed": 0.052980132450331126,
+        "days": 151,
+        "breaches": 8.0
+       },
+       {
+        "predicted": 0.17210788047258652,
         "observed": 0.11258278145695365,
         "days": 151,
         "breaches": 17.0
-       },
-       {
-        "predicted": 0.08203795161876559,
-        "observed": 0.059602649006622516,
-        "days": 151,
-        "breaches": 9.0
-       },
-       {
-        "predicted": 0.15496573009903944,
-        "observed": 0.059602649006622516,
-        "days": 151,
-        "breaches": 9.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.3051872428939215,
+        "predicted": 0.297867306314168,
         "observed": 0.039735099337748346,
         "days": 151,
         "breaches": 6.0
        },
        {
-        "predicted": 0.41069536750775,
-        "observed": 0.08609271523178808,
+        "predicted": 0.4048947824281997,
+        "observed": 0.09933774834437085,
         "days": 151,
-        "breaches": 13.0
+        "breaches": 15.0
        },
        {
-        "predicted": 0.45746976758243213,
-        "observed": 0.08609271523178808,
+        "predicted": 0.4476739566181426,
+        "observed": 0.033112582781456956,
         "days": 151,
-        "breaches": 13.0
+        "breaches": 5.0
        },
        {
-        "predicted": 0.49203614022045566,
-        "observed": 0.059602649006622516,
+        "predicted": 0.48418898191005233,
+        "observed": 0.10596026490066225,
         "days": 151,
-        "breaches": 9.0
+        "breaches": 16.0
        },
        {
-        "predicted": 0.5729234523141107,
-        "observed": 0.11258278145695365,
+        "predicted": 0.5547735760258097,
+        "observed": 0.10596026490066225,
         "days": 151,
-        "breaches": 17.0
+        "breaches": 16.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.07930539751644972,
+        "difference": 0.12564933458665217,
         "ci95": [
-         -0.010876023884730104,
-         0.16727556288351889
+         0.030781340447290438,
+         0.20810465541864295
         ],
-        "p_value": 0.078
+        "p_value": 0.011
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.10252065502399438,
+        "difference": 0.14886459209419683,
         "ci95": [
-         -0.04800211496838963,
-         0.23915028296727656
+         -0.026944848710485372,
+         0.3062487749333888
         ],
-        "p_value": 0.194
+        "p_value": 0.103
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.022189053947218068,
+        "difference": 0.03362126719361329,
         "ci95": [
-         -0.0063662207463743535,
-         0.05470736757750492
+         0.0011665361994395186,
+         0.0754857411594372
         ],
-        "p_value": 0.126
+        "p_value": 0.04
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.025435067621730423,
+        "difference": 0.03686728086812564,
         "ci95": [
-         -0.006738800940305305,
-         0.06684484264942843
+         -0.0024881456009874644,
+         0.08666587751128037
         ],
-        "p_value": 0.159
+        "p_value": 0.069
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": 0.001266575300677364,
+        "difference": -0.00013019381627102367,
         "ci95": [
-         -0.001992521115915218,
-         0.005280975381315078
+         -0.003240884787764763,
+         0.003284992276450877
         ],
-        "p_value": 0.499
+        "p_value": 0.946
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.0020738463349348757,
+        "difference": 0.0006770772179864881,
         "ci95": [
-         -0.0011769967647164723,
-         0.006158411138703291
+         -0.002213654712568712,
+         0.0038603649016855346
         ],
-        "p_value": 0.247
+        "p_value": 0.658
        }
       }
      },
@@ -5262,24 +5254,24 @@
         "days": 1463,
         "breaches": 125,
         "base_rate": 0.08544087491455912,
-        "brier": 0.08018695161835313,
-        "calibration_error": 0.040037484931961964,
+        "brier": 0.07974089702567638,
+        "calibration_error": 0.050913600072005565,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 45,
-         "false_positive": 409,
-         "false_negative": 80,
-         "true_negative": 929,
-         "hit_ratio": 0.36,
-         "precision": 0.09911894273127753
+         "true_positive": 51,
+         "false_positive": 535,
+         "false_negative": 74,
+         "true_negative": 803,
+         "hit_ratio": 0.408,
+         "precision": 0.08703071672354949
         },
-        "roc_auc": 0.5410343796711509,
-        "pr_auc": 0.11302628742262757,
-        "precision_at_recall": 0.10588235294117647,
+        "roc_auc": 0.5165889387144993,
+        "pr_auc": 0.12009696351483626,
+        "precision_at_recall": 0.08868778280542987,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0005845566407422416,
-        "worst_return_flagged": -0.027229902710414283,
-        "mean_return_unflagged": 0.0005278379818766677,
+        "mean_return_flagged": 0.0009823114344968266,
+        "worst_return_flagged": -0.03208988179062956,
+        "mean_return_unflagged": 0.00025352649714412216,
         "worst_return_unflagged": -0.042363641035576924
        },
        "volatility_only": {
@@ -5334,145 +5326,145 @@
         "days": 1463,
         "breaches": 125,
         "base_rate": 0.08544087491455912,
-        "brier": 0.2090945185406061,
-        "calibration_error": 0.3571611987650238,
+        "brier": 0.20157949368235756,
+        "calibration_error": 0.34750111774572423,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 125,
-         "false_positive": 1338,
+         "false_positive": 1336,
          "false_negative": 0,
-         "true_negative": 0,
+         "true_negative": 2,
          "hit_ratio": 1.0,
-         "precision": 0.08544087491455912
+         "precision": 0.08555783709787816
         },
-        "roc_auc": 0.5736233183856503,
-        "pr_auc": 0.14998726736566248,
-        "precision_at_recall": 0.10603829160530191,
+        "roc_auc": 0.5965231689088191,
+        "pr_auc": 0.13426417110848043,
+        "precision_at_recall": 0.11797752808988764,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0005454389874303045,
+        "mean_return_flagged": 0.0005413685309888565,
         "worst_return_flagged": -0.042363641035576924,
-        "mean_return_unflagged": null,
-        "worst_return_unflagged": null
+        "mean_return_unflagged": 0.0035189074179080336,
+        "worst_return_unflagged": -0.00046155023242949733
        }
       },
       "reliability": [
        {
-        "predicted": 0.023236348572436918,
-        "observed": 0.07508532423208192,
+        "predicted": 0.024469086632150736,
+        "observed": 0.08532423208191127,
         "days": 293,
-        "breaches": 22.0
+        "breaches": 25.0
        },
        {
-        "predicted": 0.05824661343806388,
-        "observed": 0.08904109589041095,
-        "days": 292,
-        "breaches": 26.0
-       },
-       {
-        "predicted": 0.08014795959955531,
-        "observed": 0.05460750853242321,
-        "days": 293,
-        "breaches": 16.0
-       },
-       {
-        "predicted": 0.10437405318908559,
+        "predicted": 0.0622543866102014,
         "observed": 0.10616438356164383,
         "days": 292,
         "breaches": 31.0
        },
        {
-        "predicted": 0.1924401811591888,
-        "observed": 0.10238907849829351,
-        "days": 293,
-        "breaches": 30.0
-       }
-      ],
-      "reliability_uncalibrated": [
-       {
-        "predicted": 0.31044368366717373,
+        "predicted": 0.08796373928866727,
         "observed": 0.06143344709897611,
         "days": 293,
         "breaches": 18.0
        },
        {
-        "predicted": 0.4039768088200415,
+        "predicted": 0.11831965609884951,
+        "observed": 0.06164383561643835,
+        "days": 292,
+        "breaches": 18.0
+       },
+       {
+        "predicted": 0.17922049483378688,
+        "observed": 0.11262798634812286,
+        "days": 293,
+        "breaches": 33.0
+       }
+      ],
+      "reliability_uncalibrated": [
+       {
+        "predicted": 0.3029381307052822,
+        "observed": 0.051194539249146756,
+        "days": 293,
+        "breaches": 15.0
+       },
+       {
+        "predicted": 0.3937159857383008,
         "observed": 0.0684931506849315,
         "days": 292,
         "breaches": 20.0
        },
        {
-        "predicted": 0.45595483221816174,
+        "predicted": 0.44521497020369066,
         "observed": 0.08873720136518772,
         "days": 293,
         "breaches": 26.0
        },
        {
-        "predicted": 0.4950467789420238,
-        "observed": 0.09931506849315068,
+        "predicted": 0.48689692940222123,
+        "observed": 0.09246575342465753,
         "days": 292,
-        "breaches": 29.0
+        "breaches": 27.0
        },
        {
-        "predicted": 0.5476354300761207,
-        "observed": 0.10921501706484642,
+        "predicted": 0.5359942166369728,
+        "observed": 0.12627986348122866,
         "days": 293,
-        "breaches": 32.0
+        "breaches": 37.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.05488789237668151,
+        "difference": 0.030442451420029937,
         "ci95": [
-         0.0013768302451784872,
-         0.11010281285491338
+         -0.02859652128032029,
+         0.0957262851694402
         ],
-        "p_value": 0.041
+        "p_value": 0.317
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.021991031390134363,
+        "difference": -0.0024544095665172128,
         "ci95": [
-         -0.06052813817554673,
-         0.11186959754204995
+         -0.09948671025126596,
+         0.11018241242394329
         ],
-        "p_value": 0.627
+        "p_value": 0.922
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.0314823377810248,
+        "difference": 0.03855301387323348,
         "ci95": [
-         0.005152484311993734,
-         0.06133042828532478
+         0.007334846490893945,
+         0.07233871807756719
         ],
         "p_value": 0.012
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.017824564408744747,
+        "difference": 0.02489524050095343,
         "ci95": [
-         -0.011547748260358053,
-         0.05289599565642201
+         -0.012934539427765498,
+         0.06900263639787797
         ],
-        "p_value": 0.26
+        "p_value": 0.226
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": -0.0005702346654085366,
+        "difference": -0.001016289258085279,
         "ci95": [
-         -0.003188110585004799,
-         0.00201803853610735
+         -0.0036695005587243103,
+         0.001446382984270137
         ],
-        "p_value": 0.665
+        "p_value": 0.431
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": 0.001314484415565878,
+        "difference": 0.0008684298228891357,
         "ci95": [
-         -0.0007842825447872823,
-         0.003513762750612806
+         -0.0014361887508880758,
+         0.0031333101802024058
         ],
-        "p_value": 0.212
+        "p_value": 0.427
        }
       }
      }
@@ -5490,24 +5482,24 @@
         "days": 755,
         "breaches": 17,
         "base_rate": 0.022516556291390728,
-        "brier": 0.021581539249142714,
-        "calibration_error": 0.01100243422115251,
+        "brier": 0.021571187641560578,
+        "calibration_error": 0.013435597645621225,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 2,
-         "false_positive": 1,
-         "false_negative": 15,
-         "true_negative": 737,
-         "hit_ratio": 0.11764705882352941,
-         "precision": 0.6666666666666666
+         "true_positive": 1,
+         "false_positive": 0,
+         "false_negative": 16,
+         "true_negative": 738,
+         "hit_ratio": 0.058823529411764705,
+         "precision": 1.0
         },
-        "roc_auc": 0.671369360752431,
-        "pr_auc": 0.1368144816874784,
-        "precision_at_recall": 0.0502283105022831,
+        "roc_auc": 0.6499681173282321,
+        "pr_auc": 0.1408085626504994,
+        "precision_at_recall": 0.06164383561643835,
         "recall_target": 0.5,
-        "mean_return_flagged": -0.01362800866973945,
-        "worst_return_flagged": -0.018232185741551332,
-        "mean_return_unflagged": 0.00045509313206488616,
+        "mean_return_flagged": -0.015509126591667227,
+        "worst_return_flagged": -0.015509126591667227,
+        "mean_return_unflagged": 0.0004202322757231343,
         "worst_return_unflagged": -0.03430252372862361
        },
        "volatility_only": {
@@ -5562,145 +5554,145 @@
         "days": 755,
         "breaches": 17,
         "base_rate": 0.022516556291390728,
-        "brier": 0.1322841059851511,
-        "calibration_error": 0.30761357487639385,
+        "brier": 0.09785137377633081,
+        "calibration_error": 0.25628948904839394,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 17,
-         "false_positive": 682,
+         "false_positive": 664,
          "false_negative": 0,
-         "true_negative": 56,
+         "true_negative": 74,
          "hit_ratio": 1.0,
-         "precision": 0.024320457796852647
+         "precision": 0.024963289280469897
         },
-        "roc_auc": 0.7541048939901164,
-        "pr_auc": 0.1587351215981312,
-        "precision_at_recall": 0.06532663316582915,
+        "roc_auc": 0.8027259684361548,
+        "pr_auc": 0.17547863057635274,
+        "precision_at_recall": 0.1875,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0004025129802432566,
+        "mean_return_flagged": 0.00038502565696191184,
         "worst_return_flagged": -0.03430252372862361,
-        "mean_return_unflagged": 0.00035695421631320876,
-        "worst_return_unflagged": -0.00949555887621445
+        "mean_return_unflagged": 0.0005289667150339749,
+        "worst_return_unflagged": -0.013107644825631998
        }
       },
       "reliability": [
        {
-        "predicted": 0.0035523587193856654,
-        "observed": 0.019867549668874173,
+        "predicted": 0.002890135989381384,
+        "observed": 0.026490066225165563,
         "days": 151,
-        "breaches": 3.0
+        "breaches": 4.0
        },
        {
-        "predicted": 0.009293987156608476,
+        "predicted": 0.007794003712016868,
+        "observed": 0.006622516556291391,
+        "days": 151,
+        "breaches": 1.0
+       },
+       {
+        "predicted": 0.010977480767899978,
         "observed": 0.0,
         "days": 151,
         "breaches": 0.0
        },
        {
-        "predicted": 0.012932092611313648,
+        "predicted": 0.014358074019754877,
         "observed": 0.019867549668874173,
         "days": 151,
         "breaches": 3.0
        },
        {
-        "predicted": 0.01523654928988429,
-        "observed": 0.019867549668874173,
+        "predicted": 0.03368303458704533,
+        "observed": 0.059602649006622516,
         "days": 151,
-        "breaches": 3.0
-       },
-       {
-        "predicted": 0.03514359688721598,
-        "observed": 0.052980132450331126,
-        "days": 151,
-        "breaches": 8.0
+        "breaches": 9.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.11366886466919335,
-        "observed": 0.006622516556291391,
+        "predicted": 0.09578950687796262,
+        "observed": 0.0,
         "days": 151,
-        "breaches": 1.0
+        "breaches": 0.0
        },
        {
-        "predicted": 0.24886476634369392,
-        "observed": 0.013245033112582781,
+        "predicted": 0.2095897797139314,
+        "observed": 0.019867549668874173,
         "days": 151,
-        "breaches": 2.0
+        "breaches": 3.0
        },
        {
-        "predicted": 0.3344636752578004,
-        "observed": 0.006622516556291391,
+        "predicted": 0.2704428290054207,
+        "observed": 0.0,
         "days": 151,
-        "breaches": 1.0
+        "breaches": 0.0
        },
        {
-        "predicted": 0.4146265249006441,
-        "observed": 0.039735099337748346,
+        "predicted": 0.3403449441199518,
+        "observed": 0.026490066225165563,
         "days": 151,
-        "breaches": 6.0
+        "breaches": 4.0
        },
        {
-        "predicted": 0.5390268246675911,
-        "observed": 0.046357615894039736,
+        "predicted": 0.4778631669816568,
+        "observed": 0.06622516556291391,
         "days": 151,
-        "breaches": 7.0
+        "breaches": 10.0
        }
       ],
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.10864020404909935,
+        "difference": 0.08723896062490044,
         "ci95": [
-         -0.15004652836173066,
-         0.28275999013655745
+         -0.1965087492973175,
+         0.27760511810891675
         ],
-        "p_value": 0.36
+        "p_value": 0.523
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.3395504543280727,
+        "difference": 0.31814921090387377,
         "ci95": [
-         -0.05046592369624007,
-         0.6189763876208487
+         -0.12887360604941459,
+         0.6344556795282997
         ],
-        "p_value": 0.078
+        "p_value": 0.155
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.111776997035192,
+        "difference": 0.11577107799821301,
         "ci95": [
-         -0.003609673550063151,
-         0.29451985034643646
+         -0.0012067784162344422,
+         0.25706896279916813
         ],
-        "p_value": 0.123
+        "p_value": 0.064
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.11549386992335392,
+        "difference": 0.11948795088637493,
         "ci95": [
-         -0.009199723667182542,
-         0.3014891946434849
+         -0.005325452554671536,
+         0.26650997107164254
         ],
-        "p_value": 0.156
+        "p_value": 0.106
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": -0.0006889694650472206,
+        "difference": -0.0006993210726293567,
         "ci95": [
-         -0.0018426608571563013,
-         4.4578591028473164e-05
+         -0.0016003790315480206,
+         -3.549447644137832e-05
         ],
-        "p_value": 0.096
+        "p_value": 0.03
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": -0.0009027394678869892,
+        "difference": -0.0009130910754691253,
         "ci95": [
-         -0.0018162188190100797,
-         -7.745237219808048e-05
+         -0.0016157742444590174,
+         -0.0001588020193134015
         ],
-        "p_value": 0.036
+        "p_value": 0.016
        }
       }
      },
@@ -5714,24 +5706,24 @@
         "days": 1463,
         "breaches": 42,
         "base_rate": 0.028708133971291867,
-        "brier": 0.027916639008241925,
-        "calibration_error": 0.01075713438965604,
+        "brier": 0.02784307475656755,
+        "calibration_error": 0.011545976169704868,
         "confusion": {
          "threshold": 0.1,
-         "true_positive": 0,
-         "false_positive": 3,
-         "false_negative": 42,
-         "true_negative": 1418,
-         "hit_ratio": 0.0,
-         "precision": 0.0
+         "true_positive": 1,
+         "false_positive": 14,
+         "false_negative": 41,
+         "true_negative": 1407,
+         "hit_ratio": 0.023809523809523808,
+         "precision": 0.06666666666666667
         },
-        "roc_auc": 0.6154619483261284,
-        "pr_auc": 0.047799179111165026,
-        "precision_at_recall": 0.04293628808864266,
+        "roc_auc": 0.6471046546697496,
+        "pr_auc": 0.04817975861764357,
+        "precision_at_recall": 0.05145413870246085,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0033832916798950522,
-        "worst_return_flagged": -0.0017711056051015932,
-        "mean_return_unflagged": 0.0005396077832677057,
+        "mean_return_flagged": 0.006192571670528045,
+        "worst_return_flagged": -0.015726814878358218,
+        "mean_return_unflagged": 0.00048693968477390515,
         "worst_return_unflagged": -0.042363641035576924
        },
        "volatility_only": {
@@ -5786,86 +5778,86 @@
         "days": 1463,
         "breaches": 42,
         "base_rate": 0.028708133971291867,
-        "brier": 0.151745654984653,
-        "calibration_error": 0.3287586346599385,
+        "brier": 0.1317169254694929,
+        "calibration_error": 0.30051897885729023,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 41,
-         "false_positive": 1347,
+         "false_positive": 1335,
          "false_negative": 1,
-         "true_negative": 74,
+         "true_negative": 86,
          "hit_ratio": 0.9761904761904762,
-         "precision": 0.029538904899135448
+         "precision": 0.029796511627906978
         },
-        "roc_auc": 0.6790070708086191,
-        "pr_auc": 0.08775019056163251,
-        "precision_at_recall": 0.06422018348623854,
+        "roc_auc": 0.7094852719412887,
+        "pr_auc": 0.09548597756204863,
+        "precision_at_recall": 0.059431524547803614,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0005741556787349003,
+        "mean_return_flagged": 0.0005734034655837394,
         "worst_return_flagged": -0.042363641035576924,
-        "mean_return_unflagged": 1.3988753686582373e-05,
+        "mean_return_unflagged": 0.00010315022950930982,
         "worst_return_unflagged": -0.016145326628388686
        }
       },
       "reliability": [
        {
-        "predicted": 0.004470895825589788,
+        "predicted": 0.003768829831867526,
+        "observed": 0.013651877133105802,
+        "days": 293,
+        "breaches": 4.0
+       },
+       {
+        "predicted": 0.009891000649819551,
+        "observed": 0.0136986301369863,
+        "days": 292,
+        "breaches": 4.0
+       },
+       {
+        "predicted": 0.017035653508993727,
         "observed": 0.017064846416382253,
         "days": 293,
         "breaches": 5.0
        },
        {
-        "predicted": 0.012082777670463604,
-        "observed": 0.0136986301369863,
+        "predicted": 0.042825265535946705,
+        "observed": 0.05821917808219178,
         "days": 292,
-        "breaches": 4.0
+        "breaches": 17.0
        },
        {
-        "predicted": 0.02194266247989141,
-        "observed": 0.034129692832764506,
+        "predicted": 0.06955845215492941,
+        "observed": 0.040955631399317405,
         "days": 293,
-        "breaches": 10.0
-       },
-       {
-        "predicted": 0.039477267279364604,
-        "observed": 0.03424657534246575,
-        "days": 292,
-        "breaches": 10.0
-       },
-       {
-        "predicted": 0.06647668679103647,
-        "observed": 0.04436860068259386,
-        "days": 293,
-        "breaches": 13.0
+        "breaches": 12.0
        }
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.1296887809892358,
-        "observed": 0.0034129692832764505,
+        "predicted": 0.12854232286053804,
+        "observed": 0.006825938566552901,
         "days": 293,
-        "breaches": 1.0
+        "breaches": 2.0
        },
        {
-        "predicted": 0.2780072761983264,
-        "observed": 0.0136986301369863,
+        "predicted": 0.24248112307931477,
+        "observed": 0.010273972602739725,
         "days": 292,
-        "breaches": 4.0
+        "breaches": 3.0
        },
        {
-        "predicted": 0.3966666922152254,
-        "observed": 0.040955631399317405,
+        "predicted": 0.3365892177156916,
+        "observed": 0.030716723549488054,
         "days": 293,
-        "breaches": 12.0
+        "breaches": 9.0
        },
        {
-        "predicted": 0.4586678340485937,
-        "observed": 0.0273972602739726,
+        "predicted": 0.42787741972010807,
+        "observed": 0.03767123287671233,
         "days": 292,
-        "breaches": 8.0
+        "breaches": 11.0
        },
        {
-        "predicted": 0.5243774630255366,
+        "predicted": 0.510686109836003,
         "observed": 0.05802047781569966,
         "days": 293,
         "breaches": 17.0
@@ -5874,57 +5866,57 @@
       "comparisons": {
        "roc_auc vs volatility_only": {
         "metric": "roc_auc",
-        "difference": 0.023893301162829617,
+        "difference": 0.055536007506450824,
         "ci95": [
-         -0.05608191969250049,
-         0.10592375348161304
+         -0.037242755573197985,
+         0.14546713286702387
         ],
-        "p_value": 0.591
+        "p_value": 0.259
        },
        "roc_auc vs base_rate": {
         "metric": "roc_auc",
-        "difference": 0.06279950403806833,
+        "difference": 0.09444221038168954,
         "ci95": [
-         -0.058441912835323157,
-         0.2058582960862035
+         -0.030388794803938517,
+         0.24186521525421334
         ],
-        "p_value": 0.426
+        "p_value": 0.181
        },
        "pr_auc vs volatility_only": {
         "metric": "pr_auc",
-        "difference": 0.007581310554708849,
+        "difference": 0.007961890061187395,
         "ci95": [
-         -0.016508660108401844,
-         0.06762209775586861
+         -0.011717631145846646,
+         0.03217110816223194
         ],
-        "p_value": 0.667
+        "p_value": 0.308
        },
        "pr_auc vs base_rate": {
         "metric": "pr_auc",
-        "difference": 0.00758260489888727,
+        "difference": 0.007963184405365815,
         "ci95": [
-         -0.014290648370345126,
-         0.07115006027920023
+         -0.009057741624310412,
+         0.03571683461295381
         ],
-        "p_value": 0.743
+        "p_value": 0.332
        },
        "brier vs volatility_only": {
         "metric": "brier",
-        "difference": -0.00036723372024287035,
+        "difference": -0.0004407979719172443,
         "ci95": [
-         -0.0009431930753455849,
-         0.00011726207989897606
+         -0.001040633042007107,
+         9.456552970784027e-05
         ],
-        "p_value": 0.164
+        "p_value": 0.121
        },
        "brier vs base_rate": {
         "metric": "brier",
-        "difference": -0.00046262907204517104,
+        "difference": -0.000536193323719545,
         "ci95": [
-         -0.0009386722591188361,
-         3.222117237514992e-05
+         -0.0009740034221450978,
+         -2.793462193734277e-05
         ],
-        "p_value": 0.065
+        "p_value": 0.039
        }
       }
      }
@@ -5942,8 +5934,8 @@
         "days": 377,
         "breaches": 1,
         "base_rate": 0.002652519893899204,
-        "brier": 0.0028672781479891682,
-        "calibration_error": 0.011904031525872265,
+        "brier": 0.0028946322730302705,
+        "calibration_error": 0.010285901650776468,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 0,
@@ -5953,9 +5945,9 @@
          "hit_ratio": 0.0,
          "precision": null
         },
-        "roc_auc": 0.2872340425531915,
-        "pr_auc": 0.0037174721189591076,
-        "precision_at_recall": 0.0037174721189591076,
+        "roc_auc": 0.7180851063829787,
+        "pr_auc": 0.009345794392523364,
+        "precision_at_recall": 0.009345794392523364,
         "recall_target": 0.5,
         "mean_return_flagged": null,
         "worst_return_flagged": null,
@@ -6014,54 +6006,54 @@
         "days": 377,
         "breaches": 1,
         "base_rate": 0.002652519893899204,
-        "brier": 0.03606064554988087,
-        "calibration_error": 0.11655588728006734,
+        "brier": 0.03255263113302718,
+        "calibration_error": 0.11200573701420484,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 0,
-         "false_positive": 160,
+         "false_positive": 155,
          "false_negative": 1,
-         "true_negative": 216,
+         "true_negative": 221,
          "hit_ratio": 0.0,
          "precision": 0.0
         },
-        "roc_auc": 0.30053191489361697,
-        "pr_auc": 0.003787878787878788,
-        "precision_at_recall": 0.003787878787878788,
+        "roc_auc": 0.45744680851063835,
+        "pr_auc": 0.004878048780487805,
+        "precision_at_recall": 0.004878048780487805,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0003475817249168991,
+        "mean_return_flagged": 0.0002994217279118303,
         "worst_return_flagged": -0.019770233228593427,
-        "mean_return_unflagged": -0.00017173073757959743,
+        "mean_return_unflagged": -0.00012640928781262374,
         "worst_return_unflagged": -0.02706751341636971
        }
       },
       "reliability": [
        {
-        "predicted": 0.004341353415817332,
+        "predicted": 0.00443833547806061,
         "observed": 0.0,
         "days": 76,
         "breaches": 0.0
        },
        {
-        "predicted": 0.006278931926724047,
+        "predicted": 0.005954699138856993,
+        "observed": 0.0,
+        "days": 75,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.008801170463324993,
+        "observed": 0.0,
+        "days": 75,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.01307790146685052,
         "observed": 0.013333333333333334,
         "days": 75,
         "breaches": 1.0
        },
        {
-        "predicted": 0.008572835110944114,
-        "observed": 0.0,
-        "days": 75,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.012097933771381532,
-        "observed": 0.0,
-        "days": 75,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.027348542815547446,
+        "predicted": 0.03177136599816134,
         "observed": 0.0,
         "days": 76,
         "breaches": 0.0
@@ -6069,31 +6061,31 @@
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.004668181850906489,
+        "predicted": 0.005016230945764535,
         "observed": 0.0,
         "days": 76,
         "breaches": 0.0
        },
        {
-        "predicted": 0.015974529084016455,
+        "predicted": 0.01307051626038143,
+        "observed": 0.0,
+        "days": 75,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.04622428612631147,
         "observed": 0.013333333333333334,
         "days": 75,
         "breaches": 1.0
        },
        {
-        "predicted": 0.05746507562506749,
+        "predicted": 0.19274077205809395,
         "observed": 0.0,
         "days": 75,
         "breaches": 0.0
        },
        {
-        "predicted": 0.15928797098540792,
-        "observed": 0.0,
-        "days": 75,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.3570028882477579,
+        "predicted": 0.3150297528831329,
         "observed": 0.0,
         "days": 76,
         "breaches": 0.0
@@ -6110,24 +6102,24 @@
         "days": 392,
         "breaches": 1,
         "base_rate": 0.002551020408163265,
-        "brier": 0.002777063027813562,
-        "calibration_error": 0.012357690343277486,
+        "brier": 0.002817724761572312,
+        "calibration_error": 0.011393770512472484,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 0,
-         "false_positive": 1,
+         "false_positive": 0,
          "false_negative": 1,
-         "true_negative": 390,
+         "true_negative": 391,
          "hit_ratio": 0.0,
-         "precision": 0.0
+         "precision": null
         },
-        "roc_auc": 0.38618925831202044,
-        "pr_auc": 0.004149377593360996,
-        "precision_at_recall": 0.004149377593360996,
+        "roc_auc": 0.7365728900255755,
+        "pr_auc": 0.009615384615384616,
+        "precision_at_recall": 0.009615384615384616,
         "recall_target": 0.5,
-        "mean_return_flagged": -0.007142713675999797,
-        "worst_return_flagged": -0.007142713675999797,
-        "mean_return_unflagged": 7.11861709470401e-05,
+        "mean_return_flagged": null,
+        "worst_return_flagged": null,
+        "mean_return_unflagged": 5.2783365215032905e-05,
         "worst_return_unflagged": -0.02706751341636971
        },
        "volatility_only": {
@@ -6182,54 +6174,54 @@
         "days": 392,
         "breaches": 1,
         "base_rate": 0.002551020408163265,
-        "brier": 0.03782665286751584,
-        "calibration_error": 0.12189642489210158,
+        "brier": 0.02794646442009743,
+        "calibration_error": 0.09934013780383272,
         "confusion": {
          "threshold": 0.1,
          "true_positive": 0,
-         "false_positive": 178,
+         "false_positive": 121,
          "false_negative": 1,
-         "true_negative": 213,
+         "true_negative": 270,
          "hit_ratio": 0.0,
          "precision": 0.0
         },
-        "roc_auc": 0.23273657289002558,
-        "pr_auc": 0.0033222591362126247,
-        "precision_at_recall": 0.0033222591362126247,
+        "roc_auc": 0.40153452685422,
+        "pr_auc": 0.00425531914893617,
+        "precision_at_recall": 0.00425531914893617,
         "recall_target": 0.5,
-        "mean_return_flagged": 0.0002789261101645801,
+        "mean_return_flagged": 0.0001495370927035481,
         "worst_return_flagged": -0.019770233228593427,
-        "mean_return_unflagged": -0.00013531667497664642,
+        "mean_return_unflagged": 9.583361428647744e-06,
         "worst_return_unflagged": -0.02706751341636971
        }
       },
       "reliability": [
        {
-        "predicted": 0.005855729649526677,
+        "predicted": 0.005306466170592152,
         "observed": 0.0,
         "days": 79,
         "breaches": 0.0
        },
        {
-        "predicted": 0.007630581895886846,
+        "predicted": 0.006984677783928972,
+        "observed": 0.0,
+        "days": 78,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.009607209674802658,
+        "observed": 0.0,
+        "days": 78,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.014460115487973161,
         "observed": 0.01282051282051282,
         "days": 78,
         "breaches": 1.0
        },
        {
-        "predicted": 0.009563267226364162,
-        "observed": 0.0,
-        "days": 78,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.012841745557082082,
-        "observed": 0.0,
-        "days": 78,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.028217802063576373,
+        "predicted": 0.03322899979201848,
         "observed": 0.0,
         "days": 79,
         "breaches": 0.0
@@ -6237,31 +6229,31 @@
       ],
       "reliability_uncalibrated": [
        {
-        "predicted": 0.005050445388223021,
+        "predicted": 0.005532053592067616,
         "observed": 0.0,
         "days": 79,
         "breaches": 0.0
        },
        {
-        "predicted": 0.018481093908657552,
+        "predicted": 0.016336013419745336,
+        "observed": 0.0,
+        "days": 78,
+        "breaches": 0.0
+       },
+       {
+        "predicted": 0.053284992228896544,
         "observed": 0.01282051282051282,
         "days": 78,
         "breaches": 1.0
        },
        {
-        "predicted": 0.06985570554927165,
+        "predicted": 0.12259609039645568,
         "observed": 0.0,
         "days": 78,
         "breaches": 0.0
        },
        {
-        "predicted": 0.1657430554607511,
-        "observed": 0.0,
-        "days": 78,
-        "breaches": 0.0
-       },
-       {
-        "predicted": 0.3615972745364195,
+        "predicted": 0.3102704847317908,
         "observed": 0.0,
         "days": 79,
         "breaches": 0.0
@@ -6333,33 +6325,33 @@
    },
    "quantile_trees": {
     "observations": 755,
-    "breaches": 9,
+    "breaches": 11,
     "expected_breaches": 7.55,
-    "breach_rate": 0.011920529801324504,
+    "breach_rate": 0.01456953642384106,
     "nominal": 0.01,
-    "kupiec_p": 0.6067050501766469,
-    "independence_p": 0.09062040747028571,
-    "conditional_coverage_p": 0.2092638471935583,
-    "mean_exceedance": 0.007131023065779783,
-    "max_exceedance": 0.01752251039120227,
-    "mean_var": 0.020370500142840423,
+    "kupiec_p": 0.23746194967085182,
+    "independence_p": 0.1458947630334832,
+    "conditional_coverage_p": 0.1728851940293549,
+    "mean_exceedance": 0.005973362798272986,
+    "max_exceedance": 0.018987736984625456,
+    "mean_var": 0.020377313337282484,
     "days_without_an_answer": 0,
-    "tick_loss_bp": 2.9670719289988234
+    "tick_loss_bp": 2.987988787369981
    },
    "classifier_grid": {
-    "observations": 663,
-    "breaches": 18,
-    "expected_breaches": 6.63,
-    "breach_rate": 0.027149321266968326,
+    "observations": 649,
+    "breaches": 17,
+    "expected_breaches": 6.49,
+    "breach_rate": 0.026194144838212634,
     "nominal": 0.01,
-    "kupiec_p": 0.0002497912307408966,
-    "independence_p": 0.31578072425308723,
-    "conditional_coverage_p": 0.0007391360365477205,
-    "mean_exceedance": 0.004061789108737464,
-    "max_exceedance": 0.022241299338875323,
-    "mean_var": 0.01594762694828427,
-    "days_without_an_answer": 92,
-    "tick_loss_bp": 2.770565720443072
+    "kupiec_p": 0.0005633947455357628,
+    "independence_p": 0.3384965427437089,
+    "conditional_coverage_p": 0.0016538409933182455,
+    "mean_exceedance": 0.004297415737953894,
+    "max_exceedance": 0.02112989058493813,
+    "mean_var": 0.015921108026106322,
+    "days_without_an_answer": 106,
+    "tick_loss_bp": 2.7905646335980037
    }
   },
   "India": {
@@ -6385,43 +6377,43 @@
    },
    "quantile_trees": {
     "observations": 755,
-    "breaches": 10,
+    "breaches": 8,
     "expected_breaches": 7.55,
-    "breach_rate": 0.013245033112582781,
+    "breach_rate": 0.010596026490066225,
     "nominal": 0.01,
-    "kupiec_p": 0.39327567117198925,
-    "independence_p": 0.6041208623552875,
-    "conditional_coverage_p": 0.6072542818860696,
-    "mean_exceedance": 0.003095392377371509,
-    "max_exceedance": 0.014802352339245775,
-    "mean_var": 0.019138397039207396,
+    "kupiec_p": 0.8705048373042994,
+    "independence_p": 0.6787069411972111,
+    "conditional_coverage_p": 0.9056703925667441,
+    "mean_exceedance": 0.004309618992075561,
+    "max_exceedance": 0.015527082222080484,
+    "mean_var": 0.019454632530363773,
     "days_without_an_answer": 0,
-    "tick_loss_bp": 2.363738827983665
+    "tick_loss_bp": 2.442025001773334
    },
    "classifier_grid": {
-    "observations": 379,
-    "breaches": 8,
-    "expected_breaches": 3.79,
-    "breach_rate": 0.021108179419525065,
+    "observations": 402,
+    "breaches": 7,
+    "expected_breaches": 4.0200000000000005,
+    "breach_rate": 0.017412935323383085,
     "nominal": 0.01,
-    "kupiec_p": 0.05845719424171711,
-    "independence_p": 0.1496930406665489,
-    "conditional_coverage_p": 0.059131000199268105,
-    "mean_exceedance": 0.0052141759190634535,
-    "max_exceedance": 0.010858290820174985,
-    "mean_var": 0.014431936559160705,
-    "days_without_an_answer": 376,
-    "tick_loss_bp": 2.5896371600447763
+    "kupiec_p": 0.17646276448607934,
+    "independence_p": 0.6179608210764868,
+    "conditional_coverage_p": 0.35417839779245397,
+    "mean_exceedance": 0.007682857400561571,
+    "max_exceedance": 0.020339852193539842,
+    "mean_var": 0.014063229572947504,
+    "days_without_an_answer": 353,
+    "tick_loss_bp": 2.789499591145578
    }
   }
  },
  "engine": "lightgbm",
  "seconds": {
-  "US VaR, 5 portfolios": 39.0,
-  "US breach model": 115.9,
-  "India VaR, 5 portfolios": 36.9,
-  "India breach model": 81.9,
-  "total": 274.1
+  "US VaR, 5 portfolios": 42.6,
+  "US breach model": 127.3,
+  "India VaR, 5 portfolios": 41.5,
+  "India breach model": 94.1,
+  "total": 306.8
  },
  "full_vs_volatility_only": [
   {
@@ -6429,12 +6421,12 @@
    "loss": "0.01",
    "comparison": "roc_auc vs volatility_only",
    "metric": "roc_auc",
-   "difference": 0.06807792207792207,
+   "difference": 0.07770129870129872,
    "ci95": [
-    -0.04836215932914059,
-    0.16451693393690453
+    -0.026734190695319855,
+    0.17418974991778774
    ],
-   "p_value": 0.241,
+   "p_value": 0.167,
    "p_holm": 1.0
   },
   {
@@ -6442,12 +6434,12 @@
    "loss": "0.01",
    "comparison": "brier vs volatility_only",
    "metric": "brier",
-   "difference": 0.005566344830264747,
+   "difference": -0.0007118844166802973,
    "ci95": [
-    -0.0010856268116265896,
-    0.017658556508435758
+    -0.0025761973026837866,
+    0.0009002546399915578
    ],
-   "p_value": 0.247,
+   "p_value": 0.448,
    "p_holm": 1.0
   },
   {
@@ -6455,12 +6447,12 @@
    "loss": "0.015",
    "comparison": "roc_auc vs volatility_only",
    "metric": "roc_auc",
-   "difference": 0.19770270270270274,
+   "difference": 0.17054054054054057,
    "ci95": [
-    -0.07876682885356596,
-    0.40797440707802396
+    -0.11803131759832296,
+    0.3805540165457201
    ],
-   "p_value": 0.154,
+   "p_value": 0.228,
    "p_holm": 1.0
   },
   {
@@ -6468,12 +6460,12 @@
    "loss": "0.015",
    "comparison": "brier vs volatility_only",
    "metric": "brier",
-   "difference": -0.00042493098255622086,
+   "difference": -0.00023604114048978928,
    "ci95": [
-    -0.001213642586733774,
-    0.0002854773207112998
+    -0.0010856942925466051,
+    0.0004951300199516792
    ],
-   "p_value": 0.226,
+   "p_value": 0.548,
    "p_holm": 1.0
   },
   {
@@ -6481,10 +6473,10 @@
    "loss": "0.02",
    "comparison": "roc_auc vs volatility_only",
    "metric": "roc_auc",
-   "difference": 0.43089067619898724,
+   "difference": 0.4180071492403933,
    "ci95": [
-    0.2849993103667516,
-    0.633930191366266
+    0.2868881225033288,
+    0.5384457053849574
    ],
    "p_value": 0.0010025062656641604,
    "p_holm": 0.010025062656641603
@@ -6494,12 +6486,12 @@
    "loss": "0.02",
    "comparison": "brier vs volatility_only",
    "metric": "brier",
-   "difference": 0.0014245700429064128,
+   "difference": 0.0011361890360098194,
    "ci95": [
-    -0.0004699967675336751,
-    0.004473167365622925
+    -0.00012075746200283801,
+    0.003512651535564881
    ],
-   "p_value": 0.3067669172932331,
+   "p_value": 0.27669172932330827,
    "p_holm": 1.0
   },
   {
@@ -6507,25 +6499,25 @@
    "loss": "0.01",
    "comparison": "roc_auc vs volatility_only",
    "metric": "roc_auc",
-   "difference": 0.07930539751644972,
+   "difference": 0.12564933458665217,
    "ci95": [
-    -0.010876023884730104,
-    0.16727556288351889
+    0.030781340447290438,
+    0.20810465541864295
    ],
-   "p_value": 0.078,
-   "p_holm": 0.702
+   "p_value": 0.011,
+   "p_holm": 0.09899999999999999
   },
   {
    "country": "India",
    "loss": "0.01",
    "comparison": "brier vs volatility_only",
    "metric": "brier",
-   "difference": 0.001266575300677364,
+   "difference": -0.00013019381627102367,
    "ci95": [
-    -0.001992521115915218,
-    0.005280975381315078
+    -0.003240884787764763,
+    0.003284992276450877
    ],
-   "p_value": 0.499,
+   "p_value": 0.946,
    "p_holm": 1.0
   },
   {
@@ -6533,12 +6525,12 @@
    "loss": "0.015",
    "comparison": "roc_auc vs volatility_only",
    "metric": "roc_auc",
-   "difference": 0.10864020404909935,
+   "difference": 0.08723896062490044,
    "ci95": [
-    -0.15004652836173066,
-    0.28275999013655745
+    -0.1965087492973175,
+    0.27760511810891675
    ],
-   "p_value": 0.36,
+   "p_value": 0.523,
    "p_holm": 1.0
   },
   {
@@ -6546,13 +6538,13 @@
    "loss": "0.015",
    "comparison": "brier vs volatility_only",
    "metric": "brier",
-   "difference": -0.0006889694650472206,
+   "difference": -0.0006993210726293567,
    "ci95": [
-    -0.0018426608571563013,
-    4.4578591028473164e-05
+    -0.0016003790315480206,
+    -3.549447644137832e-05
    ],
-   "p_value": 0.096,
-   "p_holm": 0.768
+   "p_value": 0.03,
+   "p_holm": 0.24
   }
  ],
  "drivers_us": {
@@ -6560,113 +6552,113 @@
   "overall": [
    {
     "feature": "below_high_60d",
-    "value": 0.5671936048925431
+    "value": 0.4657253247987414
+   },
+   {
+    "feature": "vix_level",
+    "value": 0.3517154175384783
    },
    {
     "feature": "stocks_ret_5d_max",
-    "value": 0.29072278241681904
-   },
-   {
-    "feature": "stocks_vol_max",
-    "value": 0.25888158464535754
+    "value": 0.298573069710112
    },
    {
     "feature": "usd_inr_change",
-    "value": 0.25774818944088734
+    "value": 0.2742997851349196
    },
    {
-    "feature": "momentum_beta",
-    "value": 0.22050808239563913
-   },
-   {
-    "feature": "kurtosis_60d",
-    "value": 0.22038305119516965
-   },
-   {
-    "feature": "stocks_vol_mean",
-    "value": 0.1998282228612515
+    "feature": "stocks_vol_max",
+    "value": 0.22200375643432943
    },
    {
     "feature": "volume_vs_20d",
-    "value": 0.1995930619633509
+    "value": 0.16285288916310753
+   },
+   {
+    "feature": "kurtosis_60d",
+    "value": 0.13760678297121137
    },
    {
     "feature": "ewma_vol",
-    "value": 0.1990466761879911
+    "value": 0.12664518047665155
+   },
+   {
+    "feature": "crude_oil_change",
+    "value": 0.12632758594074997
    },
    {
     "feature": "market_beta",
-    "value": 0.16820317806639815
+    "value": 0.1252620611124221
    },
    {
-    "feature": "drawdown_252d",
-    "value": 0.14402841928571045
+    "feature": "india_vix_level",
+    "value": 0.11992529253760456
    },
    {
     "feature": "skew_60d",
-    "value": 0.13621253368256647
+    "value": 0.11089748155305566
    }
   ],
   "latest": [
    {
     "feature": "below_high_60d",
-    "value": 0.6820545666971434,
+    "value": 0.6330125839709387,
     "feature_value": -0.055112527470832506
    },
    {
-    "feature": "stocks_vol_max",
-    "value": 0.30999369128645987,
-    "feature_value": 0.03383626278464003
-   },
-   {
-    "feature": "stocks_vol_mean",
-    "value": 0.2623177027396619,
-    "feature_value": 0.018802833804067384
-   },
-   {
     "feature": "usd_inr_change",
-    "value": 0.24309843663114522,
+    "value": 0.40027231298369953,
     "feature_value": 0.004979194741719706
    },
    {
-    "feature": "kurtosis_60d",
-    "value": 0.1989644505227108,
-    "feature_value": 1.173358906615533
+    "feature": "vix_level",
+    "value": -0.30217193845290075,
+    "feature_value": 18.46
    },
    {
-    "feature": "drawdown_252d",
-    "value": 0.1886282495751224,
-    "feature_value": -0.058982450776288387
-   },
-   {
-    "feature": "market_beta",
-    "value": -0.17842345451947625,
-    "feature_value": 0.5369111937191319
-   },
-   {
-    "feature": "ewma_vol",
-    "value": -0.17560315610257266,
-    "feature_value": 0.010428777751629427
-   },
-   {
-    "feature": "ret_5d",
-    "value": 0.14089585049281614,
-    "feature_value": -0.005972233287806827
+    "feature": "stocks_vol_max",
+    "value": 0.24177407395743272,
+    "feature_value": 0.03383626278464003
    },
    {
     "feature": "average_correlation",
-    "value": -0.12181933136566575,
+    "value": -0.16344724156204468,
     "feature_value": 0.17818468163650333
    },
    {
+    "feature": "crude_oil_change",
+    "value": 0.1372741766134511,
+    "feature_value": 0.0
+   },
+   {
+    "feature": "ewma_vol",
+    "value": -0.13657346604898662,
+    "feature_value": 0.010428777751629427
+   },
+   {
+    "feature": "drawdown_252d",
+    "value": 0.13070952290502225,
+    "feature_value": -0.058982450776288387
+   },
+   {
+    "feature": "ret_1d",
+    "value": 0.12835891973213873,
+    "feature_value": -0.006626830445597726
+   },
+   {
     "feature": "skew_60d",
-    "value": 0.10989100999178124,
+    "value": 0.1281496063928647,
     "feature_value": -0.06286666738186837
    },
    {
-    "feature": "volume_20d_vs_60d",
-    "value": -0.10649903668929968,
-    "feature_value": 0.036263221762470946
+    "feature": "stocks_vol_mean",
+    "value": 0.12162698857203529,
+    "feature_value": 0.018802833804067384
+   },
+   {
+    "feature": "market_beta",
+    "value": 0.10047475740574646,
+    "feature_value": 0.5369111937191319
    }
   ]
  }

@@ -96,7 +96,34 @@
  "files": {
   "prices.parquet": "c534cc5af31573eaeaec2ba4644adf5c6afdc7d55ef5a98d9a7f046b684b24ae",
   "fundamentals.json": "450ef2e9f61c2df1fb5e321c901e497218bcf1f2b12d2861cf354aeaec646e76",
-  "news.json": "2fa32b4098499fdc34bc8a0bf9eba3d39b36594c2565384c544e46bbac6928f2"
+  "news.json": "2fa32b4098499fdc34bc8a0bf9eba3d39b36594c2565384c544e46bbac6928f2",
+  "macro.parquet": "5ade3a40edaec13406ff19afef8b1f576db884dd70e3124c59c246fdaddf7326"
  },
- "caveat": "Today's curated list applied to past prices, so delisted or demoted stocks are missing (survivorship bias). Company snapshots are current values, not point-in-time."
+ "caveat": "Today's curated list applied to past prices, so delisted or demoted stocks are missing (survivorship bias). Company snapshots are current values, not point-in-time.",
+ "macro": {
+  "vix": {
+   "from": "Cboe VIX close, via github.com/datasets/finance-vix",
+   "url": "https://raw.githubusercontent.com/datasets/finance-vix/main/data/vix-daily.csv",
+   "rows": 2278,
+   "first": "2018-01-02",
+   "last": "2026-12-04",
+   "download_sha256": "0a2dca0c5055eebaf1e48bbdc13eddba5b1e6befee0a4e0c477e02bc475f5770"
+  },
+  "crude_oil": {
+   "from": "EIA WTI spot price, via github.com/datasets/oil-prices. Spot, not the CL=F future",
+   "url": "https://raw.githubusercontent.com/datasets/oil-prices/main/data/wti-daily.csv",
+   "rows": 2229,
+   "first": "2018-01-02",
+   "last": "2026-12-01",
+   "download_sha256": "8538374dda0bf603ff260bbfc134065755a5fa686b9917228df47decb0df68aa"
+  },
+  "india_vix": {
+   "from": "Yahoo Finance ^INDIAVIX close, from a public research repository",
+   "url": "https://raw.githubusercontent.com/ODR-0777/qrd-2027-india-vix-tail-risk/main/data/yahoo_close_raw.csv",
+   "rows": 2184,
+   "first": "2018-01-01",
+   "last": "2026-12-04",
+   "download_sha256": "304586540a0163f5d0551e9327a4fa01e6235d5b3837415e5ee0c1d4cd042fd1"
+  }
+ }
 }

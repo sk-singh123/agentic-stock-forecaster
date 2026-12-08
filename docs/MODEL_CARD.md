@@ -42,5 +42,5 @@ Measured on a locked test period, November 2023 to November 2026. Details: [fore
 - Large caps that still trade today (survivorship bias).
 - One test period, in which prices mostly rose.
 - Networks and RL agents use fixed settings, untuned.
-- The breach model has few large losses to learn from, and ran without VIX, India VIX or crude oil, which the snapshot lacks.
+- The breach model has few large losses to learn from.
 - Indian forecast dates after 2026 are plain weekdays until NSE publishes its holidays (the app warns you).
