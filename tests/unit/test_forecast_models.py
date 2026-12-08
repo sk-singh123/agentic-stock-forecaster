@@ -198,6 +198,20 @@ def test_every_garch_variant_orders_calm_and_wild_markets(series):
         assert high > 1.8 * low, name
 
 
+def test_egarch_survives_exploding_paths(series, monkeypatch):
+    model = registry.create("egarch").fit(series)
+    real = model._simulate
+
+    def explode(horizon, n_paths):
+        out = real(horizon, n_paths)
+        out.simulations.residual_variances[-1, :5, -1] = np.inf
+        return out
+    expected = model.predict(10).point
+    monkeypatch.setattr(model, "_simulate", explode)
+    point = model.predict(10).point
+    assert np.isfinite(point).all() and np.array_equal(point[:-1], expected[:-1]) and point[-1] > expected[-1]
+
+
 def test_volatility_units():
     result = ForecastResult("x", "volatility", np.full(21, 0.01 ** 2))
     assert result.annualized_volatility() == pytest.approx(0.01 * np.sqrt(252))

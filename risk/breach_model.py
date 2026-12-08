@@ -61,7 +61,7 @@ def backend() -> str:
 
 
 def _fit_trees(x, y, x_stop, y_stop, seed, n_classes=2, objective=None, alpha=None, engine=None):
-    """Small boosted trees with early stopping on a later block. LightGBM if installed, else scikit-learn."""
+    """Small boosted trees, with the number of trees picked on a later block. LightGBM if installed, else scikit-learn."""
     engine = engine or backend()
     if engine == "lightgbm":
         import lightgbm as lgb
@@ -77,11 +77,24 @@ def _fit_trees(x, y, x_stop, y_stop, seed, n_classes=2, objective=None, alpha=No
         return model.fit(x, y, eval_set=[(x_stop, y_stop)], eval_metric="binary_logloss" if n_classes == 2 else "multi_logloss",
                          eval_sample_weight=[_balanced(y, y_stop)], callbacks=stop)
     from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
-    common = dict(max_iter=150, learning_rate=0.03, max_depth=3, max_leaf_nodes=7, min_samples_leaf=30,
+    common = dict(learning_rate=0.03, max_depth=3, max_leaf_nodes=7, min_samples_leaf=30,
                   l2_regularization=5.0, early_stopping=False, random_state=seed)
+
+    # scikit-learn's own early stopping holds out random rows, which would leak. Pick the size on the later block instead.
+    def make(trees):
+        if objective == "quantile":
+            return HistGradientBoostingRegressor(loss="quantile", quantile=alpha, max_iter=trees, **common)
+        return HistGradientBoostingClassifier(class_weight="balanced", max_iter=trees, **common)
+
+    trial = make(200).fit(x, y)
     if objective == "quantile":
-        return HistGradientBoostingRegressor(loss="quantile", quantile=alpha, **common).fit(x, y)
-    return HistGradientBoostingClassifier(class_weight="balanced", **common).fit(x, y)
+        miss = [y_stop - p for p in trial.staged_predict(x_stop)]
+        losses = [np.mean(np.maximum(alpha * m, (alpha - 1) * m)) for m in miss]
+    else:
+        weight, column = _balanced(y, y_stop), np.searchsorted(trial.classes_, y_stop)
+        losses = [-np.average(np.log(np.clip(p[np.arange(len(y_stop)), column], 1e-9, 1)), weights=weight)
+                  for p in trial.staged_predict_proba(x_stop)]
+    return make(int(np.argmin(losses)) + 1).fit(x, y)
 
 
 def _balanced(y_train, y) -> np.ndarray:
@@ -189,9 +202,11 @@ class BreachModel:
             overall = np.abs(pick(explainer.shap_values(self.last_rows[self.columns]))).mean(axis=0)
             local = pick(explainer.shap_values(row[self.columns]))[0]
         except Exception as exc:  # noqa: BLE001 - explanations are optional
-            method = "feature importance" if hasattr(self.model, "feature_importances_") else "unavailable"
             logger.info("SHAP not used: %s", exc)
-            overall = getattr(self.model, "feature_importances_", None)
+            # How far predictions move, on average, when one feature's values are shuffled between days.
+            method, rng, base = "shuffled-feature importance", np.random.default_rng(self.config.seed), self._raw(self.last_rows)
+            overall = np.array([np.abs(self._raw(self.last_rows.assign(**{c: rng.permutation(self.last_rows[c].to_numpy())})) - base).mean()
+                                for c in self.columns])
 
         def ranked(values):
             if values is None:

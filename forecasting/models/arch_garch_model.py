@@ -63,9 +63,16 @@ class _ArchFamily(BaseForecaster):
             simulated = self._simulate(horizon, n_paths or self.simulations)
             # EGARCH has no closed form past one step; the others do, and it has no sampling noise.
             analytic = horizon == 1 or self._used["vol"] != "EGARCH"
-            forecast = self._fitted.forecast(horizon=horizon, reindex=False) if analytic else simulated
-        point = forecast.variance.to_numpy()[-1] / 1e4
+            forecast = self._fitted.forecast(horizon=horizon, reindex=False) if analytic else None
         paths = simulated.simulations.residual_variances[-1] / 1e4
+        if analytic:
+            point = forecast.variance.to_numpy()[-1] / 1e4
+        else:
+            # EGARCH works in logs, so on a short or turbulent history a few paths can explode to infinity
+            # and take the average with them. Cap them far above anything in the sample.
+            cap = 100 * np.max(self.conditional_volatility) ** 2
+            paths = np.minimum(np.nan_to_num(paths, nan=cap, posinf=cap), cap)
+            point = paths.mean(axis=0)
         lower, upper = sample_interval(paths)
         coefficients = {k: round(float(v), 5) for k, v in self._fitted.params.items()}
         return ForecastResult(self.name, self.target, point, lower, upper,
